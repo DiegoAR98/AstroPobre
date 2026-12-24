@@ -1,0 +1,45 @@
+{
+  "resource": "image-to-3d",
+  "task": {
+    "id": "01a2a627-9609-77a0-80df-f8a24811d5e6",
+    "type": "image-to-3d",
+    "name": "",
+    "status": "SUCCEEDED",
+    "progress": 100,
+    "preceding_tasks": 0,
+    "created_at": 1798083942980,
+    "started_at": 1798083943001,
+    "finished_at": 1798083984958,
+    "expires_at": 4951683984958,
+    "task_error": null,
+    "model_urls": {
+      "glb": "https://assets.meshy.ai/71b633b4-ef06-4055-bded-8f160a8fd982/tasks/01a2a627-9609-77a0-80df-f8a24811d5e6/output/model.glb?Expires=4951683984&Signature=mUEpaB71FwiQO4HjbC3LGqAs7c4KWZBE-3jX~Zmbijsztt1YRjYxt~MajqbzBWFZ-QJ9NQ~oecQID4JUWTBpuN1oufsZ0mdgrPxykYir5xRb9W6VsGCbHsQp1Kyw2QK4h~3CzYjDeh7PyFFhcoK2zeHTQObV3NcEppk4n0n~IAmx1GHTGtyNPUyK75HRWQ4rnlWZVrPP8QDtVJ5ETy5oaNc0xs1jegQGUTEVOtss-T88cm1-ayv0OpC9omm9~~ipsBE-pq26g-LNC~wU4Eyi9hA1zkce68lhl5wCIYxu6-mb5t7TxdpefM1qT8prSYzUVD9kXBL4XEZyDnxi8qUuGQ__&Key-Pair-Id=K1VGYTHIYLM9UM",
+      "fbx": "https://assets.meshy.ai/71b633b4-ef06-4055-bded-8f160a8fd982/tasks/01a2a627-9609-77a0-80df-f8a24811d5e6/output/model.fbx?Expires=4951683984&Signature=dmw~KBS8U3a791GHUCSKN9tyfLUZFP4iovkSXY3M9HfGXLxTaO~7trG3~~JAi9v0QHhNXikQr3IFt-ymUtFj9Dmt8Xe~zVmsi1qaje8tYsTlip5cSpXKdQqPXAT4a2Q-r3HDgQaKI7D4JaBMfPJmvrgxD1ZhTT0-IzQqpAuZIpvBBacIBvaN-tFYm1S~W2ei1RsZILBpMnmDOV60BCoO9kpqQuWNPp~BqMBEZoFbO280YamPpY5O2OxhVHlRcrnc-shdIgbw8rpE8MlQc~V6KGMeswbUpipC8fkgfnggAcLj226-~okn4NfxzPyD2iZ5E1yXqiPWMWBSDmsT9yUzCQ__&Key-Pair-Id=K1VGYTHIYLM9UM"
+    },
+    "texture_urls": [
+      {
+        "base_color": "https://assets.meshy.ai/71b633b4-ef06-4055-bded-8f160a8fd982/tasks/01a2a627-9609-77a0-80df-f8a24811d5e6/output/texture_0.png?Expires=4951683984&Signature=j90OksExuRBfrF-EoeY0Jk06iJdi94Y3m5rbHmWI2C~xcIlNWSJoF6hJYUbG~zSem2T0xLsELEDhaGe8~rknqpDaVVeOJvrkD2UX8WLN7g4VqSls4HUrMMz5qtm1gDj9XY-0DQqnr2Xy4fFKnEAXDBjAXcjz24yEyfvIcnxKRi9cIZlLtAqT~xTopLVMK5R0sXafdeZe71LVAyAs7z18pYspVye7BbpyRilw5Z9s22lJOiLE5vs3a98piozlEd50V567YTEQ16oQ-B8CjdPr9Wr-bDtQEkrpyWzhPZyEZ~ICu0IrIGZGp74OWU1krNpISRK9kXZ6-t8uDqkkTE2daA__&Key-Pair-Id=K1VGYTHIYLM9UM"
+      }
+    ],
+    "thumbnail_url": "https://assets.meshy.ai/71b633b4-ef06-4055-bded-8f160a8fd982/tasks/01a2a627-9609-77a0-80df-f8a24811d5e6/output/preview.png?Expires=4951683984&Signature=ZdYIVwycqkWsvL51~dS~ffF7x0my3lEecYesqeMyVoJW7ckEg0y~6iiozAKSjO-HaLZZKUHEHNv5A~P546YTqarWLRFs20b4AyRqvcvVvDzjrgby1tK-xKCq~VkIJuIAm8Rt4ORwEbaQXeSWxwpF1jglgJyj0~jHiaS7uzs217yiQK15ruKrRkgqY4LmPkXZC~fwWAOClxFtQ1duaPsj4CXu~7ZTRfVOfG2AddXglHVshXMq6sYi3gmduTgV5he3dTd-Wp2a1CG3DDNSZPQ5GJ-vcaxEJjbyjkoH8qgiwlVQXqKaNvouQ5D3ootHGVtO4lQiP~n8hEnZEhFNogp~EQ__&Key-Pair-Id=K1VGYTHIYLM9UM",
+    "consumed_credits": 15,
+    "texture_prompt": "",
+    "texture_image_url": "",
+    "text_style_prompt": "",
+    "image_style_url": "",
+    "art_style": "",
+    "object_prompt": "",
+    "style_prompt": "",
+    "negative_prompt": "",
+    "model_url": "https://assets.meshy.ai/71b633b4-ef06-4055-bded-8f160a8fd982/tasks/01a2a627-9609-77a0-80df-f8a24811d5e6/output/model.glb?Expires=4951683984&Signature=mUEpaB71FwiQO4HjbC3LGqAs7c4KWZBE-3jX~Zmbijsztt1YRjYxt~MajqbzBWFZ-QJ9NQ~oecQID4JUWTBpuN1oufsZ0mdgrPxykYir5xRb9W6VsGCbHsQp1Kyw2QK4h~3CzYjDeh7PyFFhcoK2zeHTQObV3NcEppk4n0n~IAmx1GHTGtyNPUyK75HRWQ4rnlWZVrPP8QDtVJ5ETy5oaNc0xs1jegQGUTEVOtss-T88cm1-ayv0OpC9omm9~~ipsBE-pq26g-LNC~wU4Eyi9hA1zkce68lhl5wCIYxu6-mb5t7TxdpefM1qT8prSYzUVD9kXBL4XEZyDnxi8qUuGQ__&Key-Pair-Id=K1VGYTHIYLM9UM",
+    "target_polycount": 12000
+  },
+  "saved_files": [
+    "C:\\Users\\diego\\Documents\\Development\\Unity_Games\\AstroPobre\\SourceArt\\Meshy\\hero\\model\\model.glb",
+    "C:\\Users\\diego\\Documents\\Development\\Unity_Games\\AstroPobre\\SourceArt\\Meshy\\hero\\model\\model.fbx",
+    "C:\\Users\\diego\\Documents\\Development\\Unity_Games\\AstroPobre\\SourceArt\\Meshy\\hero\\model\\thumbnail.png",
+    "C:\\Users\\diego\\Documents\\Development\\Unity_Games\\AstroPobre\\SourceArt\\Meshy\\hero\\model\\texture_0_base_color.png"
+  ],
+  "skipped": [],
+  "downloaded_at": "2026-12-24T04:03:48.097Z"
+}

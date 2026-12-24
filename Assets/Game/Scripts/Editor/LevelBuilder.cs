@@ -1,0 +1,444 @@
+using System.IO;
+using UnityEditor;
+using UnityEditor.SceneManagement;
+using UnityEngine;
+using UnityEngine.Rendering;
+using UnityEngine.Rendering.Universal;
+using UnityEngine.UI;
+
+namespace TinkerTrek.EditorTools
+{
+    /// <summary>
+    /// Generates the whole level from code: materials, lighting, post-processing, islands, pickups,
+    /// enemies, the hero, the camera and the HUD. Menu: Tinker Trek > Build Level. Safe to run again.
+    /// Nothing in the scene is placed by hand, so change this file, not the scene.
+    /// </summary>
+    public static partial class LevelBuilder
+    {
+        public const string ScenePath = "Assets/Game/Scenes/Level01.unity";
+        const string Gen = "Assets/Game/Generated";
+
+        static Material grass, earth, stone, wood, leaf, leafB, copper, teal, lensMat, dark, gold, cellMat, bugMat, bugEye, cloud, metal, lampOff, dustMat, sparkMat, platformMat;
+        static Transform world;
+        static int gearCount;
+
+        [MenuItem("Tinker Trek/Build Level")]
+        public static void Build()
+        {
+            Directory.CreateDirectory(Gen);
+            Directory.CreateDirectory("Assets/Game/Scenes");
+            AssetDatabase.Refresh();
+
+            MakeMaterials();
+            TuneRenderPipeline();
+
+            var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+            world = new GameObject("World").transform;
+            gearCount = 0;
+
+            Lighting();
+            var hero = Hero(new Vector3(0f, 0.05f, -3f));
+            var cam = Camera(hero);
+            Level();
+            var hud = BuildHud();
+
+            var gmGo = new GameObject("Game");
+            var gm = gmGo.AddComponent<GameManager>();
+            gm.player = hero;
+            gm.cam = cam;
+            gm.hud = hud;
+            gm.GearsTotal = gearCount;
+            hero.GetComponent<PlayerVisuals>().cam = cam;
+
+            EditorSceneManager.SaveScene(scene, ScenePath);
+            EditorBuildSettings.scenes = new[] { new EditorBuildSettingsScene(ScenePath, true) };
+            AssetDatabase.SaveAssets();
+            Debug.Log("Tinker Trek: level built, " + gearCount + " gears.");
+        }
+
+        // ---------- materials ----------
+
+        static void MakeMaterials()
+        {
+            grass = Lit("Grass", new Color(0.36f, 0.72f, 0.33f), 0.15f);
+            earth = Lit("Earth", new Color(0.55f, 0.36f, 0.26f), 0.1f);
+            stone = Lit("Stone", new Color(0.62f, 0.6f, 0.66f), 0.25f);
+            wood = Lit("Wood", new Color(0.45f, 0.29f, 0.2f), 0.2f);
+            leaf = Lit("Leaf", new Color(0.24f, 0.6f, 0.42f), 0.2f);
+            leafB = Lit("LeafWarm", new Color(0.93f, 0.55f, 0.3f), 0.2f);
+            copper = Lit("Copper", new Color(0.86f, 0.42f, 0.2f), 0.55f, 0.6f);
+            teal = Lit("Teal", new Color(0.2f, 0.55f, 0.56f), 0.5f, 0.4f);
+            dark = Lit("DarkMetal", new Color(0.16f, 0.17f, 0.2f), 0.5f, 0.7f);
+            metal = Lit("Metal", new Color(0.7f, 0.72f, 0.76f), 0.7f, 0.9f);
+            platformMat = Lit("Platform", new Color(0.95f, 0.78f, 0.36f), 0.4f, 0.2f);
+            lensMat = Lit("Lens", new Color(1f, 0.7f, 0.2f), 0.9f, 0f, new Color(1f, 0.6f, 0.1f) * 2.5f);
+            gold = Lit("Gear", new Color(1f, 0.8f, 0.25f), 0.8f, 0.9f, new Color(1f, 0.7f, 0.15f) * 1.2f);
+            cellMat = Lit("PowerCell", new Color(0.3f, 0.95f, 0.9f), 0.9f, 0.2f, new Color(0.2f, 1f, 0.9f) * 4f);
+            bugMat = Lit("RustBug", new Color(0.52f, 0.2f, 0.16f), 0.3f, 0.5f);
+            bugEye = Lit("RustBugEye", new Color(1f, 0.9f, 0.3f), 0.8f, 0f, new Color(1f, 0.85f, 0.2f) * 3f);
+            lampOff = Lit("Lamp", new Color(0.5f, 0.55f, 0.6f), 0.8f, 0.1f, new Color(0.1f, 0.12f, 0.14f));
+            cloud = Lit("Cloud", new Color(1f, 0.98f, 0.95f), 0f, 0f, new Color(0.55f, 0.5f, 0.5f));
+
+            var tex = SoftDot();
+            dustMat = Particle("Dust", tex, new Color(1f, 0.96f, 0.88f, 0.7f));
+            sparkMat = Particle("Spark", tex, new Color(1f, 0.85f, 0.4f, 1f) * 2f);
+        }
+
+        static Material Lit(string name, Color color, float smoothness, float metallic = 0f, Color? emission = null)
+        {
+            string path = Gen + "/M_" + name + ".mat";
+            var m = AssetDatabase.LoadAssetAtPath<Material>(path);
+            if (m == null)
+            {
+                m = new Material(Shader.Find("Universal Render Pipeline/Lit"));
+                AssetDatabase.CreateAsset(m, path);
+            }
+            m.SetColor("_BaseColor", color);
+            m.SetFloat("_Smoothness", smoothness);
+            m.SetFloat("_Metallic", metallic);
+            if (emission.HasValue)
+            {
+                m.EnableKeyword("_EMISSION");
+                m.globalIlluminationFlags = MaterialGlobalIlluminationFlags.RealtimeEmissive;
+                m.SetColor("_EmissionColor", emission.Value);
+            }
+            m.enableInstancing = true;
+            EditorUtility.SetDirty(m);
+            return m;
+        }
+
+        static Material Particle(string name, Texture2D tex, Color color)
+        {
+            string path = Gen + "/M_" + name + ".mat";
+            var m = AssetDatabase.LoadAssetAtPath<Material>(path);
+            if (m == null)
+            {
+                m = new Material(Shader.Find("Universal Render Pipeline/Particles/Unlit"));
+                AssetDatabase.CreateAsset(m, path);
+            }
+            m.SetTexture("_BaseMap", tex);
+            m.SetColor("_BaseColor", color);
+            m.SetFloat("_Surface", 1f);
+            m.SetFloat("_Blend", 0f);
+            m.SetFloat("_SrcBlend", (float)BlendMode.SrcAlpha);
+            m.SetFloat("_DstBlend", (float)BlendMode.OneMinusSrcAlpha);
+            m.SetFloat("_ZWrite", 0f);
+            m.EnableKeyword("_SURFACE_TYPE_TRANSPARENT");
+            m.SetOverrideTag("RenderType", "Transparent");
+            m.renderQueue = (int)RenderQueue.Transparent;
+            EditorUtility.SetDirty(m);
+            return m;
+        }
+
+        static Texture2D SoftDot()
+        {
+            string path = Gen + "/T_SoftDot.png";
+            if (!File.Exists(path))
+            {
+                const int n = 64;
+                var t = new Texture2D(n, n, TextureFormat.RGBA32, false);
+                for (int y = 0; y < n; y++)
+                    for (int x = 0; x < n; x++)
+                    {
+                        float d = Vector2.Distance(new Vector2(x, y), new Vector2(n - 1, n - 1) * 0.5f) / (n * 0.5f);
+                        float a = Mathf.Clamp01(1f - d);
+                        t.SetPixel(x, y, new Color(1f, 1f, 1f, a * a));
+                    }
+                File.WriteAllBytes(path, t.EncodeToPNG());
+                AssetDatabase.ImportAsset(path);
+            }
+            return AssetDatabase.LoadAssetAtPath<Texture2D>(path);
+        }
+
+        // ---------- rendering ----------
+
+        static void TuneRenderPipeline()
+        {
+            foreach (string guid in AssetDatabase.FindAssets("t:UniversalRenderPipelineAsset", new[] { "Assets/Settings" }))
+            {
+                var asset = AssetDatabase.LoadAssetAtPath<UniversalRenderPipelineAsset>(AssetDatabase.GUIDToAssetPath(guid));
+                bool mobile = asset.name.Contains("Mobile");
+                asset.supportsHDR = true;
+                asset.msaaSampleCount = 4;
+                asset.shadowDistance = mobile ? 55f : 80f;
+                asset.shadowCascadeCount = mobile ? 2 : 4;
+                var so = new SerializedObject(asset);
+                Set(so, "m_MainLightShadowmapResolution", mobile ? 2048 : 4096);
+                Set(so, "m_SoftShadowsSupported", true);
+                Set(so, "m_MainLightShadowsSupported", true);
+                so.ApplyModifiedPropertiesWithoutUndo();
+                EditorUtility.SetDirty(asset);
+            }
+        }
+
+        static void Set(SerializedObject so, string name, int value)
+        {
+            var p = so.FindProperty(name);
+            if (p != null) p.intValue = value;
+        }
+
+        static void Set(SerializedObject so, string name, bool value)
+        {
+            var p = so.FindProperty(name);
+            if (p != null) p.boolValue = value;
+        }
+
+        static void Lighting()
+        {
+            var sunGo = new GameObject("Sun");
+            var sun = sunGo.AddComponent<Light>();
+            sun.type = LightType.Directional;
+            sun.color = new Color(1f, 0.92f, 0.78f);
+            sun.intensity = 1.35f;
+            sun.shadows = LightShadows.Soft;
+            sun.shadowStrength = 0.75f;
+            sunGo.transform.rotation = Quaternion.Euler(40f, -38f, 0f);
+            RenderSettings.sun = sun;
+
+            string skyPath = Gen + "/M_Sky.mat";
+            var sky = AssetDatabase.LoadAssetAtPath<Material>(skyPath);
+            if (sky == null)
+            {
+                sky = new Material(Shader.Find("Skybox/Procedural"));
+                AssetDatabase.CreateAsset(sky, skyPath);
+            }
+            sky.SetFloat("_SunSize", 0.05f);
+            sky.SetFloat("_AtmosphereThickness", 0.85f);
+            sky.SetColor("_SkyTint", new Color(0.45f, 0.62f, 0.9f));
+            sky.SetColor("_GroundColor", new Color(0.85f, 0.72f, 0.66f));
+            sky.SetFloat("_Exposure", 1.25f);
+            EditorUtility.SetDirty(sky);
+            RenderSettings.skybox = sky;
+
+            RenderSettings.ambientMode = AmbientMode.Trilight;
+            RenderSettings.ambientSkyColor = new Color(0.62f, 0.74f, 0.98f);
+            RenderSettings.ambientEquatorColor = new Color(0.72f, 0.66f, 0.62f);
+            RenderSettings.ambientGroundColor = new Color(0.42f, 0.33f, 0.36f);
+            RenderSettings.fog = true;
+            RenderSettings.fogMode = FogMode.Linear;
+            RenderSettings.fogColor = new Color(0.8f, 0.8f, 0.92f);
+            RenderSettings.fogStartDistance = 45f;
+            RenderSettings.fogEndDistance = 190f;
+
+            string profilePath = Gen + "/LevelVolume.asset";
+            AssetDatabase.DeleteAsset(profilePath);
+            var profile = ScriptableObject.CreateInstance<VolumeProfile>();
+            AssetDatabase.CreateAsset(profile, profilePath);
+            var tone = Add<Tonemapping>(profile);
+            tone.mode.Override(TonemappingMode.Neutral);
+            var bloom = Add<Bloom>(profile);
+            bloom.threshold.Override(1f);
+            bloom.intensity.Override(0.7f);
+            bloom.scatter.Override(0.72f);
+            var grade = Add<ColorAdjustments>(profile);
+            grade.postExposure.Override(0.15f);
+            grade.contrast.Override(14f);
+            grade.saturation.Override(16f);
+            var white = Add<WhiteBalance>(profile);
+            white.temperature.Override(8f);
+            var vig = Add<Vignette>(profile);
+            vig.intensity.Override(0.22f);
+            vig.smoothness.Override(0.45f);
+            EditorUtility.SetDirty(profile);
+
+            var volGo = new GameObject("PostProcessing");
+            var vol = volGo.AddComponent<Volume>();
+            vol.isGlobal = true;
+            vol.sharedProfile = profile;
+        }
+
+        static T Add<T>(VolumeProfile profile) where T : VolumeComponent
+        {
+            var c = profile.Add<T>(true);
+            c.hideFlags = HideFlags.HideInInspector | HideFlags.HideInHierarchy;
+            AssetDatabase.AddObjectToAsset(c, profile);
+            return c;
+        }
+
+        // ---------- hero and camera ----------
+
+        static PlayerMotor Hero(Vector3 pos)
+        {
+            var go = new GameObject("Hero");
+            go.layer = 2; // Ignore Raycast: ground and camera probes skip the hero
+            go.transform.position = pos;
+            var cc = go.AddComponent<CharacterController>();
+            cc.height = 1f;
+            cc.radius = 0.3f;
+            cc.center = new Vector3(0f, 0.5f, 0f);
+            cc.skinWidth = 0.03f;
+            var motor = go.AddComponent<PlayerMotor>();
+            motor.groundMask = ~(1 << 2);
+
+            var rig = HeroRig.Build(go.transform, copper, teal, lensMat, dark);
+            var vis = go.AddComponent<PlayerVisuals>();
+            vis.motor = motor;
+            vis.rig = rig;
+            vis.dust = Particles("Dust", null, dustMat, 0.45f, 0.5f, 0.22f, 1.2f, 0.3f, false);
+            vis.hoverSparks = Particles("HoverSparks", rig.head, sparkMat, 0.3f, 0.35f, 0.07f, 1.5f, -0.6f, true);
+            vis.hoverSparks.transform.localPosition = new Vector3(0f, 0.8f, 0f);
+            return motor;
+        }
+
+        static ParticleSystem Particles(string name, Transform parent, Material mat, float life, float radius, float size, float speed, float gravity, bool looping)
+        {
+            var go = new GameObject(name);
+            if (parent != null) go.transform.SetParent(parent, false);
+            var ps = go.AddComponent<ParticleSystem>();
+            ps.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
+            var main = ps.main;
+            main.playOnAwake = false;
+            main.loop = looping;
+            main.startLifetime = new ParticleSystem.MinMaxCurve(life * 0.6f, life);
+            main.startSpeed = new ParticleSystem.MinMaxCurve(speed * 0.4f, speed);
+            main.startSize = new ParticleSystem.MinMaxCurve(size * 0.6f, size);
+            main.gravityModifier = gravity;
+            main.simulationSpace = ParticleSystemSimulationSpace.World;
+            main.maxParticles = 200;
+            var em = ps.emission;
+            em.rateOverTime = looping ? 40f : 0f;
+            var shape = ps.shape;
+            shape.shapeType = ParticleSystemShapeType.Circle;
+            shape.radius = radius;
+            shape.rotation = new Vector3(90f, 0f, 0f);
+            var sol = ps.sizeOverLifetime;
+            sol.enabled = true;
+            sol.size = new ParticleSystem.MinMaxCurve(1f, AnimationCurve.EaseInOut(0f, 1f, 1f, 0f));
+            go.GetComponent<ParticleSystemRenderer>().sharedMaterial = mat;
+            return ps;
+        }
+
+        static ParticleSystem Burst(Transform parent, Material mat, int count, float size, float speed)
+        {
+            var ps = Particles("Burst", parent, mat, 0.6f, 0.2f, size, speed, 0.8f, false);
+            var shape = ps.shape;
+            shape.shapeType = ParticleSystemShapeType.Sphere;
+            var em = ps.emission;
+            em.SetBursts(new[] { new ParticleSystem.Burst(0f, (short)count) });
+            ps.transform.localPosition = Vector3.up * 0.3f;
+            return ps;
+        }
+
+        static OrbitCamera Camera(PlayerMotor hero)
+        {
+            var go = new GameObject("Main Camera");
+            go.tag = "MainCamera";
+            var cam = go.AddComponent<Camera>();
+            cam.fieldOfView = 58f;
+            cam.nearClipPlane = 0.15f;
+            cam.farClipPlane = 400f;
+            go.AddComponent<AudioListener>();
+            var data = go.AddComponent<UniversalAdditionalCameraData>();
+            data.renderPostProcessing = true;
+            data.antialiasing = AntialiasingMode.SubpixelMorphologicalAntiAliasing;
+            var orbit = go.AddComponent<OrbitCamera>();
+            orbit.target = hero;
+            orbit.collisionMask = ~(1 << 2);
+            hero.cameraTransform = go.transform;
+            return orbit;
+        }
+
+        // ---------- HUD ----------
+
+        static Hud BuildHud()
+        {
+            var canvasGo = new GameObject("HUD");
+            var canvas = canvasGo.AddComponent<Canvas>();
+            canvas.renderMode = RenderMode.ScreenSpaceOverlay;
+            var scaler = canvasGo.AddComponent<CanvasScaler>();
+            scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
+            scaler.referenceResolution = new Vector2(1920f, 1080f);
+            scaler.matchWidthOrHeight = 1f;
+            var hud = canvasGo.AddComponent<Hud>();
+            var font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+            var knob = AssetDatabase.GetBuiltinExtraResource<Sprite>("UI/Skin/Knob.psd");
+            Color ink = new Color(0.12f, 0.1f, 0.16f, 0.6f);
+
+            // Counters, top left
+            Icon(canvasGo.transform, knob, new Color(1f, 0.8f, 0.25f), new Vector2(0f, 1f), new Vector2(70f, -70f), 54f);
+            hud.gears = Label(canvasGo.transform, font, "0 / 0", 48, TextAnchor.MiddleLeft, new Vector2(0f, 1f), new Vector2(110f, -70f), new Vector2(360f, 70f), ink);
+            Icon(canvasGo.transform, knob, new Color(0.3f, 0.95f, 0.9f), new Vector2(0f, 1f), new Vector2(70f, -145f), 54f);
+            hud.cells = Label(canvasGo.transform, font, "0 / 3", 48, TextAnchor.MiddleLeft, new Vector2(0f, 1f), new Vector2(110f, -145f), new Vector2(360f, 70f), ink);
+            hud.hint = Label(canvasGo.transform, font, "", 40, TextAnchor.MiddleCenter, new Vector2(0.5f, 1f), new Vector2(0f, -80f), new Vector2(1100f, 70f), ink);
+
+            // Hover meter, a ring under the centre of the screen
+            var bar = Icon(canvasGo.transform, knob, new Color(1f, 0.85f, 0.4f, 0.9f), new Vector2(0.5f, 0.5f), new Vector2(110f, 60f), 46f);
+            bar.type = Image.Type.Filled;
+            bar.fillMethod = Image.FillMethod.Radial360;
+            bar.fillOrigin = (int)Image.Origin360.Top;
+            hud.hoverBar = bar;
+
+            // Fade for respawns
+            hud.fade = Panel(canvasGo.transform, "Fade", new Color(0.05f, 0.04f, 0.08f, 0f));
+
+            // Title card
+            hud.title = Panel(canvasGo.transform, "Title", new Color(0.08f, 0.07f, 0.14f, 0.55f)).gameObject;
+            Label(hud.title.transform, font, "TINKER TREK", 150, TextAnchor.MiddleCenter, new Vector2(0.5f, 0.5f), new Vector2(0f, 150f), new Vector2(1600f, 200f), ink).color = new Color(1f, 0.8f, 0.35f);
+            Label(hud.title.transform, font, "Find 3 power cells and light the beacon", 52, TextAnchor.MiddleCenter, new Vector2(0.5f, 0.5f), new Vector2(0f, 10f), new Vector2(1600f, 80f), ink);
+            Label(hud.title.transform, font, "Press  A  or  Space  to start", 60, TextAnchor.MiddleCenter, new Vector2(0.5f, 0.5f), new Vector2(0f, -120f), new Vector2(1600f, 90f), ink);
+            Label(hud.title.transform, font, "Left stick: move      Right stick: camera      A: jump, press again in the air to hover      X: spin", 34, TextAnchor.MiddleCenter, new Vector2(0.5f, 0f), new Vector2(0f, 110f), new Vector2(1800f, 60f), ink);
+            Label(hud.title.transform, font, "Keyboard: WASD, Space, E, hold right mouse to look", 30, TextAnchor.MiddleCenter, new Vector2(0.5f, 0f), new Vector2(0f, 60f), new Vector2(1800f, 50f), ink);
+
+            // Win card
+            hud.win = Panel(canvasGo.transform, "Win", new Color(0.08f, 0.07f, 0.14f, 0.55f)).gameObject;
+            Label(hud.win.transform, font, "BEACON LIT!", 150, TextAnchor.MiddleCenter, new Vector2(0.5f, 0.5f), new Vector2(0f, 130f), new Vector2(1600f, 200f), ink).color = new Color(1f, 0.8f, 0.35f);
+            hud.winDetail = Label(hud.win.transform, font, "", 56, TextAnchor.MiddleCenter, new Vector2(0.5f, 0.5f), new Vector2(0f, -10f), new Vector2(1600f, 80f), ink);
+            Label(hud.win.transform, font, "Press  A  or  Space  to play again", 50, TextAnchor.MiddleCenter, new Vector2(0.5f, 0.5f), new Vector2(0f, -130f), new Vector2(1600f, 80f), ink);
+            hud.win.SetActive(false);
+            return hud;
+        }
+
+        static Image Panel(Transform parent, string name, Color color)
+        {
+            var go = new GameObject(name, typeof(RectTransform));
+            go.transform.SetParent(parent, false);
+            var rt = (RectTransform)go.transform;
+            rt.anchorMin = Vector2.zero;
+            rt.anchorMax = Vector2.one;
+            rt.offsetMin = rt.offsetMax = Vector2.zero;
+            var img = go.AddComponent<Image>();
+            img.color = color;
+            img.raycastTarget = false;
+            return img;
+        }
+
+        static Image Icon(Transform parent, Sprite sprite, Color color, Vector2 anchor, Vector2 pos, float size)
+        {
+            var go = new GameObject("Icon", typeof(RectTransform));
+            go.transform.SetParent(parent, false);
+            var rt = (RectTransform)go.transform;
+            rt.anchorMin = rt.anchorMax = anchor;
+            rt.anchoredPosition = pos;
+            rt.sizeDelta = new Vector2(size, size);
+            var img = go.AddComponent<Image>();
+            img.sprite = sprite;
+            img.color = color;
+            img.raycastTarget = false;
+            return img;
+        }
+
+        static Text Label(Transform parent, Font font, string text, int size, TextAnchor align, Vector2 anchor, Vector2 pos, Vector2 box, Color shadow)
+        {
+            var go = new GameObject("Text", typeof(RectTransform));
+            go.transform.SetParent(parent, false);
+            var rt = (RectTransform)go.transform;
+            rt.anchorMin = rt.anchorMax = anchor;
+            rt.pivot = new Vector2(align == TextAnchor.MiddleLeft ? 0f : 0.5f, 0.5f);
+            rt.anchoredPosition = pos;
+            rt.sizeDelta = box;
+            var t = go.AddComponent<Text>();
+            t.font = font;
+            t.text = text;
+            t.fontSize = size;
+            t.fontStyle = FontStyle.Bold;
+            t.alignment = align;
+            t.color = Color.white;
+            t.raycastTarget = false;
+            t.horizontalOverflow = HorizontalWrapMode.Overflow;
+            var sh = go.AddComponent<Shadow>();
+            sh.effectColor = shadow;
+            sh.effectDistance = new Vector2(3f, -3f);
+            return t;
+        }
+    }
+}

@@ -1,0 +1,136 @@
+using System.Collections;
+using NUnit.Framework;
+using UnityEngine;
+using UnityEngine.SceneManagement;
+using UnityEngine.TestTools;
+
+namespace TinkerTrek.Tests
+{
+    /// <summary>Loads the generated level and checks the loop closes: start, collect, hurt, win.</summary>
+    public class LevelTests
+    {
+        InputFrame frame;
+
+        [UnitySetUp]
+        public IEnumerator SetUp()
+        {
+            Time.captureDeltaTime = 1f / 60f;
+            frame = default;
+            PlayerInput.Override = () => frame;
+            yield return SceneManager.LoadSceneAsync("Level01");
+            yield return null;
+        }
+
+        [UnityTearDown]
+        public IEnumerator TearDown()
+        {
+            PlayerInput.Override = null;
+            Time.captureDeltaTime = 0f;
+            Time.timeScale = 1f;
+            yield return null;
+        }
+
+        static IEnumerator Wait(float seconds)
+        {
+            for (float t = 0f; t < seconds; t += 1f / 60f) yield return null;
+        }
+
+        [UnityTest]
+        public IEnumerator Title_HoldsTheHeroStill_UntilAButtonIsPressed()
+        {
+            var gm = GameManager.Instance;
+            Assert.IsFalse(gm.Started);
+            frame.move = Vector2.up;
+            yield return Wait(0.5f);
+            Assert.Less(gm.player.Velocity.magnitude, 0.01f, "frozen behind the title card");
+
+            frame.jumpDown = true;
+            yield return null;
+            frame.jumpDown = false;
+            yield return Wait(0.5f);
+            Assert.IsTrue(gm.Started);
+            Assert.Greater(gm.player.Velocity.magnitude, 3f);
+        }
+
+        [UnityTest]
+        public IEnumerator Level_HasThreeCells_AndCountsItsGears()
+        {
+            var gm = GameManager.Instance;
+            int gears = 0, cells = 0;
+            foreach (var p in Object.FindObjectsByType<Pickup>())
+                if (p.isCell) cells++; else gears++;
+            Assert.AreEqual(3, cells);
+            Assert.AreEqual(gm.GearsTotal, gears);
+            Assert.Greater(gears, 15);
+            yield return null;
+        }
+
+        [UnityTest]
+        public IEnumerator Falling_ReturnsTheHeroToTheStart()
+        {
+            var gm = GameManager.Instance;
+            gm.Begin();
+            Vector3 start = gm.player.transform.position;
+            gm.player.Teleport(new Vector3(-30f, 0f, -30f), Quaternion.identity);
+            yield return Wait(4f);
+            Assert.Less(Vector3.Distance(gm.player.transform.position, start), 1.5f);
+            Assert.IsTrue(gm.player.Grounded);
+        }
+
+        [UnityTest]
+        public IEnumerator TouchingABug_FromTheSide_SendsTheHeroBack_AndStompingPopsIt()
+        {
+            var gm = GameManager.Instance;
+            gm.Begin();
+            var bugs = Object.FindObjectsByType<RustBug>();
+            Assert.Greater(bugs.Length, 2);
+            Vector3 start = gm.player.transform.position;
+
+            gm.player.Teleport(bugs[0].transform.position + new Vector3(0.3f, 0f, 0f), Quaternion.identity);
+            yield return Wait(1.5f);
+            Assert.Less(Vector3.Distance(gm.player.transform.position, start), 1.5f, "hurt sends the hero to the checkpoint");
+
+            // Park the bug so the fall is straight onto it
+            var target = bugs[1];
+            target.speed = 0f;
+            while (gm.player.Frozen) yield return null; // the respawn fade runs on the wall clock
+            yield return null;
+            gm.player.Teleport(target.transform.position + Vector3.up * 2.5f, Quaternion.identity);
+            // Hit-stop slows the game on the wall clock, so wait on the event, not on a time
+            for (int i = 0; i < 2000 && target != null; i++) yield return null;
+            float peakAfter = float.MinValue;
+            for (int i = 0; i < 20; i++)
+            {
+                peakAfter = Mathf.Max(peakAfter, gm.player.Velocity.y);
+                yield return null;
+            }
+            Assert.IsTrue(target == null, "the stomped bug is gone");
+            Assert.Greater(peakAfter, 5f, "and the hero bounced off it");
+        }
+
+        [UnityTest]
+        public IEnumerator Beacon_NeedsAllCells_ThenWins()
+        {
+            var gm = GameManager.Instance;
+            gm.Begin();
+            var beacon = Object.FindAnyObjectByType<Beacon>();
+            Vector3 atBeacon = beacon.transform.position + new Vector3(0f, 0.1f, -1.8f);
+
+            gm.player.Teleport(atBeacon, Quaternion.identity);
+            yield return Wait(0.5f);
+            Assert.IsFalse(gm.Won, "no win without the cells");
+
+            foreach (var p in Object.FindObjectsByType<Pickup>())
+            {
+                if (!p.isCell) continue;
+                gm.player.Teleport(p.transform.position + Vector3.down * 0.4f, Quaternion.identity);
+                yield return Wait(0.15f);
+            }
+            Assert.AreEqual(3, gm.Cells);
+
+            gm.player.Teleport(atBeacon, Quaternion.identity);
+            yield return Wait(0.5f);
+            Assert.IsTrue(gm.Won);
+        }
+    }
+}
