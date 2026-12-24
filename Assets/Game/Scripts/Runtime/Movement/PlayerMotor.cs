@@ -218,7 +218,23 @@ namespace TinkerTrek
         /// <summary>Upward bounce off something stomped. Gives the hover and the air spin back.</summary>
         public void Bounce()
         {
-            vy = tuning.JumpSpeed * tuning.stompBounceShare;
+            Lift(tuning.JumpSpeed * tuning.stompBounceShare);
+            Bounced?.Invoke();
+        }
+
+        /// <summary>Thrown upward to about <paramref name="height"/> metres, as off a bounce pad.</summary>
+        public void Launch(float height)
+        {
+            Lift(Mathf.Sqrt(2f * tuning.Gravity * height));
+            Bounced?.Invoke();
+        }
+
+        /// <summary>A small hop from taking a hit.</summary>
+        public void Knock() => Lift(5f);
+
+        void Lift(float speed)
+        {
+            vy = speed;
             Grounded = false;
             jumping = false;
             jumpConsumed = true;
@@ -226,14 +242,6 @@ namespace TinkerTrek
             hoverElapsed = 0f;
             spinPopUsed = false;
             if (Hovering) EndHover();
-            Bounced?.Invoke();
-        }
-
-        /// <summary>Thrown upward to about <paramref name="height"/> metres, as off a bounce pad.</summary>
-        public void Launch(float height)
-        {
-            Bounce();
-            vy = Mathf.Sqrt(2f * tuning.Gravity * height);
         }
 
         public void Teleport(Vector3 position, Quaternion rotation)

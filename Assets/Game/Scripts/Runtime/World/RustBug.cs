@@ -3,14 +3,15 @@ using UnityEngine;
 namespace TinkerTrek
 {
     /// <summary>
-    /// A small enemy that trundles back and forth. Landing on it or spinning into it pops it;
-    /// touching it any other way sends the hero back to the checkpoint.
+    /// A small enemy that waddles back and forth. Landing on it or spinning into it pops it;
+    /// touching it any other way costs a heart. A spiked one can only be spun into.
     /// </summary>
     public class RustBug : MonoBehaviour
     {
         public Vector3 patrolOffset = new Vector3(4f, 0f, 0f);
         public float speed = 1.6f;
         public float radius = 0.45f;
+        public bool spiked;
         public ParticleSystem burst;
 
         Vector3 origin;
@@ -28,10 +29,15 @@ namespace TinkerTrek
             float eased = k * k * (3f - 2f * k);
             Vector3 next = origin + patrolOffset * eased;
             Vector3 step = next - transform.position;
+            step.y = 0f;
             if (step.sqrMagnitude > 0.000001f)
                 transform.rotation = Quaternion.Slerp(transform.rotation, Quaternion.LookRotation(step.normalized, Vector3.up), 8f * Time.deltaTime);
             transform.position = next;
             transform.localScale = Vector3.one * (1f + Mathf.Sin(Time.time * 9f) * 0.04f);
+            // Waddle: rock from side to side with a little hop on each step
+            float beat = Time.time * 9f + origin.x;
+            transform.rotation = Quaternion.Euler(0f, transform.eulerAngles.y, Mathf.Sin(beat) * 7f);
+            transform.position = next + Vector3.up * (Mathf.Abs(Mathf.Cos(beat)) * 0.05f);
 
             var player = gm.player;
             if (!gm.Started || gm.Won || player.Frozen) return;
@@ -47,7 +53,7 @@ namespace TinkerTrek
             if (flat.magnitude < radius + 0.32f && p.y < centre.y + radius + 0.15f && p.y + 1f > transform.position.y)
             {
                 bool fromAbove = player.Velocity.y < -0.5f && p.y > centre.y - 0.1f;
-                if (fromAbove) Pop(gm, true);
+                if (fromAbove && !spiked) Pop(gm, true);
                 else gm.Hurt();
             }
         }

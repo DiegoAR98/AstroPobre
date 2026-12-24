@@ -17,6 +17,7 @@ namespace TinkerTrek.EditorTools
             Rock(new Vector3(5f, 0f, 4.5f), 1.1f);
             Rock(new Vector3(-5.2f, 0f, -4.6f), 0.8f);
             GearArc(new Vector3(0f, 0.7f, 2.5f), 3.2f, 5);
+            Hint(new Vector3(0f, 0f, -1f), 4.5f, "Left stick to move.  A (or Space) to jump: hold it longer to jump higher.");
 
             // 2. Stepping stones up to the second island
             Block("Step1", new Vector3(0f, 0.6f, 10f), new Vector3(3f, 1f, 3f), stone);
@@ -30,6 +31,7 @@ namespace TinkerTrek.EditorTools
             Island("Meadow", new Vector3(0f, 2f, 27.5f), new Vector3(11f, 6f, 11f));
             CheckpointAt(new Vector3(-3.6f, 2f, 23.6f), 20f);
             Bug(new Vector3(-3f, 2f, 28f), new Vector3(6f, 0f, 0f));
+            Hint(new Vector3(-2f, 2f, 24.5f), 3.5f, "Jump on a rust-bug, or press X (or E) to spin into it. A touch costs a heart.");
             Bug(new Vector3(2.5f, 2f, 31f), new Vector3(0f, 0f, -4.5f));
             Block("Crate", new Vector3(-3.4f, 3.5f, 31.2f), new Vector3(2.2f, 1.5f, 2.2f), wood);
             Cell(new Vector3(-3.4f, 4.5f, 31.2f));
@@ -45,6 +47,7 @@ namespace TinkerTrek.EditorTools
             Rock(new Vector3(26.3f, 2f, 25.3f), 0.9f);
             CheckpointAt(new Vector3(21f, 2f, 29.5f), 0f);
             GearLine(new Vector3(23.5f, 3f, 30.5f), new Vector3(0f, 0f, 1.4f), 2);
+            Hint(new Vector3(23.5f, 2f, 31.5f), 3f, "Too far for a jump: press A again in the air to hover across.");
             Gear(new Vector3(23.5f, 3.9f, 34.6f));
             Cell(new Vector3(23.5f, 4.1f, 36.7f));
             Gear(new Vector3(23.5f, 3.6f, 38.8f));
@@ -68,6 +71,9 @@ namespace TinkerTrek.EditorTools
             Cell(new Vector3(34.5f, 9.5f, 63f));
             GearLine(new Vector3(29.6f, 9.8f, 63f), new Vector3(1.5f, 0f, 0f), 3);
             Tree(new Vector3(19.8f, 8.5f, 66.4f), 1f, leaf);
+            Bug(new Vector3(26f, 8.5f, 65.6f), new Vector3(-4f, 0f, 0f), true);
+            Hint(new Vector3(23.5f, 8.5f, 61f), 3f, "Spiked bugs can't be stomped: spin into them with X (or E).");
+            Hint(new Vector3(18.6f, 8.5f, 63f), 2.5f, "Land on a spring pad and it throws you high.");
 
             // 8. Spring garden: the first bounce pad throws the hero up to the next island
             Block("PadStone", new Vector3(14.5f, 8.5f, 63f), new Vector3(5f, 1f, 3f), stone);
@@ -83,6 +89,7 @@ namespace TinkerTrek.EditorTools
             Tree(new Vector3(9.6f, 13f, 65.8f), 0.9f, leafB);
 
             // 9. Crumble bridge: slabs that drop away, with a cell on a safe stone off to the side
+            Hint(new Vector3(6.5f, 13f, 66.6f), 2.6f, "Orange slabs crumble under you: keep moving.");
             Crumble(new Vector3(6.5f, 13f, 70.2f));
             Crumble(new Vector3(8f, 13f, 73.8f));
             Crumble(new Vector3(6.5f, 13f, 77.4f));
@@ -97,6 +104,7 @@ namespace TinkerTrek.EditorTools
             // 10. Foundry: jump the sweeper's arms, smash the crates, and take the cell off the hub
             Island("Foundry", new Vector3(6.5f, 13f, 89.5f), new Vector3(13f, 6f, 13f));
             CheckpointAt(new Vector3(2.6f, 13f, 84.6f), 0f);
+            Hint(new Vector3(4.6f, 13f, 84.4f), 3f, "Jump the sweeper's arms. A spin smashes the glowing crates. Every 20 gears wins back a heart.");
             SweeperAt(new Vector3(6.5f, 13f, 89.5f), 4.6f, 55f, 2, 1.4f);
             Cell(new Vector3(6.5f, 15.4f, 89.5f));
             for (int i = 0; i < 6; i++)
@@ -118,7 +126,7 @@ namespace TinkerTrek.EditorTools
             Island("Summit", new Vector3(6.5f, 20f, 117.5f), new Vector3(11f, 7f, 11f));
             CheckpointAt(new Vector3(3.4f, 20f, 113.6f), 0f);
             Bug(new Vector3(4f, 20f, 116.5f), new Vector3(5f, 0f, 0f));
-            Bug(new Vector3(9f, 20f, 118.5f), new Vector3(-5f, 0f, 0f));
+            Bug(new Vector3(9f, 20f, 118.5f), new Vector3(-5f, 0f, 0f), true);
             BeaconAt(new Vector3(6.5f, 20f, 120.6f));
             Tree(new Vector3(10.4f, 20f, 114f), 1.1f, leaf);
 
@@ -220,13 +228,21 @@ namespace TinkerTrek.EditorTools
         {
             var root = new GameObject("BouncePad").transform;
             root.SetParent(world, false);
-            root.position = ground + Vector3.up * 0.16f;
-            var padMat = Lit("Pad", new Color(0.2f, 0.85f, 0.8f), 0.5f, 0f, new Color(0.2f, 0.9f, 0.8f) * 1.5f);
-            Prim(PrimitiveType.Cylinder, "Base", root, new Vector3(0f, -0.08f, 0f), new Vector3(2f, 0.08f, 2f), dark, true);
-            var cap = Prim(PrimitiveType.Cylinder, "Cap", root, new Vector3(0f, 0.01f, 0f), new Vector3(1.6f, 0.03f, 1.6f), padMat, false);
+            const float tall = 0.45f;
+            root.position = ground + Vector3.up * tall;
             var pad = root.gameObject.AddComponent<BouncePad>();
             pad.height = height;
-            pad.cap = cap.transform;
+            var body = Prim(PrimitiveType.Cylinder, "Base", root, new Vector3(0f, -tall * 0.5f, 0f), new Vector3(1.8f, tall * 0.5f, 1.8f), dark, true);
+            var model = Model("bounce_pad", "Model", root, new Vector3(0f, -tall, 0f), new Vector3(1.9f, tall, 1.9f), 0f, PropMat("bounce_pad", 0.4f, 0.1f, new Color(0.3f, 1f, 0.9f) * 0.25f));
+            if (model != null)
+            {
+                Hide(body);
+                pad.cap = model;
+                pad.stretch = 0.6f;
+                return;
+            }
+            var padMat = Lit("Pad", new Color(0.2f, 0.85f, 0.8f), 0.5f, 0f, new Color(0.2f, 0.9f, 0.8f) * 1.5f);
+            pad.cap = Prim(PrimitiveType.Cylinder, "Cap", root, new Vector3(0f, 0.01f, 0f), new Vector3(1.6f, 0.03f, 1.6f), padMat, false).transform;
         }
 
         /// <summary>A slab that drops away shortly after it is stood on.</summary>
@@ -251,13 +267,35 @@ namespace TinkerTrek.EditorTools
             root.SetParent(world, false);
             root.position = at;
             var hazard = Lit("Hazard", new Color(0.9f, 0.25f, 0.15f), 0.4f, 0.3f, new Color(1f, 0.25f, 0.1f) * 1.2f);
-            Prim(PrimitiveType.Cylinder, "Hub", root, new Vector3(0f, hubHeight * 0.5f, 0f), new Vector3(1.8f, hubHeight * 0.5f, 1.8f), metal, true);
+            var hub = Prim(PrimitiveType.Cylinder, "Hub", root, new Vector3(0f, hubHeight * 0.5f, 0f), new Vector3(1.8f, hubHeight * 0.5f, 1.8f), metal, true);
+            if (Model("sweeper_hub", "HubModel", root, Vector3.zero, new Vector3(1.9f, hubHeight, 1.9f), 0f, PropMat("sweeper_hub", 0.4f, 0.4f)) != null) Hide(hub);
+
+            // Which way the beam model lies decides how it is turned to point outwards
+            bool alongX = false;
+            var probe = Model("sweeper_arm", "Probe", world, Vector3.zero, new Vector3(0f, 1f, 0f));
+            bool hasArm = probe != null;
+            if (hasArm)
+            {
+                Vector3 sz = BoundsOf(probe.gameObject).size;
+                alongX = sz.x > sz.z;
+                Object.DestroyImmediate(probe.gameObject);
+            }
+            const float inner = 0.8f;
+            var armMat = hasArm ? PropMat("sweeper_arm", 0.4f, 0.1f, new Color(1f, 0.4f, 0.3f) * 0.35f) : null;
             var rotor = new GameObject("Rotor").transform;
             rotor.SetParent(root, false);
             rotor.localPosition = new Vector3(0f, 0.45f, 0f);
             for (int i = 0; i < arms; i++)
             {
                 var rot = Quaternion.Euler(0f, i * 360f / arms, 0f);
+                if (hasArm)
+                {
+                    float len = length - inner;
+                    var beam = Model("sweeper_arm", "Arm", rotor, rot * Vector3.forward * (inner + len * 0.5f) + Vector3.down * 0.2f,
+                        alongX ? new Vector3(len, 0.4f, 0.4f) : new Vector3(0.4f, 0.4f, len), 0f, armMat);
+                    beam.localRotation = rot * Quaternion.Euler(0f, alongX ? 90f : 0f, 0f);
+                    continue;
+                }
                 var arm = Prim(PrimitiveType.Cube, "Arm", rotor, rot * Vector3.forward * (length * 0.5f), new Vector3(0.4f, 0.3f, length), hazard, false);
                 arm.transform.localRotation = rot;
             }
@@ -407,12 +445,24 @@ namespace TinkerTrek.EditorTools
             p.burst = Burst(root, sparkMat, 24, 0.18f, 5f);
         }
 
-        static void Bug(Vector3 at, Vector3 patrol)
+        static void Hint(Vector3 at, float radius, string text)
+        {
+            var go = new GameObject("Hint");
+            go.transform.SetParent(world, false);
+            go.transform.position = at;
+            var zone = go.AddComponent<HintZone>();
+            zone.radius = radius;
+            zone.text = text;
+        }
+
+        static void Bug(Vector3 at, Vector3 patrol, bool spiked = false)
         {
             var root = new GameObject("RustBug").transform;
             root.SetParent(world, false);
             root.position = at;
-            if (Model("rust_bug", "Model", root, Vector3.zero, new Vector3(1.25f, 0f, 0f), 0f, PropMat("rust_bug", 0.3f, 0.2f)) == null)
+            var shell = PropMat("rust_bug", 0.3f, 0.2f, null, spiked ? "Spiked" : "");
+            if (spiked) shell.SetColor("_BaseColor", new Color(0.55f, 0.75f, 1f));
+            if (Model("rust_bug", "Model", root, Vector3.zero, new Vector3(1.25f, 0f, 0f), 0f, shell) == null)
             {
                 Prim(PrimitiveType.Sphere, "Shell", root, new Vector3(0f, 0.38f, 0f), new Vector3(0.9f, 0.7f, 0.95f), bugMat, false);
                 Prim(PrimitiveType.Cylinder, "Bolt", root, new Vector3(0f, 0.76f, 0f), new Vector3(0.3f, 0.05f, 0.3f), metal, false);
@@ -421,7 +471,19 @@ namespace TinkerTrek.EditorTools
                 Prim(PrimitiveType.Sphere, "FootL", root, new Vector3(-0.3f, 0.08f, 0f), new Vector3(0.25f, 0.16f, 0.4f), dark, false);
                 Prim(PrimitiveType.Sphere, "FootR", root, new Vector3(0.3f, 0.08f, 0f), new Vector3(0.25f, 0.16f, 0.4f), dark, false);
             }
+            if (spiked)
+            {
+                var hazard = Lit("Hazard", new Color(0.9f, 0.25f, 0.15f), 0.4f, 0.3f, new Color(1f, 0.25f, 0.1f) * 1.2f);
+                for (int i = 0; i < 5; i++)
+                {
+                    float a = i * 72f * Mathf.Deg2Rad;
+                    Vector3 dir = i == 0 ? Vector3.up : new Vector3(Mathf.Sin(a) * 0.55f, 0.83f, Mathf.Cos(a) * 0.55f);
+                    var spike = Prim(PrimitiveType.Capsule, "Spike", root, new Vector3(0f, 0.5f, 0f) + dir * 0.32f, new Vector3(0.11f, 0.2f, 0.11f), hazard, false);
+                    spike.transform.localRotation = Quaternion.FromToRotation(Vector3.up, dir);
+                }
+            }
             var bug = root.gameObject.AddComponent<RustBug>();
+            bug.spiked = spiked;
             bug.patrolOffset = patrol;
             bug.burst = Burst(root, dustMat, 14, 0.3f, 3.5f);
         }

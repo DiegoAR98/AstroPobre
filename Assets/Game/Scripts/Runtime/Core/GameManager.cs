@@ -5,8 +5,9 @@ using UnityEngine.SceneManagement;
 namespace TinkerTrek
 {
     /// <summary>
-    /// The loop: collect the three power cells and carry them to the beacon. Falling or touching a
-    /// rust-bug sends the hero back to the last checkpoint. After the win, any button restarts.
+    /// The loop: collect every power cell and carry them to the beacon. A hit costs a heart, and gears
+    /// win hearts back; falling, or losing the last heart, returns the hero to the last checkpoint.
+    /// Start pauses. After the win, any button restarts.
     /// </summary>
     public class GameManager : MonoBehaviour
     {
@@ -17,6 +18,14 @@ namespace TinkerTrek
         public Hud hud;
         public int cellsNeeded = 3;
         public float killY = -12f;
+        public int maxHearts = 3;
+        public int gearsPerHeart = 20;
+
+        public int Hearts { get; private set; }
+        public bool Paused { get; private set; }
+        public bool Invulnerable => Time.time < invulnerableUntil;
+        public float BestTime { get; private set; }
+        public bool NewBest { get; private set; }
 
         public int Gears { get; private set; }
         public int GearsTotal;
@@ -28,11 +37,15 @@ namespace TinkerTrek
         Vector3 checkpointPos;
         Quaternion checkpointRot;
         bool respawning;
-        float wonAt;
+        float wonAt, invulnerableUntil;
+        int pauseIndex;
+        Vector2Int lastNav;
+        const int PauseItems = 4; // resume, restart, music, sound
 
         void Awake()
         {
             Instance = this;
+            Hearts = maxHearts;
             Application.targetFrameRate = -1; // the browser paces a web build; vsync paces the rest
             Sfx.Init(gameObject);
         }
@@ -64,8 +77,49 @@ namespace TinkerTrek
                 return;
             }
 
+            if (input.pauseDown) SetPaused(!Paused);
+            if (Paused)
+            {
+                PauseMenu(input);
+                return;
+            }
+
             PlayTime += Time.deltaTime;
-            if (!respawning && player.transform.position.y < killY) StartCoroutine(Respawn());
+            if (!respawning && player.transform.position.y < killY)
+            {
+                Hearts--;
+                StartCoroutine(Respawn());
+            }
+        }
+
+        void SetPaused(bool on)
+        {
+            Paused = on;
+            Time.timeScale = on ? 0f : 1f;
+            pauseIndex = 0;
+            if (on) Sfx.SetHover(false);
+            if (hud) hud.ShowPause(on, pauseIndex);
+        }
+
+        void PauseMenu(InputFrame input)
+        {
+            var nav = new Vector2Int(input.menu.x > 0.5f ? 1 : input.menu.x < -0.5f ? -1 : 0, input.menu.y > 0.5f ? 1 : input.menu.y < -0.5f ? -1 : 0);
+            if (nav.y != 0 && nav.y != lastNav.y) pauseIndex = (pauseIndex - nav.y + PauseItems) % PauseItems;
+            if (nav.x != 0 && nav.x != lastNav.x)
+            {
+                if (pauseIndex == 2) Sfx.MusicVolume += nav.x * 0.1f;
+                if (pauseIndex == 3) { Sfx.SfxVolume += nav.x * 0.1f; Sfx.Play(Sfx.Gear); }
+            }
+            lastNav = nav;
+            if (hud) hud.ShowPause(true, pauseIndex);
+
+            if (!input.jumpDown) return;
+            if (pauseIndex == 0) SetPaused(false);
+            else if (pauseIndex == 1)
+            {
+                Time.timeScale = 1f;
+                SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
+            }
         }
 
         public void Begin()
@@ -79,6 +133,11 @@ namespace TinkerTrek
         {
             Gears++;
             Sfx.Play(Sfx.Gear, 0.7f);
+            if (Gears % gearsPerHeart == 0 && Hearts < maxHearts)
+            {
+                Hearts++;
+                Sfx.Play(Sfx.Checkpoint, 0.8f);
+            }
         }
 
         public void AddCell()
@@ -100,6 +159,14 @@ namespace TinkerTrek
             if (Won || Cells < cellsNeeded) return false;
             Won = true;
             wonAt = Time.unscaledTime;
+            BestTime = PlayerPrefs.GetFloat("bestTime", 0f);
+            NewBest = BestTime <= 0f || PlayTime < BestTime;
+            if (NewBest)
+            {
+                BestTime = PlayTime;
+                PlayerPrefs.SetFloat("bestTime", BestTime);
+                PlayerPrefs.Save();
+            }
             player.Frozen = true;
             Sfx.Play(Sfx.Win);
             PlayerInput.Rumble(0.5f, 0.5f, 0.4f);
@@ -109,12 +176,19 @@ namespace TinkerTrek
 
         public void Hurt()
         {
-            if (respawning || Won) return;
+            if (respawning || Won || Invulnerable) return;
             Sfx.Play(Sfx.Hurt);
             PlayerInput.Rumble(0.8f, 0.5f, 0.15f);
             if (cam) cam.Shake(0.6f);
             HitStop(0.08f);
-            StartCoroutine(Respawn());
+            Hearts--;
+            if (Hearts <= 0)
+            {
+                StartCoroutine(Respawn());
+                return;
+            }
+            invulnerableUntil = Time.time + 1.5f;
+            player.Knock();
         }
 
         IEnumerator Respawn()
@@ -123,6 +197,8 @@ namespace TinkerTrek
             player.Frozen = true;
             if (hud) yield return hud.Fade(1f, 0.25f);
             player.Teleport(checkpointPos, checkpointRot);
+            if (Hearts <= 0) Hearts = maxHearts;
+            invulnerableUntil = Time.time + 1f;
             if (cam) { cam.yaw = checkpointRot.eulerAngles.y; cam.SnapTo(); }
             if (hud) yield return hud.Fade(0f, 0.25f);
             player.Frozen = false;
@@ -135,7 +211,7 @@ namespace TinkerTrek
         {
             Time.timeScale = 0.05f;
             for (float t = 0f; t < seconds; t += Time.unscaledDeltaTime) yield return null;
-            Time.timeScale = 1f;
+            Time.timeScale = Paused ? 0f : 1f;
         }
 
         void OnDestroy()

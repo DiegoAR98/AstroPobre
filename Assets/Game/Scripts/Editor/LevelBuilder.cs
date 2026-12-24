@@ -59,6 +59,7 @@ namespace TinkerTrek.EditorTools
             // Gzip with the fallback loader runs on any static host, with no server headers to set up
             PlayerSettings.WebGL.compressionFormat = WebGLCompressionFormat.Gzip;
             PlayerSettings.WebGL.decompressionFallback = true;
+            PlayerSettings.WebGL.template = "PROJECT:TinkerTrek"; // Assets/WebGLTemplates/TinkerTrek: full window, title and controls while loading
             AssetDatabase.SaveAssets();
             Debug.Log("Tinker Trek: level built, " + gearCount + " gears.");
         }
@@ -428,6 +429,10 @@ namespace TinkerTrek.EditorTools
             hud.gears = Label(canvasGo.transform, font, "0 / 0", 48, TextAnchor.MiddleLeft, new Vector2(0f, 1f), new Vector2(110f, -70f), new Vector2(360f, 70f), ink);
             Icon(canvasGo.transform, knob, new Color(0.3f, 0.95f, 0.9f), new Vector2(0f, 1f), new Vector2(70f, -145f), 54f);
             hud.cells = Label(canvasGo.transform, font, "0 / 3", 48, TextAnchor.MiddleLeft, new Vector2(0f, 1f), new Vector2(110f, -145f), new Vector2(360f, 70f), ink);
+            hud.hearts = new Image[3];
+            for (int i = 0; i < 3; i++)
+                hud.hearts[i] = Icon(canvasGo.transform, knob, Color.white, new Vector2(1f, 1f), new Vector2(-70f - 70f * (2 - i), -70f), 54f);
+            hud.tip = Label(canvasGo.transform, font, "", 40, TextAnchor.MiddleCenter, new Vector2(0.5f, 0f), new Vector2(0f, 110f), new Vector2(1700f, 70f), ink);
             hud.hint = Label(canvasGo.transform, font, "", 40, TextAnchor.MiddleCenter, new Vector2(0.5f, 1f), new Vector2(0f, -80f), new Vector2(1100f, 70f), ink);
 
             // Hover meter, a ring under the centre of the screen
@@ -443,10 +448,10 @@ namespace TinkerTrek.EditorTools
             // Title card
             hud.title = Panel(canvasGo.transform, "Title", new Color(0.08f, 0.07f, 0.14f, 0.55f)).gameObject;
             Label(hud.title.transform, font, "TINKER TREK", 150, TextAnchor.MiddleCenter, new Vector2(0.5f, 0.5f), new Vector2(0f, 150f), new Vector2(1600f, 200f), ink).color = new Color(1f, 0.8f, 0.35f);
-            Label(hud.title.transform, font, "Find 3 power cells and light the beacon", 52, TextAnchor.MiddleCenter, new Vector2(0.5f, 0.5f), new Vector2(0f, 10f), new Vector2(1600f, 80f), ink);
+            Label(hud.title.transform, font, "Find the power cells and light the beacon", 52, TextAnchor.MiddleCenter, new Vector2(0.5f, 0.5f), new Vector2(0f, 10f), new Vector2(1600f, 80f), ink);
             Label(hud.title.transform, font, "Press  A  or  Space  to start", 60, TextAnchor.MiddleCenter, new Vector2(0.5f, 0.5f), new Vector2(0f, -120f), new Vector2(1600f, 90f), ink);
-            Label(hud.title.transform, font, "Left stick: move      Right stick: camera      A: jump, press again in the air to hover      X: spin", 34, TextAnchor.MiddleCenter, new Vector2(0.5f, 0f), new Vector2(0f, 110f), new Vector2(1800f, 60f), ink);
-            Label(hud.title.transform, font, "Keyboard: WASD, Space, E, hold right mouse to look", 30, TextAnchor.MiddleCenter, new Vector2(0.5f, 0f), new Vector2(0f, 60f), new Vector2(1800f, 50f), ink);
+            Label(hud.title.transform, font, "Left stick: move      Right stick: camera      A: jump, press again in the air to hover      X: spin      Start: pause", 34, TextAnchor.MiddleCenter, new Vector2(0.5f, 0f), new Vector2(0f, 110f), new Vector2(1800f, 60f), ink);
+            Label(hud.title.transform, font, "Keyboard: WASD, Space, E, hold right mouse to look, Esc or P to pause", 30, TextAnchor.MiddleCenter, new Vector2(0.5f, 0f), new Vector2(0f, 60f), new Vector2(1800f, 50f), ink);
 
             // Win card
             hud.win = Panel(canvasGo.transform, "Win", new Color(0.08f, 0.07f, 0.14f, 0.55f)).gameObject;
@@ -454,6 +459,15 @@ namespace TinkerTrek.EditorTools
             hud.winDetail = Label(hud.win.transform, font, "", 56, TextAnchor.MiddleCenter, new Vector2(0.5f, 0.5f), new Vector2(0f, -10f), new Vector2(1600f, 80f), ink);
             Label(hud.win.transform, font, "Press  A  or  Space  to play again", 50, TextAnchor.MiddleCenter, new Vector2(0.5f, 0.5f), new Vector2(0f, -130f), new Vector2(1600f, 80f), ink);
             hud.win.SetActive(false);
+
+            // Pause card
+            hud.pause = Panel(canvasGo.transform, "Pause", new Color(0.08f, 0.07f, 0.14f, 0.7f)).gameObject;
+            Label(hud.pause.transform, font, "PAUSED", 120, TextAnchor.MiddleCenter, new Vector2(0.5f, 0.5f), new Vector2(0f, 260f), new Vector2(1600f, 160f), ink).color = new Color(1f, 0.8f, 0.35f);
+            hud.pauseLines = new Text[4];
+            for (int i = 0; i < 4; i++)
+                hud.pauseLines[i] = Label(hud.pause.transform, font, "", 60, TextAnchor.MiddleCenter, new Vector2(0.5f, 0.5f), new Vector2(0f, 90f - 95f * i), new Vector2(1600f, 90f), ink);
+            Label(hud.pause.transform, font, "Up / down: choose      Left / right: change      A or Space: select      Start, Esc or P: back", 32, TextAnchor.MiddleCenter, new Vector2(0.5f, 0f), new Vector2(0f, 90f), new Vector2(1800f, 60f), ink);
+            hud.pause.SetActive(false);
             return hud;
         }
 

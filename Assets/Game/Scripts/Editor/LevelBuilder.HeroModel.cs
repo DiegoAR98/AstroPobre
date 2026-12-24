@@ -8,7 +8,8 @@ namespace TinkerTrek.EditorTools
     /// <summary>
     /// Uses the rigged Meshy hero when its files are in Assets/Game/Art/Hero, otherwise the builder
     /// falls back to the hero made of primitives. Sets up the importers, the material and the
-    /// Animator controller (idle to run by speed, a held stride pose in the air).
+    /// Animator controller: idle to run by speed, a jump clip scrubbed by vertical speed in the air
+    /// (a held stride pose when that clip is missing), and a celebration on the win.
     /// </summary>
     public static partial class LevelBuilder
     {
@@ -51,7 +52,9 @@ namespace TinkerTrek.EditorTools
 
             animator = model.GetComponent<Animator>();
             if (animator == null) animator = model.AddComponent<Animator>();
-            animator.runtimeAnimatorController = HeroController(idle, run);
+            AnimationClip jump = File.Exists(HeroDir + "/Hero_Jump.fbx") ? ConfigureModel(HeroDir + "/Hero_Jump.fbx", false) : null;
+            AnimationClip win = File.Exists(HeroDir + "/Hero_Win.fbx") ? ConfigureModel(HeroDir + "/Hero_Win.fbx", true) : null;
+            animator.runtimeAnimatorController = HeroController(idle, run, jump, win);
             animator.applyRootMotion = false;
             animator.cullingMode = AnimatorCullingMode.AlwaysAnimate;
             return rig;
@@ -81,7 +84,7 @@ namespace TinkerTrek.EditorTools
             return null;
         }
 
-        static AnimatorController HeroController(AnimationClip idle, AnimationClip run)
+        static AnimatorController HeroController(AnimationClip idle, AnimationClip run, AnimationClip jump, AnimationClip win)
         {
             string path = Gen + "/Hero.controller";
             AssetDatabase.DeleteAsset(path);
@@ -91,6 +94,8 @@ namespace TinkerTrek.EditorTools
             ctrl.AddParameter("Grounded", AnimatorControllerParameterType.Bool);
             ctrl.AddParameter("Hover", AnimatorControllerParameterType.Bool);
             ctrl.AddParameter("Spin", AnimatorControllerParameterType.Bool);
+            ctrl.AddParameter("AirT", AnimatorControllerParameterType.Float);
+            ctrl.AddParameter("Win", AnimatorControllerParameterType.Bool);
             ctrl.parameters[2].defaultBool = true;
 
             var sm = ctrl.layers[0].stateMachine;
@@ -106,9 +111,29 @@ namespace TinkerTrek.EditorTools
 
             // In the air: the run clip held at mid-stride, a leaping pose
             var air = sm.AddState("Air");
-            air.motion = run;
-            air.speed = 0f;
-            air.cycleOffset = 0.3f;
+            if (jump != null)
+            {
+                // The jump clip is scrubbed by the hero's vertical speed: rising, apex, coming down
+                air.motion = jump;
+                air.timeParameter = "AirT";
+                air.timeParameterActive = true;
+            }
+            else
+            {
+                air.motion = run;
+                air.speed = 0f;
+                air.cycleOffset = 0.3f;
+            }
+            if (win != null)
+            {
+                var cheer = sm.AddState("Win");
+                cheer.motion = win;
+                var toWin = sm.AddAnyStateTransition(cheer);
+                toWin.hasExitTime = false;
+                toWin.duration = 0.2f;
+                toWin.canTransitionToSelf = false;
+                toWin.AddCondition(AnimatorConditionMode.If, 0f, "Win");
+            }
 
             var toAir = ground.AddTransition(air);
             toAir.hasExitTime = false;

@@ -24,12 +24,19 @@ namespace TinkerTrek
         Vector3 lastVel;
         Vector3 footL0, footR0, handL0, handR0, body0, head0;
         float stepDustTimer;
+        Renderer[] bodyRenderers;
+        bool shown = true;
 
         static readonly int SpeedId = Animator.StringToHash("Speed");
         static readonly int GroundedId = Animator.StringToHash("Grounded");
         static readonly int VSpeedId = Animator.StringToHash("VSpeed");
         static readonly int HoverId = Animator.StringToHash("Hover");
         static readonly int SpinId = Animator.StringToHash("Spin");
+        static readonly int AirTId = Animator.StringToHash("AirT");
+        static readonly int WinId = Animator.StringToHash("Win");
+
+        // Where the jump clip shows the rise, the apex and the way down (share of its length)
+        const float AirRise = 0.30f, AirApex = 0.44f, AirFall = 0.52f;
 
         void Start()
         {
@@ -39,6 +46,8 @@ namespace TinkerTrek
                 handL0 = rig.handL.localPosition; handR0 = rig.handR.localPosition;
                 body0 = rig.body.localPosition; head0 = rig.head.localPosition;
             }
+            if (rig != null)
+                bodyRenderers = System.Array.FindAll(rig.root.GetComponentsInChildren<Renderer>(), r => !(r is ParticleSystemRenderer));
             motor.Jumped += () => { Kick(1.15f, 6f); Puff(6); Sfx.Play(Sfx.Jump); };
             motor.Bounced += () => { Kick(1.2f, 7f); Sfx.Play(Sfx.Stomp); };
             motor.Landed += OnLanded;
@@ -107,6 +116,15 @@ namespace TinkerTrek
             propSpeed = Mathf.Lerp(propSpeed, wantProp, 1f - Mathf.Exp(-10f * dt));
             if (rig.propeller) rig.propeller.Rotate(0f, propSpeed * dt, 0f, Space.Self);
 
+            // Blink while a hit cannot hurt
+            var gm = GameManager.Instance;
+            bool show = gm == null || !gm.Invulnerable || Mathf.Repeat(Time.time * 10f, 1f) < 0.6f;
+            if (show != shown && bodyRenderers != null)
+            {
+                shown = show;
+                foreach (var r in bodyRenderers) r.enabled = show;
+            }
+
             if (animator != null)
             {
                 animator.SetFloat(SpeedId, speed01, 0.08f, dt);
@@ -114,6 +132,11 @@ namespace TinkerTrek
                 animator.SetFloat(VSpeedId, v.y);
                 animator.SetBool(HoverId, motor.Hovering);
                 animator.SetBool(SpinId, motor.Spinning);
+                float airT = v.y > 0f
+                    ? Mathf.Lerp(AirApex, AirRise, Mathf.Clamp01(v.y / motor.tuning.JumpSpeed))
+                    : Mathf.Lerp(AirApex, AirFall, Mathf.Clamp01(-v.y / 12f));
+                animator.SetFloat(AirTId, airT, 0.05f, dt);
+                animator.SetBool(WinId, gm != null && gm.Won);
             }
 
             if (rig.footL != null) StepCycle(dt, speed, speed01, v.y);

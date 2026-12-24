@@ -4,7 +4,7 @@ using UnityEngine.UI;
 
 namespace TinkerTrek
 {
-    /// <summary>Counters, the title card, the win card and the respawn fade. The builder wires the fields.</summary>
+    /// <summary>Counters, hearts, hints, the title, pause and win cards and the respawn fade. The builder wires the fields.</summary>
     public class Hud : MonoBehaviour
     {
         public Text gears, cells, hint;
@@ -12,6 +12,14 @@ namespace TinkerTrek
         public Text winDetail;
         public Image fade;
         public Image hoverBar;
+        public Image[] hearts;
+        public Text tip;
+        public GameObject pause;
+        public Text[] pauseLines;
+
+        static readonly string[] PauseNames = { "Resume", "Restart level", "Music", "Sound" };
+        Object tipOwner;
+        int shownHearts = -1;
 
         int shownGears = -1, shownCells = -1;
 
@@ -30,6 +38,12 @@ namespace TinkerTrek
                 cells.text = shownCells + " / " + gm.cellsNeeded;
                 hint.text = shownCells >= gm.cellsNeeded ? "Take the power cells to the beacon!" : "";
             }
+            if (gm.Hearts != shownHearts && hearts != null)
+            {
+                shownHearts = gm.Hearts;
+                for (int i = 0; i < hearts.Length; i++)
+                    hearts[i].color = i < shownHearts ? new Color(1f, 0.32f, 0.3f) : new Color(0.1f, 0.08f, 0.14f, 0.45f);
+            }
             if (hoverBar != null)
             {
                 hoverBar.fillAmount = gm.player.HoverLeft01;
@@ -39,13 +53,52 @@ namespace TinkerTrek
 
         public void ShowTitle(bool on) => title.SetActive(on);
 
+        /// <summary>A hint zone shows its line while the hero is inside it, and only clears its own.</summary>
+        public void Tip(Object owner, string text)
+        {
+            if (tip == null) return;
+            if (text != null)
+            {
+                tipOwner = owner;
+                tip.text = text;
+            }
+            else if (tipOwner == owner)
+            {
+                tipOwner = null;
+                tip.text = "";
+            }
+        }
+
+        public void ShowPause(bool on, int selected)
+        {
+            pause.SetActive(on);
+            if (tip != null) tip.enabled = !on;
+            if (!on) return;
+            for (int i = 0; i < pauseLines.Length; i++)
+            {
+                string line = PauseNames[i];
+                if (i == 2) line += "   " + Bar(Sfx.MusicVolume);
+                if (i == 3) line += "   " + Bar(Sfx.SfxVolume);
+                pauseLines[i].text = line;
+                pauseLines[i].color = i == selected ? new Color(1f, 0.8f, 0.35f) : Color.white;
+            }
+        }
+
+        static string Bar(float v)
+        {
+            int n = Mathf.RoundToInt(v * 10f);
+            return "< " + new string('|', n) + new string('.', 10 - n) + " >";
+        }
+
         public void ShowWin(bool on)
         {
             var gm = GameManager.Instance;
             if (on && gm != null)
             {
                 int s = Mathf.RoundToInt(gm.PlayTime);
-                winDetail.text = "Gears " + gm.Gears + " / " + gm.GearsTotal + "     Time " + (s / 60) + ":" + (s % 60).ToString("00");
+                int b = Mathf.RoundToInt(gm.BestTime);
+                winDetail.text = "Gears " + gm.Gears + " / " + gm.GearsTotal + "     Time " + (s / 60) + ":" + (s % 60).ToString("00")
+                    + (gm.NewBest ? "     New best!" : "     Best " + (b / 60) + ":" + (b % 60).ToString("00"));
             }
             win.SetActive(on);
         }

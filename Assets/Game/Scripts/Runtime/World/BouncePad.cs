@@ -8,6 +8,7 @@ namespace TinkerTrek
         public float height = 6f;
         public float radius = 1f;
         public Transform cap;
+        public float stretch = 3f; // how far the cap springs up, as a share of its height
 
         Vector3 capScale;
         float squash;
@@ -22,7 +23,7 @@ namespace TinkerTrek
             var gm = GameManager.Instance;
             if (gm == null) return;
             squash = Mathf.MoveTowards(squash, 0f, Time.deltaTime * 3f);
-            if (cap != null) cap.localScale = new Vector3(capScale.x, capScale.y * (1f + 3f * squash), capScale.z);
+            if (cap != null) cap.localScale = new Vector3(capScale.x, capScale.y * (1f + stretch * squash), capScale.z);
 
             var player = gm.player;
             if (player.Frozen || player.Velocity.y > 0.01f) return;

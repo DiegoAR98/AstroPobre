@@ -100,13 +100,14 @@ namespace TinkerTrek.Tests
             gm.player.Teleport(bugs[0].transform.position + new Vector3(0.3f, 0f, 0f), Quaternion.identity);
             yield return null;
             yield return null;
-            yield return WaitBackAt(gm, start);
-            Assert.Less(Vector3.Distance(gm.player.transform.position, start), 1.5f, "hurt sends the hero to the checkpoint");
+            for (int i = 0; i < 2000 && gm.Hearts == gm.maxHearts; i++) yield return null;
+            Assert.AreEqual(gm.maxHearts - 1, gm.Hearts, "a touch costs a heart");
+            Assert.Greater(Vector3.Distance(gm.player.transform.position, start), 5f, "but does not send the hero back");
+            Assert.IsTrue(gm.Invulnerable);
 
-            // Park the bug so the fall is straight onto it
-            var target = bugs[1];
+            // Park a plain bug so the fall is straight onto it
+            var target = System.Array.Find(bugs, b => !b.spiked && b != bugs[0]);
             target.speed = 0f;
-            while (gm.player.Frozen) yield return null; // the respawn fade runs on the wall clock
             yield return null;
             gm.player.Teleport(target.transform.position + Vector3.up * 2.5f, Quaternion.identity);
             // Hit-stop slows the game on the wall clock, so wait on the event, not on a time
@@ -215,8 +216,8 @@ namespace TinkerTrek.Tests
             Assert.Less(Vector3.Distance(gm.player.transform.position, sw.transform.position + Vector3.up * 1.4f), 0.5f, "safe on the hub");
 
             gm.player.Teleport(sw.transform.position + new Vector3(3f, 0.1f, 0f), Quaternion.identity);
-            yield return WaitBackAt(gm, start);
-            Assert.Less(Vector3.Distance(gm.player.transform.position, start), 1.5f, "an arm sends the hero back");
+            for (int i = 0; i < 3000 && gm.Hearts == gm.maxHearts; i++) yield return null;
+            Assert.AreEqual(gm.maxHearts - 1, gm.Hearts, "an arm costs a heart");
         }
 
         [UnityTest]
@@ -242,6 +243,95 @@ namespace TinkerTrek.Tests
             for (int i = 0; i < 3000 && System.Array.Exists(inside, g => g != null); i++) yield return null;
             Assert.GreaterOrEqual(gm.Gears, 3);
             foreach (var gear in inside) Assert.IsTrue(gear == null, "its gears were let out and picked up");
+        }
+
+        [UnityTest]
+        public IEnumerator LosingTheLastHeart_ReturnsTheHero_WithFullHearts()
+        {
+            var gm = GameManager.Instance;
+            gm.Begin();
+            Vector3 start = gm.player.transform.position;
+            gm.player.Teleport(new Vector3(6.5f, 13.1f, 86f), Quaternion.identity); // on the foundry island
+            for (int hit = 0; hit < gm.maxHearts; hit++)
+            {
+                for (int i = 0; i < 2000 && gm.Invulnerable; i++) yield return null;
+                gm.Hurt();
+                yield return null;
+            }
+            yield return WaitBackAt(gm, start);
+            Assert.Less(Vector3.Distance(gm.player.transform.position, start), 1.5f);
+            Assert.AreEqual(gm.maxHearts, gm.Hearts);
+        }
+
+        [UnityTest]
+        public IEnumerator SpikedBug_HurtsWhenStomped_AndPopsWhenSpunInto()
+        {
+            var gm = GameManager.Instance;
+            gm.Begin();
+            var spiked = System.Array.Find(Object.FindObjectsByType<RustBug>(), b => b.spiked);
+            Assert.IsNotNull(spiked);
+            spiked.speed = 0f;
+            yield return null;
+            gm.player.Teleport(spiked.transform.position + Vector3.up * 2.5f, Quaternion.identity);
+            for (int i = 0; i < 2000 && gm.Hearts == gm.maxHearts; i++) yield return null;
+            Assert.AreEqual(gm.maxHearts - 1, gm.Hearts, "landing on spikes costs a heart");
+            Assert.IsTrue(spiked != null, "and the bug is still there");
+
+            for (int i = 0; i < 2000 && !gm.player.Grounded; i++) yield return null;
+            gm.player.Teleport(spiked.transform.position + new Vector3(1.3f, 0.1f, 0f), Quaternion.identity);
+            frame.spinDown = true;
+            yield return null;
+            frame.spinDown = false;
+            for (int i = 0; i < 2000 && spiked != null; i++) yield return null;
+            Assert.IsTrue(spiked == null, "a spin pops it");
+        }
+
+        [UnityTest]
+        public IEnumerator Pause_StopsTheGame_AndResumes()
+        {
+            var gm = GameManager.Instance;
+            gm.Begin();
+            yield return Wait(0.2f);
+            frame.pauseDown = true;
+            yield return null;
+            frame.pauseDown = false;
+            Assert.IsTrue(gm.Paused);
+            Assert.AreEqual(0f, Time.timeScale);
+            Assert.IsTrue(gm.hud.pause.activeSelf);
+            float played = gm.PlayTime;
+            for (int i = 0; i < 10; i++) yield return null;
+            Assert.AreEqual(played, gm.PlayTime, "the clock holds");
+
+            frame.jumpDown = true; // Resume is the first item
+            yield return null;
+            frame.jumpDown = false;
+            Assert.IsFalse(gm.Paused);
+            Assert.AreEqual(1f, Time.timeScale);
+            Assert.IsFalse(gm.hud.pause.activeSelf);
+        }
+
+        [UnityTest]
+        public IEnumerator Hint_ShowsNearItsSpot_AndClearsAway()
+        {
+            var gm = GameManager.Instance;
+            gm.Begin();
+            yield return Wait(0.1f);
+            Assert.IsNotEmpty(gm.hud.tip.text, "the first hint is on at the start");
+            gm.player.Teleport(new Vector3(6.5f, 13.1f, 92f), Quaternion.identity);
+            yield return Wait(0.1f);
+            Assert.IsEmpty(gm.hud.tip.text);
+        }
+
+        [UnityTest]
+        public IEnumerator TwentyGears_WinBackAHeart()
+        {
+            var gm = GameManager.Instance;
+            gm.Begin();
+            gm.Hurt();
+            yield return null;
+            Assert.AreEqual(gm.maxHearts - 1, gm.Hearts);
+            for (int i = 0; i < gm.gearsPerHeart; i++) gm.AddGear();
+            Assert.AreEqual(gm.maxHearts, gm.Hearts);
         }
     }
 }

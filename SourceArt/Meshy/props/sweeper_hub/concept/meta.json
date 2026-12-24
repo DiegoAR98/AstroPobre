@@ -1,0 +1,25 @@
+{
+  "resource": "text-to-image",
+  "task": {
+    "id": "01a2a875-fb64-76bf-9dfa-b88a27a83632",
+    "type": "text-to-image",
+    "status": "SUCCEEDED",
+    "progress": 100,
+    "preceding_tasks": 0,
+    "created_at": 1798122634404,
+    "started_at": 1798122634410,
+    "finished_at": 1798122660883,
+    "expires_at": 1798381860883,
+    "image_urls": [
+      "https://assets.meshy.ai/71b633b4-ef06-4055-bded-8f160a8fd982/uploads/image_01a2a875-fb64-76bf-9dfa-b88a27a83632_0.png?Expires=1798381860&Signature=oB08dgE0f0cDlReupO~hbnpRbnXliC7Ktkho6Ctap6VLoAcxQYaBHor9d-W0B8zqTPv46SFkWRGzpE6ZKWu2uFXsznum0gOBgk1~lTomOb~sPPfTW4PW5WHuGgpPGbvOSmvDZtpPaCXEh3RVFrG41YfpijYOEb91hyuZLKfHwSVrIlr2We5b4~ZbIE10~jvwgMudENmW2XL3O0u98tWFQlHmAIrmWHZeJDngFYf~OO14ud71SKwUbQ6J6uw2yAbpr~7g1O8LdTasXSWvLzI7BMP6fBE7HvcGdAd5SQ2vg-PttKL00afjbCSCznQhn5hlCmRCKVbMGEVKCTNn6kqnDw__&Key-Pair-Id=K1VGYTHIYLM9UM"
+    ],
+    "consumed_credits": 9,
+    "ai_model": "gpt-image-2-5-flare",
+    "prompt": "a short wide cylindrical machine pedestal made of riveted grey steel plates with two copper bands around it and a flat round steel top, like a squat motor housing. Stylized cartoon video game asset, chunky toy-like shapes, hand-painted look, saturated cheerful colours. Single object, centred, whole object visible, three-quarter view from slightly above, plain light grey background, soft even studio light, no cast shadow on the ground, no text."
+  },
+  "saved_files": [
+    "C:\\Users\\diego\\Documents\\Development\\Unity_Games\\AstroPobre\\SourceArt\\Meshy\\props\\sweeper_hub\\concept\\image_0.png"
+  ],
+  "skipped": [],
+  "downloaded_at": "2026-12-24T14:32:58.482Z"
+}

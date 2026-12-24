@@ -6,11 +6,39 @@ namespace TinkerTrek
     public static class Sfx
     {
         public static AudioClip Jump, Land, Hover, Spin, Stomp, Gear, Cell, Hurt, Win, Checkpoint;
-        static AudioSource source, hoverSource;
+        static AudioSource source, hoverSource, music;
+        static float musicVolume = 1f, sfxVolume = 1f;
+
+        /// <summary>0 to 1, kept between sessions.</summary>
+        public static float MusicVolume
+        {
+            get => musicVolume;
+            set
+            {
+                musicVolume = Mathf.Clamp01(value);
+                PlayerPrefs.SetFloat("musicVolume", musicVolume);
+                if (music != null) music.volume = 0.3f * musicVolume;
+            }
+        }
+
+        public static float SfxVolume
+        {
+            get => sfxVolume;
+            set
+            {
+                sfxVolume = Mathf.Clamp01(value);
+                PlayerPrefs.SetFloat("sfxVolume", sfxVolume);
+                if (hoverSource != null) hoverSource.volume = 0.6f * sfxVolume;
+            }
+        }
+
         const int Rate = 44100;
 
         public static void Init(GameObject host)
         {
+            musicVolume = PlayerPrefs.GetFloat("musicVolume", 1f);
+            sfxVolume = PlayerPrefs.GetFloat("sfxVolume", 1f);
+            music = null;
             source = host.AddComponent<AudioSource>();
             source.playOnAwake = false;
             source.spatialBlend = 0f;
@@ -29,15 +57,15 @@ namespace TinkerTrek
             hoverSource.playOnAwake = false;
             hoverSource.clip = Hover;
             hoverSource.loop = Load("sfx_hover") != null; // the synthesised hover is a single burst
-            hoverSource.volume = 0.6f;
+            hoverSource.volume = 0.6f * sfxVolume;
 
             var track = Load("music_level");
             if (track != null)
             {
-                var music = host.AddComponent<AudioSource>();
+                music = host.AddComponent<AudioSource>();
                 music.clip = track;
                 music.loop = true;
-                music.volume = 0.3f;
+                music.volume = 0.3f * musicVolume;
                 music.Play();
             }
         }
@@ -53,7 +81,7 @@ namespace TinkerTrek
 
         public static void Play(AudioClip clip, float volume = 1f)
         {
-            if (source != null && clip != null) source.PlayOneShot(clip, volume);
+            if (source != null && clip != null) source.PlayOneShot(clip, volume * sfxVolume);
         }
 
         static AudioClip Make(string name, float seconds, System.Func<float, float, float> sample)

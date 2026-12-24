@@ -45,3 +45,26 @@ folders (`props/<name>/model/`) are not committed; the FBX and a reduced texture
 | `scrap_pile` | `01a2a83e-047a-7029-be80-3aa737305196` | `01a2a83f-40fe-7059-bdc9-43542f82239a` |
 | `windmill` | `01a2a83e-0aa1-743d-8178-98ac84d41aa4` | `01a2a83f-4a00-726e-a9c6-88b2112c827a` |
 | `stone_slab` (added later, 24 credits) | `01a2a847-50af-74a9-ba4d-369d3932370a` | `01a2a847-fbcb-71bf-b856-1bbf30dcc07a` |
+| `bounce_pad` | `01a2a875-f541-7140-a806-7af7cbb1da52` | `01a2a878-6d22-721a-a220-daffcdb3f354` |
+| `sweeper_hub` | `01a2a875-fb64-76bf-9dfa-b88a27a83632` | `01a2a878-78a7-7167-87a6-ba60b1489d69` |
+| `sweeper_arm` | `01a2a876-0194-772e-a357-ad473867f7bb` | `01a2a878-82b5-75b7-83e3-cb5dc7b54141` |
+
+The last three (spring pad and the two sweeper parts, 72 credits) were added with the finishing pass.
+
+Every concept prompt is the subject from `props/prompts.tsv`, then this style line:
+"Stylized cartoon video game asset, chunky toy-like shapes, hand-painted look, saturated cheerful colours.
+Single object, centred, whole object visible, three-quarter view from slightly above, plain light grey
+background, soft even studio light, no cast shadow on the ground, no text."
+
+## Hero jump and celebration clips (2026-12-24)
+
+Two more clips on the hero rig (`meshy animate create --rig-task-id 01a2a638-66c7-7134-ad1e-89967222ff8f --action-id N`,
+3 credits each), downloaded with `meshy download --resource animate --task-id <id> --asset result.animation_fbx_url -o <file>`:
+
+| File | Action | Task |
+|---|---|---|
+| `Assets/Game/Art/Hero/Hero_Jump.fbx` | 466 Regular Jump | `01a2a876-0715-7061-a6f9-2cfbd032f30d` |
+| `Assets/Game/Art/Hero/Hero_Win.fbx` | 61 Happy Jump Male | `01a2a876-0c96-768f-b3fe-234bfab9168d` |
+
+The jump clip is not played: the animator scrubs it by the hero's vertical speed (rise at 30% of the clip,
+apex at 44%, coming down at 52%). The celebration plays on the win card.

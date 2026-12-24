@@ -1,0 +1,25 @@
+{
+  "resource": "text-to-image",
+  "task": {
+    "id": "01a2a876-0194-772e-a357-ad473867f7bb",
+    "type": "text-to-image",
+    "status": "SUCCEEDED",
+    "progress": 100,
+    "preceding_tasks": 0,
+    "created_at": 1798122635870,
+    "started_at": 1798122635877,
+    "finished_at": 1798122659475,
+    "expires_at": 1798381859475,
+    "image_urls": [
+      "https://assets.meshy.ai/71b633b4-ef06-4055-bded-8f160a8fd982/uploads/image_01a2a876-0194-772e-a357-ad473867f7bb_0.png?Expires=1798381859&Signature=HOXEXZMHJRdra7dEC9JSW9W-wVMtByYuKRu-ZXHP7h5MTrjC6V9KIr4r9J7I-qQx2PmFwKdvJMmz0LNpbbdgl9bkS84ss3US2ckgoCaFYMe1wRR6~j2WcqJBoPONXupa5NDXh~VO43l5Q49AOYGrZ57ToA~Nid5d4p2EGJstp7tvCIm5fF0NoUsSy6LwioZeErb2OensBrW7QsQzI3FsSeKBg-eVKcj1Dh5NhJUYPY4w7vdYFhXmpuD-DJOki~s93hNotvUAvJ6kM6hSY2BIF0dhGfk-7jzp9xhsOSH-xTSfRFDTG-2Moq5xsxAxpY148On9c~cVY17DB~IYQGEbEw__&Key-Pair-Id=K1VGYTHIYLM9UM"
+    ],
+    "consumed_credits": 9,
+    "ai_model": "gpt-image-2-5-flare",
+    "prompt": "one long straight horizontal metal bumper beam with a square cross-section, painted in red and white diagonal warning stripes, with a rounded black rubber cap on each end. Stylized cartoon video game asset, chunky toy-like shapes, hand-painted look, saturated cheerful colours. Single object, centred, whole object visible, three-quarter view from slightly above, plain light grey background, soft even studio light, no cast shadow on the ground, no text."
+  },
+  "saved_files": [
+    "C:\\Users\\diego\\Documents\\Development\\Unity_Games\\AstroPobre\\SourceArt\\Meshy\\props\\sweeper_arm\\concept\\image_0.png"
+  ],
+  "skipped": [],
+  "downloaded_at": "2026-12-24T14:33:00.229Z"
+}

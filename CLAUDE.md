@@ -14,8 +14,10 @@ Durable notes live in the Obsidian vault page `AstroPobre.md`.
 - Layout lives in `LevelBuilder.Level.cs`. Reach to design gaps with: a full jump clears about 4 m, a jump
   plus hover about 9 m, a jump climbs 2.2 m. Islands have rounded corners: keep things 1.5 m inside the box.
 - Challenge pieces (`Runtime/World`): `BouncePad` (`Pad`), `CrumblePlatform` (`Crumble`), `Sweeper` (`SweeperAt`),
-  `Breakable` (`BreakCrate`), next to bugs, moving platforms and checkpoints. Each new idea gets its own section
+  `Breakable` (`BreakCrate`), `HintZone` (`Hint`), next to bugs (plain, or spiked: spin only), moving platforms and checkpoints. Each new idea gets its own section
   with a checkpoint before it. The builder counts gears and cells; every cell is needed at the beacon.
+- `GameManager` holds the rules: 3 hearts, a hit costs one and knocks the hero up, 20 gears win one back, a fall or the
+  last heart returns to the checkpoint; Start pauses (resume, restart, music and sound volume, kept in PlayerPrefs with the best time).
 - Movement numbers are all in `MoveTuning.cs`; rules with no scene access are in `MoveMath.cs`;
   `PlayerMotor.cs` is the kinematic motor; `PlayerVisuals.cs` only reads the motor (squash, lean, dust, sound).
 - The hero model, rig and clips come from Meshy (`Assets/Game/Art/Hero`, sources and task ids in
@@ -40,6 +42,7 @@ Durable notes live in the Obsidian vault page `AstroPobre.md`.
 - Builds: `unity command build run --target StandaloneWindows64 --output-path Build/Windows/TinkerTrek.exe --confirm true`
   and `--target WebGL --output-path Build/Web`, then poll `build status` and match the build id (the status
   of the previous build stays up until the new one starts). `Build/` is not committed.
+- The web page comes from `Assets/WebGLTemplates/TinkerTrek/index.html` (full window, title and controls while loading).
 - Check a web build in Chrome from a server that sends `Cache-Control: no-store`; Chrome otherwise keeps
   serving the old build files. Player and web settings and the browser's quality tier are set by the level builder.
 - Tests drive the game through `PlayerInput.Override` at a fixed 60 frames a second

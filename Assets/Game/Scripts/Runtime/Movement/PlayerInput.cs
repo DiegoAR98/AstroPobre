@@ -13,6 +13,8 @@ namespace TinkerTrek
         public bool jumpHeld;
         public bool spinDown;
         public bool anyDown;
+        public bool pauseDown;
+        public Vector2 menu;      // d-pad, stick or arrow keys, for menus
     }
 
     /// <summary>Reads the gamepad, with keyboard and mouse as a fallback. Tests set <see cref="Override"/>.</summary>
@@ -33,7 +35,9 @@ namespace TinkerTrek
                 f.jumpDown = pad.buttonSouth.wasPressedThisFrame;
                 f.jumpHeld = pad.buttonSouth.isPressed;
                 f.spinDown = pad.buttonWest.wasPressedThisFrame || pad.rightTrigger.wasPressedThisFrame;
-                f.anyDown = f.jumpDown || f.spinDown || pad.startButton.wasPressedThisFrame;
+                f.pauseDown = pad.startButton.wasPressedThisFrame;
+                f.anyDown = f.jumpDown || f.spinDown || f.pauseDown;
+                f.menu = pad.dpad.ReadValue();
             }
 
             var kb = Keyboard.current;
@@ -45,11 +49,14 @@ namespace TinkerTrek
                 if (kb.dKey.isPressed || kb.rightArrowKey.isPressed) k.x += 1f;
                 if (kb.aKey.isPressed || kb.leftArrowKey.isPressed) k.x -= 1f;
                 if (k != Vector2.zero) f.move = k.normalized;
+                f.pauseDown |= kb.escapeKey.wasPressedThisFrame || kb.pKey.wasPressedThisFrame;
                 f.jumpDown |= kb.spaceKey.wasPressedThisFrame;
                 f.jumpHeld |= kb.spaceKey.isPressed;
                 f.spinDown |= kb.eKey.wasPressedThisFrame || kb.leftShiftKey.wasPressedThisFrame;
                 f.anyDown |= kb.spaceKey.wasPressedThisFrame || kb.enterKey.wasPressedThisFrame || kb.eKey.wasPressedThisFrame;
             }
+
+            if (f.menu == Vector2.zero) f.menu = f.move;
 
             var mouse = Mouse.current;
             if (mouse != null)

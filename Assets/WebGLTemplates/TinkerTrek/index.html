@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+  <title>{{{ PRODUCT_NAME }}}</title>
+  <style>
+    html, body { margin: 0; height: 100%; background: #14121f; overflow: hidden; font-family: "Segoe UI", system-ui, sans-serif; color: #fff; }
+    #unity-canvas { width: 100%; height: 100%; display: block; background: #14121f; outline: none; }
+    #loading { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;
+      background: linear-gradient(#3d7fc9, #bfe3c9 70%, #5cab52); transition: opacity .5s; text-align: center; padding: 24px; }
+    #loading.done { opacity: 0; pointer-events: none; }
+    h1 { font-size: clamp(40px, 9vw, 96px); margin: 0; color: #ffcc59; text-shadow: 0 5px 0 #7a3b12, 0 9px 18px rgba(0,0,0,.35); letter-spacing: 2px; }
+    p.goal { font-size: clamp(16px, 2.4vw, 24px); margin: 12px 0 28px; text-shadow: 0 2px 4px rgba(0,0,0,.4); }
+    #bar { width: min(420px, 70vw); height: 16px; border-radius: 10px; background: rgba(20,18,31,.45); overflow: hidden; }
+    #fill { width: 0; height: 100%; background: #ffcc59; transition: width .2s; }
+    table { margin-top: 30px; border-collapse: collapse; background: rgba(20,18,31,.55); border-radius: 12px; font-size: clamp(13px, 1.8vw, 17px); }
+    td, th { padding: 7px 16px; text-align: left; }
+    th { color: #ffcc59; }
+    #error { margin-top: 18px; color: #ffd0d0; display: none; }
+  </style>
+</head>
+<body>
+  <canvas id="unity-canvas" tabindex="-1"></canvas>
+  <div id="loading">
+    <h1>TINKER TREK</h1>
+    <p class="goal">Find the power cells and light the beacon</p>
+    <div id="bar"><div id="fill"></div></div>
+    <table>
+      <tr><th></th><th>Controller</th><th>Keyboard</th></tr>
+      <tr><td>Move</td><td>Left stick</td><td>W A S D</td></tr>
+      <tr><td>Camera</td><td>Right stick</td><td>Hold right mouse</td></tr>
+      <tr><td>Jump, then hover</td><td>A</td><td>Space</td></tr>
+      <tr><td>Spin</td><td>X</td><td>E</td></tr>
+      <tr><td>Pause</td><td>Start</td><td>Esc or P</td></tr>
+    </table>
+    <div id="error"></div>
+  </div>
+  <script src="Build/{{{ LOADER_FILENAME }}}"></script>
+  <script>
+    var canvas = document.getElementById("unity-canvas");
+    var loading = document.getElementById("loading");
+    function fail(message) {
+      var e = document.getElementById("error");
+      e.textContent = "The game could not start: " + message;
+      e.style.display = "block";
+    }
+    createUnityInstance(canvas, {
+      dataUrl: "Build/{{{ DATA_FILENAME }}}",
+      frameworkUrl: "Build/{{{ FRAMEWORK_FILENAME }}}",
+      codeUrl: "Build/{{{ CODE_FILENAME }}}",
+      streamingAssetsUrl: "StreamingAssets",
+      companyName: {{{ JSON.stringify(COMPANY_NAME) }}},
+      productName: {{{ JSON.stringify(PRODUCT_NAME) }}},
+      productVersion: {{{ JSON.stringify(PRODUCT_VERSION) }}},
+      showBanner: function (message, type) { if (type === "error") fail(message); }
+    }, function (progress) {
+      document.getElementById("fill").style.width = Math.round(progress * 100) + "%";
+    }).then(function () {
+      loading.className = "done";
+      canvas.focus();
+    }).catch(function (message) { fail(message); });
+  </script>
+</body>
+</html>
