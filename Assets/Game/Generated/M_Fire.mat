@@ -86,7 +86,7 @@ Material:
     - _BaseColor: {r: 1.6, g: 0.42, b: 0.06, a: 0.9}
     - _BaseColorAddSubDiff: {r: 0, g: 0, b: 0, a: 0}
     - _CameraFadeParams: {r: 0, g: Infinity, b: 0, a: 0}
-    - _Color: {r: 2.2, g: 0.836, b: 0.17599997, a: 1.98}
+    - _Color: {r: 1.6, g: 0.41999996, b: 0.059999965, a: 0.9}
     - _EmissionColor: {r: 0, g: 0, b: 0, a: 1}
     - _SoftParticleFadeParams: {r: 0, g: 0, b: 0, a: 0}
   m_BuildTextureStacks: []

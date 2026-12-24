@@ -705,10 +705,11 @@ namespace TinkerTrek.EditorTools
             var root = new GameObject("RustBug").transform;
             root.SetParent(world, false);
             root.position = at;
-            // Built from parts so that the legs can step: a body, and one leg model used six times
+            // Level 2 builds the bug from parts so that the legs can step: a body, and one leg model used six
+            // times. Level 1 keeps the one-piece crab, which the owner prefers there.
             string bodyKey = spiked ? "bug_body_spiked" : "bug_body";
             var legs = new Transform[6];
-            bool parts = PropPrefab(bodyKey) != null && PropPrefab("bug_leg") != null;
+            bool parts = level == 2 && PropPrefab(bodyKey) != null && PropPrefab("bug_leg") != null;
             if (parts)
             {
                 Model(bodyKey, "Model", root, new Vector3(0f, 0.2f, 0f), new Vector3(spiked ? 1.3f : 1.1f, 0f, 0f), 0f, PropMat(bodyKey, 0.3f, 0.2f));
