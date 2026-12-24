@@ -10,6 +10,7 @@ namespace TinkerTrek.EditorTools
     {
         static void Level()
         {
+            if (level == 2) { Level2(); return; }
             // 1. Start island: room to run, turn and jump
             Island("Start", new Vector3(0f, 0f, 0f), new Vector3(14f, 5f, 14f));
             Tree(new Vector3(-4.5f, 0f, 3.5f), 1.2f, leaf);

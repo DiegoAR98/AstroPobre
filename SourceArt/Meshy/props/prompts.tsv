@@ -23,3 +23,10 @@ windmill_rotor	a windmill rotor seen exactly from the front, flat like a pinwhee
 bug_body	the body of a round beetle robot enemy with no legs at all, floating: a dome shell of rust-red patched metal with rivets, a flat dark metal underside, two angry yellow lamp eyes at the front, one small antenna on top, grumpy but cute, no legs, no feet, no wheels
 bug_body_spiked	the body of a round beetle robot enemy with no legs at all, floating: a dome shell of steel-blue patched metal with rivets, covered with seven short thick bright red cone spikes pointing up and outwards, a flat dark metal underside, two angry yellow lamp eyes at the front, grumpy but cute, no legs, no feet, no wheels
 bug_leg	one single stubby robot leg standing straight up on its own: a dark steel ball joint at the top, a short thick rust-red metal shin with one rivet, and a round dark rubber foot pad at the bottom, perfectly vertical and symmetric, nothing else
+catwalk	a thick square industrial walkway platform block: a dark riveted iron frame with a flat steel grating top and orange hazard stripes along two opposite edges, square footprint, about a third as tall as it is wide, chunky
+steam_vent	a round floor steam vent seen lying flat: a low dark iron ring with rivets around a round brass grille, very flat like a manhole cover
+flame_nozzle	a gas burner nozzle standing upright and pointing straight up: a short thick black iron pipe with a flared scorched copper tip, on a small square bolted base plate
+furnace	a squat foundry furnace: a round kiln of dark red brick and riveted iron bands with one glowing orange arched open mouth at the front, a short pipe chimney on top and two pipes on the sides
+chimney	a tall industrial smokestack chimney of dark red brick with three iron bands, slightly tapered, standing straight, with a soot-black rim on top
+ingot_stack	a neat stack of six glowing orange-hot metal ingots on a small dark iron pallet
+pipe_cluster	a cluster of bent copper and dark iron pipes with one red valve wheel and one round pressure gauge, bolted to a small square base plate

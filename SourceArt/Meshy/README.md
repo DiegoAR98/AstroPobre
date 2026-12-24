@@ -55,6 +55,13 @@ folders (`props/<name>/model/`) are not committed; the FBX and a reduced texture
 | `bug_body` | `01a2a91b-99b5-704f-8f75-1a85e35afcc4` | `01a2a91d-31a1-7402-a252-0da9bd05e626` |
 | `bug_body_spiked` | `01a2a91b-a18d-76b3-99cb-6c381cf36b79` | `01a2a91d-3da2-70c9-9a24-d43e5a712c49` |
 | `bug_leg` | `01a2a91b-a8ea-77b8-8a13-289c615d1333` | `01a2a91d-4986-71a6-9510-3eb59f84ce7c` |
+| `catwalk` | `01a2a930-357f-73dd-8657-69458754c572` | `01a2a932-a658-71db-af62-bf01d9b63b4b` |
+| `steam_vent` | `01a2a930-3c42-704d-8202-0fa90c6c58ab` | `01a2a932-afb2-7015-a1e2-1ac4e540b6fd` |
+| `flame_nozzle` | `01a2a930-4289-7527-bf8f-64ce9e95b036` | `01a2a932-b820-7540-bd88-d9e0d94a0b95` |
+| `furnace` | `01a2a930-4822-703c-9d37-44eb54a43a91` | `01a2a932-c044-70a0-9dce-125d89605a85` |
+| `chimney` | `01a2a930-4db5-719a-89a8-2548f850be4c` | `01a2a932-c9df-77bf-b02d-098022e38587` |
+| `ingot_stack` | `01a2a930-530c-739a-88f0-e5e94d69e903` | `01a2a932-d27c-72b1-90f8-09ddbefea30a` |
+| `pipe_cluster` | `01a2a930-58e8-7635-af82-576dd88a93b9` | `01a2a932-dd06-74a9-8400-86289597e4a0` |
 
 The spring pad and the two sweeper parts (72 credits) were added with the finishing pass; the bell and the white
 puzzle tile (48 credits) after the owner's first play of the published game. The tile is white on purpose:
@@ -62,7 +69,8 @@ the builder tints it red, blue, yellow, green or violet through the material. Th
 (48 credits) replace the one-piece `windmill` so that the rotor can turn; the rotor concept used a straight
 front view instead of the three-quarter view in STYLE. The bug is built from parts (72 credits): a body
 without legs, a spiked body, and one leg used six times and moved by `RustBug`, because Meshy rigs only
-humanoids. The one-piece `rust_bug` stays as the fallback.
+humanoids. The one-piece `rust_bug` stays as the fallback. The last seven (168 credits) are the scenery and
+pieces of level 2, Furnace Night.
 
 Every concept prompt is the subject from `props/prompts.tsv`, then this style line:
 "Stylized cartoon video game asset, chunky toy-like shapes, hand-painted look, saturated cheerful colours.

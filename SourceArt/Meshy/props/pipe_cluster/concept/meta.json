@@ -1,0 +1,19 @@
+{
+  "resource": "text-to-image",
+  "task": {
+    "id": "01a2a930-58e8-7635-af82-576dd88a93b9",
+    "type": "text-to-image",
+    "status": "SUCCEEDED",
+    "progress": 100,
+    "preceding_tasks": 0,
+    "created_at": 1798134848041,
+    "started_at": 1798134848049,
+    "finished_at": 1798134876214,
+    "expires_at": 1798394076214,
+    "consumed_credits": 9,
+    "ai_model": "gpt-image-2-5-flare",
+    "prompt": "a cluster of bent copper and dark iron pipes with one red valve wheel and one round pressure gauge, bolted to a small square base plate. Stylized cartoon video game asset, chunky toy-like shapes, hand-painted look, saturated cheerful colours. Single object, centred, whole object visible, three-quarter view from slightly above, plain light grey background, soft even studio light, no cast shadow on the ground, no text."
+  },
+  "skipped": [],
+  "downloaded_at": "2026-12-24T17:55:22.349Z"
+}

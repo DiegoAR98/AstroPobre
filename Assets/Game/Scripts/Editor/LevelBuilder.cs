@@ -21,6 +21,9 @@ namespace TinkerTrek.EditorTools
         static Material grass, earth, stone, wood, leaf, leafB, copper, teal, lensMat, dark, gold, cellMat, bugMat, bugEye, cloud, metal, lampOff, dustMat, sparkMat, platformMat, grassTop;
         static Transform world;
         static int gearCount, cellCount;
+        static int level; // the level being built: 1 Scrapyard Skies (day), 2 Furnace Night
+        static readonly string[] LevelNames = { "Scrapyard Skies", "Furnace Night" };
+        public static string ScenePathFor(int n) => "Assets/Game/Scenes/Level" + n.ToString("00") + ".unity";
 
         [MenuItem("Tinker Trek/Build Level")]
         public static void Build()
@@ -33,6 +36,24 @@ namespace TinkerTrek.EditorTools
             TuneRenderPipeline();
             TuneAudio();
 
+            var scenes = new EditorBuildSettingsScene[LevelNames.Length];
+            for (level = 1; level <= LevelNames.Length; level++)
+            {
+                BuildScene();
+                scenes[level - 1] = new EditorBuildSettingsScene(ScenePathFor(level), true);
+            }
+            EditorBuildSettings.scenes = scenes;
+            PlayerSettings.productName = "Tinker Trek";
+            PlayerSettings.runInBackground = true;
+            // Gzip with the fallback loader runs on any static host, with no server headers to set up
+            PlayerSettings.WebGL.compressionFormat = WebGLCompressionFormat.Gzip;
+            PlayerSettings.WebGL.decompressionFallback = true;
+            PlayerSettings.WebGL.template = "PROJECT:TinkerTrek"; // Assets/WebGLTemplates/TinkerTrek: full window, title and controls while loading
+            AssetDatabase.SaveAssets();
+        }
+
+        static void BuildScene()
+        {
             var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
             world = new GameObject("World").transform;
             gearCount = cellCount = 0;
@@ -50,18 +71,13 @@ namespace TinkerTrek.EditorTools
             gm.hud = hud;
             gm.GearsTotal = gearCount;
             gm.cellsNeeded = cellCount;
+            gm.level = level;
+            gm.levelCount = LevelNames.Length;
+            gm.levelName = LevelNames[level - 1];
             hero.GetComponent<PlayerVisuals>().cam = cam;
 
-            EditorSceneManager.SaveScene(scene, ScenePath);
-            EditorBuildSettings.scenes = new[] { new EditorBuildSettingsScene(ScenePath, true) };
-            PlayerSettings.productName = "Tinker Trek";
-            PlayerSettings.runInBackground = true;
-            // Gzip with the fallback loader runs on any static host, with no server headers to set up
-            PlayerSettings.WebGL.compressionFormat = WebGLCompressionFormat.Gzip;
-            PlayerSettings.WebGL.decompressionFallback = true;
-            PlayerSettings.WebGL.template = "PROJECT:TinkerTrek"; // Assets/WebGLTemplates/TinkerTrek: full window, title and controls while loading
-            AssetDatabase.SaveAssets();
-            Debug.Log("Tinker Trek: level built, " + gearCount + " gears.");
+            EditorSceneManager.SaveScene(scene, ScenePathFor(level));
+            Debug.Log("Tinker Trek: level " + level + " built, " + gearCount + " gears, " + cellCount + " cells.");
         }
 
         // ---------- materials ----------
@@ -251,6 +267,7 @@ namespace TinkerTrek.EditorTools
 
         static void Lighting()
         {
+            if (level == 2) { NightLighting(); return; }
             var sunGo = new GameObject("Sun");
             var sun = sunGo.AddComponent<Light>();
             sun.type = LightType.Directional;
@@ -309,6 +326,68 @@ namespace TinkerTrek.EditorTools
 
             var volGo = new GameObject("PostProcessing");
             var vol = volGo.AddComponent<Volume>();
+            vol.isGlobal = true;
+            vol.sharedProfile = profile;
+        }
+
+        /// <summary>Level 2: moonlight from above, furnace glow from below, and more bloom for the fires.</summary>
+        static void NightLighting()
+        {
+            var moonGo = new GameObject("Moon");
+            var moon = moonGo.AddComponent<Light>();
+            moon.type = LightType.Directional;
+            moon.color = new Color(0.62f, 0.74f, 1f);
+            moon.intensity = 0.9f;
+            moon.shadows = LightShadows.Soft;
+            moon.shadowStrength = 0.6f;
+            moonGo.transform.rotation = Quaternion.Euler(48f, 32f, 0f);
+            RenderSettings.sun = moon;
+
+            string skyPath = Gen + "/M_SkyNight.mat";
+            var sky = AssetDatabase.LoadAssetAtPath<Material>(skyPath);
+            if (sky == null)
+            {
+                sky = new Material(Shader.Find("Skybox/Procedural"));
+                AssetDatabase.CreateAsset(sky, skyPath);
+            }
+            sky.SetFloat("_SunSize", 0.035f);
+            sky.SetFloat("_AtmosphereThickness", 0.55f);
+            sky.SetColor("_SkyTint", new Color(0.2f, 0.25f, 0.6f));
+            sky.SetColor("_GroundColor", new Color(0.1f, 0.07f, 0.16f));
+            sky.SetFloat("_Exposure", 0.32f);
+            EditorUtility.SetDirty(sky);
+            RenderSettings.skybox = sky;
+
+            RenderSettings.ambientMode = AmbientMode.Trilight;
+            RenderSettings.ambientSkyColor = new Color(0.3f, 0.36f, 0.62f);
+            RenderSettings.ambientEquatorColor = new Color(0.34f, 0.27f, 0.36f);
+            RenderSettings.ambientGroundColor = new Color(0.36f, 0.17f, 0.12f);
+            RenderSettings.fog = true;
+            RenderSettings.fogMode = FogMode.Linear;
+            RenderSettings.fogColor = new Color(0.1f, 0.09f, 0.19f);
+            RenderSettings.fogStartDistance = 40f;
+            RenderSettings.fogEndDistance = 170f;
+
+            string profilePath = Gen + "/LevelVolumeNight.asset";
+            AssetDatabase.DeleteAsset(profilePath);
+            var profile = ScriptableObject.CreateInstance<VolumeProfile>();
+            AssetDatabase.CreateAsset(profile, profilePath);
+            Add<Tonemapping>(profile).mode.Override(TonemappingMode.Neutral);
+            var bloom = Add<Bloom>(profile);
+            bloom.threshold.Override(0.9f);
+            bloom.intensity.Override(1.1f);
+            bloom.scatter.Override(0.75f);
+            var grade = Add<ColorAdjustments>(profile);
+            grade.postExposure.Override(0.2f);
+            grade.contrast.Override(12f);
+            grade.saturation.Override(18f);
+            Add<WhiteBalance>(profile).temperature.Override(-6f);
+            var vig = Add<Vignette>(profile);
+            vig.intensity.Override(0.3f);
+            vig.smoothness.Override(0.45f);
+            EditorUtility.SetDirty(profile);
+
+            var vol = new GameObject("PostProcessing").AddComponent<Volume>();
             vol.isGlobal = true;
             vol.sharedProfile = profile;
         }
@@ -452,6 +531,9 @@ namespace TinkerTrek.EditorTools
             Label(hud.title.transform, font, "TINKER TREK", 150, TextAnchor.MiddleCenter, new Vector2(0.5f, 0.5f), new Vector2(0f, 150f), new Vector2(1600f, 200f), ink).color = new Color(1f, 0.8f, 0.35f);
             Label(hud.title.transform, font, "Find the power cells and light the beacon", 52, TextAnchor.MiddleCenter, new Vector2(0.5f, 0.5f), new Vector2(0f, 10f), new Vector2(1600f, 80f), ink);
             Label(hud.title.transform, font, "Press  A  or  Space  to start", 60, TextAnchor.MiddleCenter, new Vector2(0.5f, 0.5f), new Vector2(0f, -120f), new Vector2(1600f, 90f), ink);
+            hud.levelLine = Label(hud.title.transform, font, "", 46, TextAnchor.MiddleCenter, new Vector2(0.5f, 0.5f), new Vector2(0f, -215f), new Vector2(1600f, 70f), ink);
+            hud.levelLine.color = new Color(1f, 0.8f, 0.35f);
+            Label(hud.title.transform, font, "Left / right: choose the level", 30, TextAnchor.MiddleCenter, new Vector2(0.5f, 0.5f), new Vector2(0f, -268f), new Vector2(1600f, 50f), ink);
             Wide(Label(hud.title.transform, font, "Left stick: move      Right stick: camera      A: jump, again in the air to hover\nX: spin      Start: pause", 34, TextAnchor.MiddleCenter, new Vector2(0.5f, 0f), new Vector2(0f, 110f), new Vector2(1800f, 60f), ink), TextAnchor.LowerCenter);
             Wide(Label(hud.title.transform, font, "Keyboard: WASD, Space, E, hold right mouse to look, Esc or P to pause", 30, TextAnchor.MiddleCenter, new Vector2(0.5f, 0f), new Vector2(0f, 60f), new Vector2(1800f, 50f), ink), TextAnchor.UpperCenter);
 
@@ -459,7 +541,7 @@ namespace TinkerTrek.EditorTools
             hud.win = Panel(canvasGo.transform, "Win", new Color(0.08f, 0.07f, 0.14f, 0.55f)).gameObject;
             Label(hud.win.transform, font, "BEACON LIT!", 150, TextAnchor.MiddleCenter, new Vector2(0.5f, 0.5f), new Vector2(0f, 130f), new Vector2(1600f, 200f), ink).color = new Color(1f, 0.8f, 0.35f);
             hud.winDetail = Label(hud.win.transform, font, "", 56, TextAnchor.MiddleCenter, new Vector2(0.5f, 0.5f), new Vector2(0f, -10f), new Vector2(1600f, 80f), ink);
-            Label(hud.win.transform, font, "Press  A  or  Space  to play again", 50, TextAnchor.MiddleCenter, new Vector2(0.5f, 0.5f), new Vector2(0f, -130f), new Vector2(1600f, 80f), ink);
+            hud.winNext = Label(hud.win.transform, font, "Press  A  or  Space  to play again", 50, TextAnchor.MiddleCenter, new Vector2(0.5f, 0.5f), new Vector2(0f, -130f), new Vector2(1600f, 80f), ink);
             hud.win.SetActive(false);
 
             // Pause card

@@ -25,6 +25,8 @@ namespace TinkerTrek
         public Vector3 MoveInput { get; private set; } // world space, magnitude 0..1
         public bool Frozen { get; set; }
         public bool Knocked { get; private set; }
+        /// <summary>Set each frame by the belt under the hero; carries them while grounded.</summary>
+        public Vector3 Belt { get; set; }
 
         public event Action Jumped;
         public event Action<float> Landed;      // fall speed, positive
@@ -94,7 +96,7 @@ namespace TinkerTrek
                 if (horizontal.magnitude < t.runSpeed * 0.2f && MoveInput.sqrMagnitude > 0.5f)
                     horizontal = MoveInput.normalized * (t.runSpeed * t.standingJumpSpeedShare);
                 vy = t.JumpSpeed + Mathf.Max(0f, platformVelocity.y);
-                horizontal += new Vector3(platformVelocity.x, 0f, platformVelocity.z);
+                horizontal += new Vector3(platformVelocity.x, 0f, platformVelocity.z) + Belt;
                 Grounded = false;
                 jumping = true;
                 jumpConsumed = true;
@@ -162,6 +164,8 @@ namespace TinkerTrek
             float fallSpeed = -vy;
             Vector3 delta = horizontal * dt;
             if (!Grounded) delta.y = vy * dt;
+            else delta += Belt * dt;
+            Belt = Vector3.zero;
             CollisionFlags flags = cc.Move(delta);
 
             if ((flags & CollisionFlags.Above) != 0 && vy > 0f)

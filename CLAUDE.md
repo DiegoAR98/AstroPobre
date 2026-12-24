@@ -8,10 +8,12 @@ Durable notes live in the Obsidian vault page `AstroPobre.md`.
 
 ## How the project is built
 
-- **The level is generated from code.** Menu `Tinker Trek > Build Level` (`Assets/Game/Scripts/Editor/LevelBuilder*.cs`)
-  writes the materials, lighting, post-processing, islands, pickups, enemies, hero, camera, HUD and
-  `Assets/Game/Scenes/Level01.unity`. Change the builder and run it again; never hand-edit the scene.
-- Layout lives in `LevelBuilder.Level.cs`. Reach to design gaps with: a full jump clears about 4 m, a jump
+- **The levels are generated from code.** Menu `Tinker Trek > Build Level` (`Assets/Game/Scripts/Editor/LevelBuilder*.cs`)
+  writes the materials, lighting, post-processing, islands, pickups, enemies, hero, camera, HUD and both scenes:
+  `Level01.unity` (Scrapyard Skies, day) and `Level02.unity` (Furnace Night). The title chooses the level with
+  left and right; a win goes on to the next level (`GameManager.SkipTitle`). Change the builder and run it again; never hand-edit the scene.
+- Layout lives in `LevelBuilder.Level.cs` (level 1) and `LevelBuilder.Level2.cs` (level 2, with its own pieces:
+  `Conveyor` (`ConveyorAt`), `SteamVent` (`VentAt`), `FlameJet` (`FlameRow`), `HurtZone` (`MoltenAt`), iron walkways (`Iron`)). Reach to design gaps with: a full jump clears about 4 m, a jump
   plus hover about 9 m, a jump climbs 2.2 m. Islands have rounded corners: keep things 1.5 m inside the box.
 - Challenge pieces (`Runtime/World`): `BouncePad` (`Pad`), `CrumblePlatform` (`Crumble`), `Sweeper` (`SweeperAt`),
   `Breakable` (`BreakCrate`), `HintZone` (`Hint`), puzzle pieces `PhaseBlock` (`Slab`: solid or ghost), `Plate` (`PlateAt`: swaps, flips or times slabs), `BellLock` (`BellLockAt`) and `ArenaLock` (bridge wakes when its bugs are gone), next to bugs (plain, or spiked: spin only), moving platforms and checkpoints. Each new idea gets its own section

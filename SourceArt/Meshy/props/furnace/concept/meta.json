@@ -1,0 +1,19 @@
+{
+  "resource": "text-to-image",
+  "task": {
+    "id": "01a2a930-4822-703c-9d37-44eb54a43a91",
+    "type": "text-to-image",
+    "status": "SUCCEEDED",
+    "progress": 100,
+    "preceding_tasks": 0,
+    "created_at": 1798134843681,
+    "started_at": 1798134843691,
+    "finished_at": 1798134871829,
+    "expires_at": 1798394071829,
+    "consumed_credits": 9,
+    "ai_model": "gpt-image-2-5-flare",
+    "prompt": "a squat foundry furnace: a round kiln of dark red brick and riveted iron bands with one glowing orange arched open mouth at the front, a short pipe chimney on top and two pipes on the sides. Stylized cartoon video game asset, chunky toy-like shapes, hand-painted look, saturated cheerful colours. Single object, centred, whole object visible, three-quarter view from slightly above, plain light grey background, soft even studio light, no cast shadow on the ground, no text."
+  },
+  "skipped": [],
+  "downloaded_at": "2026-12-24T17:55:15.495Z"
+}

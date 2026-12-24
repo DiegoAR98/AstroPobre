@@ -9,7 +9,7 @@ namespace TinkerTrek
     {
         public Text gears, cells, hint;
         public GameObject title, win;
-        public Text winDetail;
+        public Text winDetail, levelLine, winNext;
         public Image fade;
         public Image hoverBar;
         public Image[] hearts;
@@ -51,7 +51,13 @@ namespace TinkerTrek
             }
         }
 
-        public void ShowTitle(bool on) => title.SetActive(on);
+        public void ShowTitle(bool on)
+        {
+            var gm = GameManager.Instance;
+            if (on && gm != null && levelLine != null)
+                levelLine.text = gm.levelCount > 1 ? "<   Level " + gm.level + ": " + gm.levelName + "   >" : "";
+            title.SetActive(on);
+        }
 
         /// <summary>A hint zone shows its line while the hero is inside it, and only clears its own.</summary>
         public void Tip(Object owner, string text)
@@ -100,6 +106,8 @@ namespace TinkerTrek
                 winDetail.text = "Gears " + gm.Gears + " / " + gm.GearsTotal + "     Time " + (s / 60) + ":" + (s % 60).ToString("00")
                     + (gm.NewBest ? "     New best!" : "     Best " + (b / 60) + ":" + (b % 60).ToString("00"));
             }
+            if (on && gm != null && winNext != null)
+                winNext.text = "Press  A  or  Space  " + (gm.level < gm.levelCount ? "for the next level" : "to play again");
             win.SetActive(on);
         }
 

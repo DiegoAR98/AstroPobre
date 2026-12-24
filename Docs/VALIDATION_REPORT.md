@@ -20,7 +20,7 @@ characters or levels.
 | Camera | Built; not judged by a person yet |
 | Hero | Meshy model, rigged; idle, run, jump (scrubbed by vertical speed) and a win celebration clip |
 | Level 1 "Scrapyard Skies" | 16 islands in 19 sections, 74 gears, 9 cells, 12 enemies, 4 moving platforms, 15 checkpoints. After the owner timed a run at 1:18 and rated the difficulty 5 of 10, a second half was added (arena that opens when its four bugs are gone, three flip plates over a five-slab bridge, five crumbling slabs into a 5.5 s timed bridge, a tower climb, four bells under a fast sweeper) and the earlier hazards were sped up. Before that: three puzzle sections added on 2026-12-24 (a timed bridge woken by a plate, three bells to ring in order beside a sweeper, red and blue platforms swapped by plates), 3 bounce pads, 4 crumbling slabs, a sweeper hazard and 3 breakable crates (2026-12-24 extension). The spring pads and the sweeper are Meshy models; the crumbling slabs and crates reuse earlier ones |
-| Automated tests | 7 Edit Mode + 37 Play Mode, all passing |
+| Automated tests | 7 Edit Mode + 51 Play Mode (14 of them for level 2), all passing |
 | Windows build | Built, starts cleanly (headless smoke run) |
 | Browser build | Built (31 MB), own full-window page with title and controls while loading. Checked in Chrome on 2026-12-24: loads, starts, pause menu works with the keyboard, no console errors, 144 frames a second at 3841x1836 on the owner's PC |
 | Played by a person with a controller | Windows build: done by the owner, "feels really good so far". **Browser build with a controller: not done yet** |
@@ -189,4 +189,4 @@ with a controller, Unity CLI updated to 1.4.0 and the AI plugin to 0.4.0-beta.1,
 
 ## Spend
 
-Meshy: 647 credits in total (1,500 to 853). First session 35; art 612 of the ceiling (raised by the owner from 500 to 1,000 on 2026-12-24): 25 concept images 225, 25 models 375, four clips 12 (the hover clip is the newest; jump and celebration are in the game, the first air clip was not used). Unity AI: 47 credits (1,000 to 953): 10 sound effects at 2 each, one music track 27. Nothing bought.
+Meshy: 815 credits in total (1,500 to 685). First session 35; art 780 of the ceiling (raised by the owner from 500 to 1,000 on 2026-12-24): 32 concept images 288, 32 models 480, four clips 12 (the hover clip is the newest; jump and celebration are in the game, the first air clip was not used). Unity AI: 47 credits (1,000 to 953): 10 sound effects at 2 each, one music track 27. Nothing bought.

@@ -20,6 +20,14 @@ namespace TinkerTrek
         public float killY = -12f;
         public int maxHearts = 3;
         public int gearsPerHeart = 20;
+        public int level = 1;
+        public int levelCount = 1;
+        public string levelName = "";
+
+        /// <summary>Set before loading a level to start it at once, as after a win.</summary>
+        public static bool SkipTitle;
+        public static string SceneName(int level) => "Level" + level.ToString("00");
+        public static string BestTimeKey(int level) => level <= 1 ? "bestTime" : "bestTime" + level;
 
         public int Hearts { get; private set; }
         public bool Paused { get; private set; }
@@ -55,7 +63,14 @@ namespace TinkerTrek
             checkpointPos = player.transform.position;
             checkpointRot = player.transform.rotation;
             player.Frozen = true;
-            if (hud) hud.ShowTitle(true);
+            lastNav = Nav(PlayerInput.Read()); // a direction held while the level loaded is not a new press
+            if (SkipTitle)
+            {
+                SkipTitle = false;
+                if (hud) hud.ShowTitle(false);
+                Begin();
+            }
+            else if (hud) hud.ShowTitle(true);
         }
 
         void Update()
@@ -66,14 +81,23 @@ namespace TinkerTrek
             if (!Started)
             {
                 // A first press also lets the browser hand over the gamepad and unlock audio
-                if (input.anyDown || input.jumpDown) Begin();
+                if (input.anyDown || input.jumpDown) { Begin(); return; }
+                // Left and right on the title choose the level
+                var nav = Nav(input);
+                if (levelCount > 1 && nav.x != 0 && nav.x != lastNav.x)
+                    SceneManager.LoadScene(SceneName((level - 1 + nav.x + levelCount) % levelCount + 1));
+                lastNav = nav;
                 return;
             }
 
             if (Won)
             {
                 if (Time.unscaledTime - wonAt > 1.5f && (input.anyDown || input.jumpDown))
-                    SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
+                {
+                    // On to the next level; after the last one, back to the first title
+                    SkipTitle = level < levelCount;
+                    SceneManager.LoadScene(levelCount > 1 ? SceneName(level < levelCount ? level + 1 : 1) : SceneManager.GetActiveScene().name);
+                }
                 return;
             }
 
@@ -170,12 +194,12 @@ namespace TinkerTrek
             if (Won || Cells < cellsNeeded) return false;
             Won = true;
             wonAt = Time.unscaledTime;
-            BestTime = PlayerPrefs.GetFloat("bestTime", 0f);
+            BestTime = PlayerPrefs.GetFloat(BestTimeKey(level), 0f);
             NewBest = BestTime <= 0f || PlayTime < BestTime;
             if (NewBest)
             {
                 BestTime = PlayTime;
-                PlayerPrefs.SetFloat("bestTime", BestTime);
+                PlayerPrefs.SetFloat(BestTimeKey(level), BestTime);
                 PlayerPrefs.Save();
             }
             player.Frozen = true;

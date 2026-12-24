@@ -1,0 +1,19 @@
+{
+  "resource": "text-to-image",
+  "task": {
+    "id": "01a2a930-4289-7527-bf8f-64ce9e95b036",
+    "type": "text-to-image",
+    "status": "SUCCEEDED",
+    "progress": 100,
+    "preceding_tasks": 0,
+    "created_at": 1798134842262,
+    "started_at": 1798134842269,
+    "finished_at": 1798134866586,
+    "expires_at": 1798394066586,
+    "consumed_credits": 9,
+    "ai_model": "gpt-image-2-5-flare",
+    "prompt": "a gas burner nozzle standing upright and pointing straight up: a short thick black iron pipe with a flared scorched copper tip, on a small square bolted base plate. Stylized cartoon video game asset, chunky toy-like shapes, hand-painted look, saturated cheerful colours. Single object, centred, whole object visible, three-quarter view from slightly above, plain light grey background, soft even studio light, no cast shadow on the ground, no text."
+  },
+  "skipped": [],
+  "downloaded_at": "2026-12-24T17:55:13.832Z"
+}
