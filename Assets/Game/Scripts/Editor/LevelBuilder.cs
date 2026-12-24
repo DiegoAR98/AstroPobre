@@ -425,13 +425,13 @@ namespace TinkerTrek.EditorTools
             Color ink = new Color(0.12f, 0.1f, 0.16f, 0.6f);
 
             // Counters, top left
-            Icon(canvasGo.transform, knob, new Color(1f, 0.8f, 0.25f), new Vector2(0f, 1f), new Vector2(70f, -70f), 54f);
+            Icon(canvasGo.transform, GearSprite(), new Color(1f, 0.8f, 0.25f), new Vector2(0f, 1f), new Vector2(70f, -70f), 60f);
             hud.gears = Label(canvasGo.transform, font, "0 / 0", 48, TextAnchor.MiddleLeft, new Vector2(0f, 1f), new Vector2(110f, -70f), new Vector2(360f, 70f), ink);
-            Icon(canvasGo.transform, knob, new Color(0.3f, 0.95f, 0.9f), new Vector2(0f, 1f), new Vector2(70f, -145f), 54f);
+            Icon(canvasGo.transform, CellSprite(), new Color(0.3f, 0.95f, 0.9f), new Vector2(0f, 1f), new Vector2(70f, -145f), 60f);
             hud.cells = Label(canvasGo.transform, font, "0 / 3", 48, TextAnchor.MiddleLeft, new Vector2(0f, 1f), new Vector2(110f, -145f), new Vector2(360f, 70f), ink);
             hud.hearts = new Image[3];
             for (int i = 0; i < 3; i++)
-                hud.hearts[i] = Icon(canvasGo.transform, knob, Color.white, new Vector2(1f, 1f), new Vector2(-70f - 70f * (2 - i), -70f), 54f);
+                hud.hearts[i] = Icon(canvasGo.transform, HeartSprite(), Color.white, new Vector2(1f, 1f), new Vector2(-70f - 74f * (2 - i), -70f), 64f);
             hud.tip = Label(canvasGo.transform, font, "", 40, TextAnchor.MiddleCenter, new Vector2(0.5f, 0f), new Vector2(0f, 110f), new Vector2(1700f, 70f), ink);
             Wide(hud.tip, TextAnchor.LowerCenter);
             hud.hint = Label(canvasGo.transform, font, "", 40, TextAnchor.MiddleCenter, new Vector2(0.5f, 1f), new Vector2(0f, -80f), new Vector2(1100f, 70f), ink);

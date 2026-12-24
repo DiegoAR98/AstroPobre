@@ -1,0 +1,19 @@
+{
+  "resource": "text-to-image",
+  "task": {
+    "id": "01a2a914-1522-7663-9444-c493564efbd4",
+    "type": "text-to-image",
+    "status": "SUCCEEDED",
+    "progress": 100,
+    "preceding_tasks": 0,
+    "created_at": 1798132995707,
+    "started_at": 1798132995728,
+    "finished_at": 1798133021732,
+    "expires_at": 1798392221732,
+    "consumed_credits": 9,
+    "ai_model": "gpt-image-2-5-flare",
+    "prompt": "a windmill rotor seen exactly from the front, flat like a pinwheel: four wide sail blades made of patched scrap metal sheets in red, yellow, blue and green on wooden spars, joined at a round copper hub in the centre, nothing else, no tower. Stylized cartoon video game asset, chunky toy-like shapes, hand-painted look, saturated cheerful colours. Single object, centred, whole object visible, straight front view, plain light grey background, soft even studio light, no cast shadow, no text."
+  },
+  "skipped": [],
+  "downloaded_at": "2026-12-24T17:24:10.216Z"
+}

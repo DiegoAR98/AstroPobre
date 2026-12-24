@@ -286,7 +286,7 @@ namespace TinkerTrek.EditorTools
             Decor("bush", new Vector3(3f, -0.1f, 5.6f), 0.9f, 140f);
             Decor("scrap_pile", new Vector3(5.3f, -0.05f, -0.8f), 1.3f, 200f);
             Decor("bush", new Vector3(4.3f, 1.9f, 30.8f), 1f, 80f);
-            Decor("windmill", new Vector3(26.6f, 2f, 31.6f), 5.5f, 215f);
+            Windmill(new Vector3(26.6f, 2f, 31.6f), 5.5f, 215f);
             Decor("bush", new Vector3(20.6f, 1.9f, 25.6f), 0.9f, 10f);
             Decor("scrap_pile", new Vector3(19.8f, 1.95f, 49.3f), 1.5f, 60f);
             Decor("bush", new Vector3(27f, 1.9f, 44.5f), 1f, 300f);
@@ -294,7 +294,7 @@ namespace TinkerTrek.EditorTools
             Decor("bush", new Vector3(20.2f, 8.4f, 63.4f), 1f, 45f);
             Decor("bush", new Vector3(3f, 12.9f, 59.6f), 1f, 70f);
             Decor("scrap_pile", new Vector3(1.6f, 12.95f, 86f), 1.4f, 30f);
-            Decor("windmill", new Vector3(1.4f, 13f, 91.5f), 5f, 90f);
+            Windmill(new Vector3(1.4f, 13f, 91.5f), 5f, 90f);
             Decor("bush", new Vector3(10.6f, 19.9f, 121f), 1f, 200f);
             Decor("scrap_pile", new Vector3(2.4f, 19.95f, 120.4f), 1.3f, 310f);
             Cloud(new Vector3(-18f, 8f, 84f), 9f);
@@ -540,8 +540,13 @@ namespace TinkerTrek.EditorTools
                     lockComp.lamps[i] = model.GetComponentInChildren<Renderer>();
                 }
                 else lockComp.lamps[i] = Prim(PrimitiveType.Sphere, "Head", bell, new Vector3(0f, 1.35f, 0f), Vector3.one * 0.75f, off, false).GetComponent<Renderer>();
+                // The place of the bell in the order: one small bell for the first, two for the second...
                 for (int d = 0; d <= i; d++)
-                    Prim(PrimitiveType.Sphere, "Dot", bell, new Vector3((d - i * 0.5f) * 0.4f, 2.25f, 0f), Vector3.one * 0.3f, gold, false);
+                {
+                    var dotAt = new Vector3((d - i * 0.5f) * 0.4f, 2.25f, 0f);
+                    if (Model("bell", "Dot", bell, dotAt + Vector3.down * 0.17f, new Vector3(0f, 0.38f, 0f), 0f, lit) == null)
+                        Prim(PrimitiveType.Sphere, "Dot", bell, dotAt, Vector3.one * 0.3f, gold, false);
+                }
                 lockComp.bells[i] = bell;
             }
         }

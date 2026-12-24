@@ -50,10 +50,14 @@ folders (`props/<name>/model/`) are not committed; the FBX and a reduced texture
 | `sweeper_arm` | `01a2a876-0194-772e-a357-ad473867f7bb` | `01a2a878-82b5-75b7-83e3-cb5dc7b54141` |
 | `bell` | `01a2a904-d814-73de-864b-9a402173db5a` | `01a2a905-bf2c-7081-bf46-adb8cdc63112` |
 | `phase_slab` | `01a2a904-e06c-742e-b169-f9a6888a591d` | `01a2a905-c7f8-7503-8b9c-cfb54fc37bff` |
+| `windmill_tower` | `01a2a914-0c7b-752f-8dd5-a1b28c49fe80` | `01a2a915-2698-730d-8df0-ade663730b67` |
+| `windmill_rotor` | `01a2a914-1522-7663-9444-c493564efbd4` | `01a2a915-315f-737a-9066-a1eacedb4589` |
 
 The spring pad and the two sweeper parts (72 credits) were added with the finishing pass; the bell and the white
 puzzle tile (48 credits) after the owner's first play of the published game. The tile is white on purpose:
-the builder tints it red, blue, yellow, green or violet through the material.
+the builder tints it red, blue, yellow, green or violet through the material. The windmill tower and rotor
+(48 credits) replace the one-piece `windmill` so that the rotor can turn; the rotor concept used a straight
+front view instead of the three-quarter view in STYLE.
 
 Every concept prompt is the subject from `props/prompts.tsv`, then this style line:
 "Stylized cartoon video game asset, chunky toy-like shapes, hand-painted look, saturated cheerful colours.

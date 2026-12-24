@@ -189,4 +189,4 @@ with a controller, Unity CLI updated to 1.4.0 and the AI plugin to 0.4.0-beta.1,
 
 ## Spend
 
-Meshy: 524 credits in total (1,500 to 976). First session 35; art 489 of the 500 ceiling: 20 concept images 180, 20 models 300, three clips 9 (jump and celebration are in the game, the first air clip was not used). Unity AI: 47 credits (1,000 to 953): 10 sound effects at 2 each, one music track 27. Nothing bought.
+Meshy: 572 credits in total (1,500 to 928). First session 35; art 537 of the ceiling (raised by the owner from 500 to 1,000 on 2026-12-24): 22 concept images 198, 22 models 330, three clips 9 (jump and celebration are in the game, the first air clip was not used). Unity AI: 47 credits (1,000 to 953): 10 sound effects at 2 each, one music track 27. Nothing bought.

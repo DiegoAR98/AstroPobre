@@ -178,6 +178,101 @@ namespace TinkerTrek.EditorTools
         // The model's outline is rounder than the box the layout was planned on; widen it a little to cover the corners
         const float IslandSpread = 1.08f;
 
+        /// <summary>A tower with a rotor that turns; the old one-piece windmill when the two models are missing.</summary>
+        static void Windmill(Vector3 at, float height, float yaw)
+        {
+            if (PropPrefab("windmill_tower") == null || PropPrefab("windmill_rotor") == null) { Decor("windmill", at, height, yaw); return; }
+            var root = new GameObject("Windmill").transform;
+            root.SetParent(world, false);
+            root.position = at;
+            root.rotation = Quaternion.Euler(0f, yaw, 0f);
+            Model("windmill_tower", "Tower", root, Vector3.zero, new Vector3(0f, height * 0.85f, 0f), WindmillHubYaw);
+            var hub = new GameObject("Rotor").transform;
+            hub.SetParent(root, false);
+            hub.localPosition = new Vector3(0f, height * 0.78f, height * 0.13f);
+            float d = height * 0.8f;
+            Model("windmill_rotor", "Blades", hub, new Vector3(0f, -d * 0.5f, 0f), new Vector3(0f, d, 0f), 0f, null, false, true);
+            hub.gameObject.AddComponent<Spinner>().degreesPerSecond = 45f;
+        }
+
+        const float WindmillHubYaw = 0f; // turns the tower model so that its hub cap faces the rotor
+
+        /// <summary>A white shape on a clear background, drawn from a coverage function over -1..1, as a UI sprite.</summary>
+        static Sprite ShapeSprite(string name, System.Func<float, float, bool> inside)
+        {
+            string path = Gen + "/T_" + name + ".png";
+            if (!File.Exists(path))
+            {
+                const int n = 128, ss = 4;
+                var t = new Texture2D(n, n, TextureFormat.RGBA32, false);
+                for (int y = 0; y < n; y++)
+                    for (int x = 0; x < n; x++)
+                    {
+                        int hit = 0;
+                        for (int j = 0; j < ss; j++)
+                            for (int i = 0; i < ss; i++)
+                                if (inside(((x + (i + 0.5f) / ss) / n) * 2f - 1f, ((y + (j + 0.5f) / ss) / n) * 2f - 1f)) hit++;
+                        t.SetPixel(x, y, new Color(1f, 1f, 1f, hit / (float)(ss * ss)));
+                    }
+                File.WriteAllBytes(path, t.EncodeToPNG());
+                AssetDatabase.ImportAsset(path);
+                var imp = (TextureImporter)AssetImporter.GetAtPath(path);
+                imp.textureType = TextureImporterType.Sprite;
+                imp.alphaIsTransparency = true;
+                imp.mipmapEnabled = false;
+                imp.SaveAndReimport();
+            }
+            return AssetDatabase.LoadAssetAtPath<Sprite>(path);
+        }
+
+        static Sprite HeartSprite() => ShapeSprite("Heart", (x, y) =>
+        {
+            x *= 1.25f; y = y * 1.25f + 0.12f;
+            float a = x * x + y * y - 1f;
+            return a * a * a - x * x * y * y * y < 0f;
+        });
+
+        static Sprite GearSprite() => ShapeSprite("GearIcon", (x, y) =>
+        {
+            float r = Mathf.Sqrt(x * x + y * y), a = Mathf.Atan2(y, x);
+            return r > 0.3f && r < (Mathf.Cos(a * 8f) > 0f ? 0.95f : 0.72f);
+        });
+
+        static Sprite CellSprite() => ShapeSprite("CellIcon", (x, y) =>
+        {
+            // A battery standing up: a rounded body and a small cap
+            bool cap = Mathf.Abs(x) < 0.22f && y > 0.72f && y < 0.95f;
+            float qx = Mathf.Max(Mathf.Abs(x) - 0.3f, 0f), qy = Mathf.Max(Mathf.Abs(y + 0.1f) - 0.6f, 0f);
+            return cap || qx * qx + qy * qy < 0.2f * 0.2f;
+        });
+
+        /// <summary>The blur of the hero's turning propeller: two soft blades on a faint disc.</summary>
+        static Material PropBlurMat()
+        {
+            string path = Gen + "/T_PropBlur.png";
+            if (!File.Exists(path))
+            {
+                const int n = 128;
+                var t = new Texture2D(n, n, TextureFormat.RGBA32, false);
+                for (int y = 0; y < n; y++)
+                    for (int x = 0; x < n; x++)
+                    {
+                        float px = (x + 0.5f) / n * 2f - 1f, py = (y + 0.5f) / n * 2f - 1f;
+                        float r = Mathf.Sqrt(px * px + py * py), c = Mathf.Abs(Mathf.Cos(Mathf.Atan2(py, px)));
+                        float alpha = Mathf.Clamp01((1f - r) * 8f) * (0.16f + 0.55f * Mathf.Pow(c, 10f));
+                        t.SetPixel(x, y, new Color(1f, 1f, 1f, alpha));
+                    }
+                File.WriteAllBytes(path, t.EncodeToPNG());
+                AssetDatabase.ImportAsset(path);
+            }
+            var m = Ghost("PropBlur", new Color(0.75f, 0.95f, 1f));
+            m.color = new Color(0.75f, 0.95f, 1f, 1f);
+            m.SetTexture("_BaseMap", AssetDatabase.LoadAssetAtPath<Texture2D>(path));
+            m.SetFloat("_Cull", 0f);
+            EditorUtility.SetDirty(m);
+            return m;
+        }
+
         static void Decor(string key, Vector3 at, float height, float yaw)
         {
             var m = Model(key, key, world, at, new Vector3(0f, height, 0f), yaw);

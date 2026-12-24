@@ -57,6 +57,26 @@ namespace TinkerTrek.EditorTools
             animator.runtimeAnimatorController = HeroController(idle, run, jump, win);
             animator.applyRootMotion = false;
             animator.cullingMode = AnimatorCullingMode.AlwaysAnimate;
+
+            // The cap's propeller is part of the mesh and cannot turn, so a blurred disc turns just above it
+            Bounds b = BoundsOf(model);
+            Transform head = null;
+            foreach (var t in model.GetComponentsInChildren<Transform>())
+                if (head == null && t.name.ToLowerInvariant().Contains("head")) head = t;
+            var prop = new GameObject("Propeller").transform;
+            prop.SetParent(head != null ? head : rootGo.transform, true);
+            prop.position = new Vector3(b.center.x, b.max.y - b.size.y * 0.02f, b.center.z);
+            prop.rotation = parent.rotation;
+            var disc = GameObject.CreatePrimitive(PrimitiveType.Quad);
+            Object.DestroyImmediate(disc.GetComponent<Collider>());
+            disc.name = "Blur";
+            disc.transform.SetParent(prop, false);
+            disc.transform.localRotation = Quaternion.Euler(90f, 0f, 0f);
+            disc.transform.localScale = Vector3.one * (b.size.x * 0.42f / prop.lossyScale.x);
+            var dr = disc.GetComponent<Renderer>();
+            dr.sharedMaterial = PropBlurMat();
+            dr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            rig.propeller = prop;
             return rig;
         }
 
