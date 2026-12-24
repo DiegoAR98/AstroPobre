@@ -54,7 +54,8 @@ namespace TinkerTrek.EditorTools
             if (animator == null) animator = model.AddComponent<Animator>();
             AnimationClip jump = File.Exists(HeroDir + "/Hero_Jump.fbx") ? ConfigureModel(HeroDir + "/Hero_Jump.fbx", false) : null;
             AnimationClip win = File.Exists(HeroDir + "/Hero_Win.fbx") ? ConfigureModel(HeroDir + "/Hero_Win.fbx", true) : null;
-            animator.runtimeAnimatorController = HeroController(idle, run, jump, win);
+            AnimationClip hover = File.Exists(HeroDir + "/Hero_Hover.fbx") ? ConfigureModel(HeroDir + "/Hero_Hover.fbx", true) : null;
+            animator.runtimeAnimatorController = HeroController(idle, run, jump, win, hover);
             animator.applyRootMotion = false;
             animator.cullingMode = AnimatorCullingMode.AlwaysAnimate;
 
@@ -104,7 +105,7 @@ namespace TinkerTrek.EditorTools
             return null;
         }
 
-        static AnimatorController HeroController(AnimationClip idle, AnimationClip run, AnimationClip jump, AnimationClip win)
+        static AnimatorController HeroController(AnimationClip idle, AnimationClip run, AnimationClip jump, AnimationClip win, AnimationClip hover)
         {
             string path = Gen + "/Hero.controller";
             AssetDatabase.DeleteAsset(path);
@@ -163,6 +164,25 @@ namespace TinkerTrek.EditorTools
             toGround.hasExitTime = false;
             toGround.duration = 0.07f;
             toGround.AddCondition(AnimatorConditionMode.If, 0f, "Grounded");
+            if (hover != null)
+            {
+                // Under the propeller the hero treads air
+                var hov = sm.AddState("Hover");
+                hov.motion = hover;
+                hov.speed = 1.4f;
+                var toHover = air.AddTransition(hov);
+                toHover.hasExitTime = false;
+                toHover.duration = 0.12f;
+                toHover.AddCondition(AnimatorConditionMode.If, 0f, "Hover");
+                var fromHover = hov.AddTransition(air);
+                fromHover.hasExitTime = false;
+                fromHover.duration = 0.12f;
+                fromHover.AddCondition(AnimatorConditionMode.IfNot, 0f, "Hover");
+                var hoverLand = hov.AddTransition(ground);
+                hoverLand.hasExitTime = false;
+                hoverLand.duration = 0.07f;
+                hoverLand.AddCondition(AnimatorConditionMode.If, 0f, "Grounded");
+            }
             EditorUtility.SetDirty(ctrl);
             return ctrl;
         }

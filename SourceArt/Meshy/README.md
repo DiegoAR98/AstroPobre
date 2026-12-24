@@ -73,6 +73,7 @@ Two more clips on the hero rig (`meshy animate create --rig-task-id 01a2a638-66c
 |---|---|---|
 | `Assets/Game/Art/Hero/Hero_Jump.fbx` | 466 Regular Jump | `01a2a876-0715-7061-a6f9-2cfbd032f30d` |
 | `Assets/Game/Art/Hero/Hero_Win.fbx` | 61 Happy Jump Male | `01a2a876-0c96-768f-b3fe-234bfab9168d` |
+| `Assets/Game/Art/Hero/Hero_Hover.fbx` | 568 Swim Idle (treading water, played while hovering) | `01a2a919-74b9-769f-b24e-90bc46f4b179` |
 
 The jump clip is not played: the animator scrubs it by the hero's vertical speed (rise at 30% of the clip,
 apex at 44%, coming down at 52%). The celebration plays on the win card.
