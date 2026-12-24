@@ -17,6 +17,10 @@ Durable notes live in the Obsidian vault page `AstroPobre.md`.
   `PlayerMotor.cs` is the kinematic motor; `PlayerVisuals.cs` only reads the motor (squash, lean, dust, sound).
 - The hero model, rig and clips come from Meshy (`Assets/Game/Art/Hero`, sources and task ids in
   `SourceArt/Meshy/README.md`). If those files are missing the builder falls back to a hero made of primitives.
+- Scenery, pickups and the enemy are Meshy models in `Assets/Game/Art/Props` (`<name>.fbx` and
+  `<name>_BaseColor.png`), placed by `LevelBuilder.Props.cs`: `Model(key, ..., fit)` sizes a model to a
+  bounding box, `IslandModel` turns the Meshy island into a flat-topped mesh that is also the collider.
+  A missing file falls back to the old primitive. Colliders stay simple shapes; the model is only the look.
 - Sound effects are synthesised at start-up (`Sfx.cs`); there are no audio files yet.
 
 ## Working with the Editor

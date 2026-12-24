@@ -19,7 +19,7 @@ No new token or API key is needed for either.
 - CLI version 0.8.7, signed in by browser login (OAuth), profile `default`. `meshy auth status` reports `authenticated: true, verified: true`.
 - The stored credential is a short-lived token (15 minutes) that the CLI renews by itself. It renewed across a full day and a reboot with no login prompt, so nothing has to be re-entered.
 - Plan: paid. Task creation works (on the free plan the API refuses it with HTTP 402, which is what blocked Frontier in November).
-- Balance: 1,500 credits at the start (1,000 monthly + 500 permanent), 1,465 after this session. The monthly part resets on the date `meshy balance` reports.
+- Balance: 1,500 credits at the start (1,000 monthly + 500 permanent), 1,465 after the first session, 1,102 after the art pass of 2026-12-24 (31 more tasks, all succeeded). The plan runs at most 10 tasks at once; an 11th is refused with HTTP 429 until one finishes. The monthly part resets on the date `meshy balance` reports.
 
 Tasks run from this project (35 credits in total):
 

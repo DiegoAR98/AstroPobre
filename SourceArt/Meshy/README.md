@@ -12,6 +12,7 @@ again from the task ids while Meshy keeps the tasks; GLB copies are not committe
 | Rig | rigging (height 1.0 m), bundles walk and run clips | `01a2a638-66c7-7134-ad1e-89967222ff8f` | 5 |
 | Idle clip, first try (a crouched stance, not used) | animate (library action 0) | `01a2a7e0-1c62-7340-a7d3-9d02bdc47018` | 3 |
 | Idle clip (in use) | animate (library action 243, "Idle 3") | `01a2a7e5-7f41-75bc-bafe-3ad82818a3cd` | 3 |
+| Air clip, tried and dropped (library action 503 "Fall 2": a face-down skydiving pose, its preview is filmed from above) | animate | `01a2a846-0c72-7340-b9a5-703c1a97e18c` | 3 |
 
 Concept prompt: an original toy-like cartoon robot, squat dented copper-orange tin barrel body with
 teal trim and rivets, dome head with a single large amber glass lens, a small three-blade propeller
@@ -21,8 +22,8 @@ Model: 12,148 triangles, one 2k base colour texture. Imported files live in `Ass
 
 ## Scenery, pickups and enemy (2026-12-24)
 
-14 models in one style, each from a concept image (text-to-image, `gpt-image-2-5-flare`, 9 credits) turned
-into a model (image-to-3d, smart topology on `meshy-t2`, texture `meshy-n1`, 15 credits): 336 credits.
+15 models in one style, each from a concept image (text-to-image, `gpt-image-2-5-flare`, 9 credits) turned
+into a model (image-to-3d, smart topology on `meshy-t2`, texture `meshy-n1`, 15 credits): 360 credits.
 Prompts are in `props/prompts.tsv`, concept images in `props/<name>/concept/`. The downloaded model
 folders (`props/<name>/model/`) are not committed; the FBX and a reduced texture are in
 `Assets/Game/Art/Props`. Fetch the originals again with `meshy image-to-3d get <model task> -o <dir> --all-assets`.
@@ -43,3 +44,4 @@ folders (`props/<name>/model/`) are not committed; the FBX and a reduced texture
 | `hover_platform` | `01a2a83d-fe92-75da-848a-3136be010d41` | `01a2a83f-37d9-75a2-8482-7afd4b7b98f1` |
 | `scrap_pile` | `01a2a83e-047a-7029-be80-3aa737305196` | `01a2a83f-40fe-7059-bdc9-43542f82239a` |
 | `windmill` | `01a2a83e-0aa1-743d-8178-98ac84d41aa4` | `01a2a83f-4a00-726e-a9c6-88b2112c827a` |
+| `stone_slab` (added later, 24 credits) | `01a2a847-50af-74a9-ba4d-369d3932370a` | `01a2a847-fbcb-71bf-b856-1bbf30dcc07a` |

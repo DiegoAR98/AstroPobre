@@ -130,7 +130,8 @@ namespace TinkerTrek.EditorTools
             var go = Prim(PrimitiveType.Cube, name, world, top + Vector3.down * (size.y * 0.5f), size, mat, true);
             go.isStatic = true;
             if (mat == wood && Model("crate", name + "Model", world, top + Vector3.down * size.y, size) != null) Hide(go);
-            if (mat == stone)
+            if (mat == stone && Model("stone_slab", name + "Model", world, top, new Vector3(size.x * 1.06f, 0f, size.z * 1.06f), hang: true) != null) Hide(go);
+            else if (mat == stone)
                 Prim(PrimitiveType.Sphere, "Under", go.transform, new Vector3(0f, -0.6f, 0f), new Vector3(0.85f, 1.4f, 0.85f), earth, false);
         }
 

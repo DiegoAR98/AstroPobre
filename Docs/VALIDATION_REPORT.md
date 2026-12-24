@@ -18,10 +18,10 @@ characters or levels.
 | Movement (run, jump, hover, spin, stomp, moving platforms) | Built, tuned from research, measured by tests |
 | Camera | Built; not judged by a person yet |
 | Hero | Meshy model, rigged, idle and run clips, in the game |
-| Level 1 "Scrapyard Skies" | 5 islands, 23 gears, 3 cells, 4 enemies, 2 moving platforms, 4 checkpoints |
+| Level 1 "Scrapyard Skies" | 5 islands, 23 gears, 3 cells, 4 enemies, 2 moving platforms, 4 checkpoints, all in Meshy art |
 | Automated tests | 7 Edit Mode + 19 Play Mode, all passing, Play Mode five runs in a row |
 | Windows build | Built, starts cleanly (headless smoke run) |
-| Browser build | Built (20 MB), runs in Chrome at about 144 frames a second, keyboard play checked |
+| Browser build | Built (28 MB with the new art), runs in Chrome, keyboard play checked. Frame rate was 144 before the art pass and has not been re-measured since |
 | Played by a person with a controller | Windows build: done by the owner, "feels really good so far". **Browser build with a controller: not done yet** |
 
 ## Movement investigation
@@ -92,14 +92,18 @@ The tests found real faults along the way, which is what they are for:
 
 ## Graphics
 
-URP with HDR, 4x MSAA plus SMAA, soft shadows with 4 cascades at 4096 on desktop (2 at 2048 on the
-mobile tier), neutral tone mapping, bloom, colour grading, vignette, distance fog and a procedural sky.
-Level art is primitives with generated mottled textures; the hero is the Meshy model.
+URP with HDR, 4x MSAA plus SMAA, soft shadows with 4 cascades at 4096, neutral tone mapping, bloom,
+colour grading, vignette, distance fog and a procedural sky. The browser uses the same tier as Windows.
 
-My honest read of the look: clean and coherent, but it is a blockout with a good hero in it, not
-triple-A. The hero is the only authored asset. Trees, rocks, islands, enemies, gears and the beacon are
-boxes, spheres and cylinders. That is the biggest visual gap and the place where Meshy or store assets
-would pay off most (list below).
+Art pass of 2026-12-24 (all Meshy, one shared style): the hero plus 15 models now replace the
+primitives: floating island, stone slab, two trees, rocks, bush, gear, power cell, checkpoint lamp,
+beacon tower, rust-bug, crate, hover platform, scrap pile and windmill. Islands are built from the Meshy
+island, stretched to the planned size with the top pressed flat, and that same mesh is the collider, so
+what the hero stands on is what is drawn. Every piece falls back to its old primitive if a file is missing.
+
+My honest read of the look now: a coherent stylised game, a large step up from the blockout. Still
+plain: the clouds (primitive blobs), the grass top (one flat tiling texture), and nothing in the scenery
+moves (windmill blades, platform propellers and bug legs are static).
 
 ## Tests
 
@@ -117,7 +121,7 @@ crate, above.
 - Windows 64-bit player: **built**, `Build/Windows/TinkerTrek.exe`, 134 MB, 0 errors, about 6 minutes (first build; shader variants). The 510 warnings are Unity's own shaders being stripped for this render pipeline, none from game code.
 - Smoke run: the executable started headless and ran 12 seconds with 0 errors or exceptions in its log. That proves it starts, not that it plays well; it was not run with graphics or a controller.
 - `Build/` is git-ignored, so the build is on this PC only.
-- Browser build: **built**, `Build/Web`, 20 MB download (gzip), 0 errors, about 2 minutes after the first one.
+- Browser build: **built**, `Build/Web`, 28 MB download (gzip) with the new art, 0 errors, about 2 minutes after the first one.
   Command: `unity command build run --target WebGL --output-path Build/Web --confirm true`.
 - Checked in Chrome (WebGL 2) from a local server: title card, start, running, jumping, gear pickup (4 of 23
   collected), falling and respawn all work with the keyboard; no console errors; about 144 frames a second
@@ -137,44 +141,35 @@ crate, above.
   a pad only appears after a button press on the page, and that pad support in browsers should be tested early.
 - Browsers other than Chrome.
 - Rumble on your controller; the code calls it, nothing confirmed it.
-- Frame rate. Nothing was measured.
+- Frame rate with the new art. The browser ran at about 144 frames a second before the art pass; the reading after it was not valid because the Chrome window was not in front. Windows was not measured.
 - The camera in tight spaces; the level is open, so camera collision has had little to do.
 - Screenshots were taken through the camera in a headless Editor and are soft; they show layout and colour, not final sharpness.
 
 ## Known gaps
 
-- Animation: idle and run are real clips; the air pose is the run clip held mid-stride, and hover, spin and landing have no clips of their own (they use squash, lean and rotation). The propeller on the model does not spin.
+- Animation: idle and run are real clips; the air pose is the run clip held mid-stride, and hover, spin and landing have no clips of their own (they use squash, lean and rotation). The propeller on the model does not spin. The enemy slides without moving its legs.
 - Sound is synthesised beeps and noise. There is no music.
 - One level, one enemy type, no health (any hit returns you to the last checkpoint), no saving.
 - HUD uses Unity's built-in font and plain round icons.
 
-## Assets that would lift it most
+## What would lift it next
 
-Ordered by how much each would improve the look. Meshy prices are the ones this session paid: about
-24 to 30 credits for a textured model, 5 for a rig, 3 per library clip. Balance is 1,465.
-
-| # | Asset | Source I suggest | Why |
+| # | What | How | Why |
 |---|---|---|---|
-| 1 | Floating island set: 3 or 4 grassy rock islands | Meshy, or a stylized environment pack from the Unity Asset Store | Replaces every box island; the largest single change |
-| 2 | Stylized trees, bushes, rocks, grass tufts | Asset Store nature pack (cheaper per item than generating each) | Fills the islands |
-| 3 | Rust-bug enemy, rigged, with walk and squash clips | Meshy | The enemy is a red sphere today |
-| 4 | Gear, power cell, checkpoint lamp, beacon tower | Meshy, 4 props | The things the player looks at most after the hero |
-| 5 | Hero clips: jump, fall, land, hover, spin | Meshy library, or a platformer animation set from the Asset Store or Mixamo | Removes the held-pose air animation |
-| 6 | Platformer sound set and one music loop | Asset Store, or Unity AI (1,000 points unused) | Replaces the synthesised beeps |
-| 7 | A rounded display font | Any open-licence font | HUD and title card |
-
-If you would rather browse yourself: in Meshy's community library or the Asset Store search for
-"stylized floating island", "stylized low poly nature", "cartoon robot enemy", "collectible gear coin",
-"lighthouse beacon stylized". Put downloads in a folder and tell me; I will check licences and import.
+| 1 | Sound set and one music loop | Unity AI (1,000 points unused) | Still synthesised beeps, no music |
+| 2 | Hero air clips (jump, fall, land) | Text-to-motion on Meshy, or a platformer animation set | The library has no upright falling loop; the one tried was a skydiving pose |
+| 3 | Moving scenery: spinning windmill and propellers, walking bug legs | Split or rig the models | Nothing in the scenery moves |
+| 4 | Grass detail and better clouds | Meshy or shader work | The two plainest things left on screen |
+| 5 | A rounded display font | Any open-licence font | HUD and title card |
 
 ## Decisions waiting for you
 
 1. Play the browser build with a controller (serve command above) and tell me whether the pad is picked up.
-2. Art direction for the next pass: generate with Meshy, buy a pack, or both, and a Meshy credit budget.
+2. Look at the new art in either build and say what to change or add next.
 
 Done since the first version of this report: Web Build Support installed by the owner, Windows build played
 with a controller, Unity CLI updated to 1.4.0 and the AI plugin to 0.4.0-beta.1, branch pushed.
 
 ## Spend
 
-Meshy: 35 credits (1,500 to 1,465). Unity AI: 0 points. Nothing bought.
+Meshy: 398 credits in total (1,500 to 1,102). First session 35; art pass 363 of the 500 ceiling: 15 concept images 135, 15 models 225, one air clip 3 that was not used. Unity AI: 0 points. Nothing bought.
