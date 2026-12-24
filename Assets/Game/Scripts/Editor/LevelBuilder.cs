@@ -420,7 +420,8 @@ namespace TinkerTrek.EditorTools
             scaler.referenceResolution = new Vector2(1920f, 1080f);
             scaler.matchWidthOrHeight = 1f;
             var hud = canvasGo.AddComponent<Hud>();
-            var font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+            var font = AssetDatabase.LoadAssetAtPath<Font>("Assets/Game/Fonts/Fredoka-SemiBold.ttf");
+            if (font == null) font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
             var knob = AssetDatabase.GetBuiltinExtraResource<Sprite>("UI/Skin/Knob.psd");
             Color ink = new Color(0.12f, 0.1f, 0.16f, 0.6f);
 
@@ -451,7 +452,7 @@ namespace TinkerTrek.EditorTools
             Label(hud.title.transform, font, "TINKER TREK", 150, TextAnchor.MiddleCenter, new Vector2(0.5f, 0.5f), new Vector2(0f, 150f), new Vector2(1600f, 200f), ink).color = new Color(1f, 0.8f, 0.35f);
             Label(hud.title.transform, font, "Find the power cells and light the beacon", 52, TextAnchor.MiddleCenter, new Vector2(0.5f, 0.5f), new Vector2(0f, 10f), new Vector2(1600f, 80f), ink);
             Label(hud.title.transform, font, "Press  A  or  Space  to start", 60, TextAnchor.MiddleCenter, new Vector2(0.5f, 0.5f), new Vector2(0f, -120f), new Vector2(1600f, 90f), ink);
-            Wide(Label(hud.title.transform, font, "Left stick: move      Right stick: camera      A: jump, press again in the air to hover      X: spin      Start: pause", 34, TextAnchor.MiddleCenter, new Vector2(0.5f, 0f), new Vector2(0f, 110f), new Vector2(1800f, 60f), ink), TextAnchor.LowerCenter);
+            Wide(Label(hud.title.transform, font, "Left stick: move      Right stick: camera      A: jump, again in the air to hover\nX: spin      Start: pause", 34, TextAnchor.MiddleCenter, new Vector2(0.5f, 0f), new Vector2(0f, 110f), new Vector2(1800f, 60f), ink), TextAnchor.LowerCenter);
             Wide(Label(hud.title.transform, font, "Keyboard: WASD, Space, E, hold right mouse to look, Esc or P to pause", 30, TextAnchor.MiddleCenter, new Vector2(0.5f, 0f), new Vector2(0f, 60f), new Vector2(1800f, 50f), ink), TextAnchor.UpperCenter);
 
             // Win card
@@ -528,7 +529,7 @@ namespace TinkerTrek.EditorTools
             t.font = font;
             t.text = text;
             t.fontSize = size;
-            t.fontStyle = FontStyle.Bold;
+            t.fontStyle = font.name.StartsWith("Fredoka") ? FontStyle.Normal : FontStyle.Bold; // the game font is already heavy
             t.alignment = align;
             t.color = Color.white;
             t.raycastTarget = false;
