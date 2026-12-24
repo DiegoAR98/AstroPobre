@@ -1,0 +1,42 @@
+# Tinker Trek (project folder: AstroPobre)
+
+An original 3D character platformer for the browser, played with a controller. Unity 6000.6.0f1, URP 17.6,
+Input System. The hero is Pip, a small copper scrap robot with a propeller cap. It is its own game: own
+name, hero, art and levels. Take the genre's feel as the bar, never another game's characters or levels.
+
+Durable notes live in the Obsidian vault page `AstroPobre.md`.
+
+## How the project is built
+
+- **The level is generated from code.** Menu `Tinker Trek > Build Level` (`Assets/Game/Scripts/Editor/LevelBuilder*.cs`)
+  writes the materials, lighting, post-processing, islands, pickups, enemies, hero, camera, HUD and
+  `Assets/Game/Scenes/Level01.unity`. Change the builder and run it again; never hand-edit the scene.
+- Layout lives in `LevelBuilder.Level.cs`. Reach to design gaps with: a full jump clears about 4 m, a jump
+  plus hover about 9 m, a jump climbs 2.2 m.
+- Movement numbers are all in `MoveTuning.cs`; rules with no scene access are in `MoveMath.cs`;
+  `PlayerMotor.cs` is the kinematic motor; `PlayerVisuals.cs` only reads the motor (squash, lean, dust, sound).
+- The hero model, rig and clips come from Meshy (`Assets/Game/Art/Hero`, sources and task ids in
+  `SourceArt/Meshy/README.md`). If those files are missing the builder falls back to a hero made of primitives.
+- Sound effects are synthesised at start-up (`Sfx.cs`); there are no audio files yet.
+
+## Working with the Editor
+
+- Run it headless: `unity open . --batchmode --until-ready`. After a crash delete `Temp/UnityLockfile` first.
+- In Git Bash set `UNITY_PROJECT_PATH=C:/Users/diego/Documents/Development/Unity_Games/AstroPobre` and
+  `MSYS_NO_PATHCONV=1` (a `/c/...` path is not accepted).
+- Screenshots: Play Mode, then `unity command capture game_view --source camera --overlay true`
+  (the default screen capture is black in headless mode). Look at every picture.
+- Play Mode tests: `unity command test run --mode playmode --async-tests true`, then poll `test status`.
+  Reload scripts before each run (`EditorUtility.RequestScriptReload()` through `script eval`).
+- Tests drive the game through `PlayerInput.Override` at a fixed 60 frames a second
+  (`Time.captureDeltaTime`). Fades and hit-stop run on the wall clock, so a test waits on the event
+  (hero back, enemy gone), never on a number of frames.
+
+## Rules
+
+- Commit after each verified step. Do not push unless the owner says so.
+- Stage by path. `dev/`, the deleted `Assets/Editor/HubForceResolve.cs` and the other pre-existing
+  ProjectSettings changes are the owner's; leave them out of commits.
+- Meshy and Unity AI spend: say what a step will cost before running it and keep the totals in the report.
+- Definition of done for a step: 0 compile errors, console clean, Edit Mode and Play Mode suites green,
+  the change looked at in a Play Mode screenshot.

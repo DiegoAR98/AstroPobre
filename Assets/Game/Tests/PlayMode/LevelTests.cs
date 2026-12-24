@@ -30,6 +30,16 @@ namespace TinkerTrek.Tests
             yield return null;
         }
 
+        /// <summary>The respawn fade runs on the wall clock, so wait for the hero to be back, not for a time.</summary>
+        static IEnumerator WaitBackAt(GameManager gm, Vector3 start)
+        {
+            for (int i = 0; i < 20000; i++)
+            {
+                if (!gm.player.Frozen && gm.player.Grounded && Vector3.Distance(gm.player.transform.position, start) < 1.5f) yield break;
+                yield return null;
+            }
+        }
+
         static IEnumerator Wait(float seconds)
         {
             for (float t = 0f; t < seconds; t += 1f / 60f) yield return null;
@@ -72,7 +82,7 @@ namespace TinkerTrek.Tests
             gm.Begin();
             Vector3 start = gm.player.transform.position;
             gm.player.Teleport(new Vector3(-30f, 0f, -30f), Quaternion.identity);
-            yield return Wait(4f);
+            yield return WaitBackAt(gm, start);
             Assert.Less(Vector3.Distance(gm.player.transform.position, start), 1.5f);
             Assert.IsTrue(gm.player.Grounded);
         }
@@ -87,7 +97,9 @@ namespace TinkerTrek.Tests
             Vector3 start = gm.player.transform.position;
 
             gm.player.Teleport(bugs[0].transform.position + new Vector3(0.3f, 0f, 0f), Quaternion.identity);
-            yield return Wait(1.5f);
+            yield return null;
+            yield return null;
+            yield return WaitBackAt(gm, start);
             Assert.Less(Vector3.Distance(gm.player.transform.position, start), 1.5f, "hurt sends the hero to the checkpoint");
 
             // Park the bug so the fall is straight onto it

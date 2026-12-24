@@ -72,12 +72,19 @@ namespace TinkerTrek.EditorTools
             metal = Lit("Metal", new Color(0.7f, 0.72f, 0.76f), 0.7f, 0.9f);
             platformMat = Lit("Platform", new Color(0.95f, 0.78f, 0.36f), 0.4f, 0.2f);
             lensMat = Lit("Lens", new Color(1f, 0.7f, 0.2f), 0.9f, 0f, new Color(1f, 0.6f, 0.1f) * 2.5f);
-            gold = Lit("Gear", new Color(1f, 0.8f, 0.25f), 0.8f, 0.9f, new Color(1f, 0.7f, 0.15f) * 1.2f);
+            gold = Lit("Gear", new Color(1f, 0.8f, 0.25f), 0.8f, 0.9f, new Color(1f, 0.6f, 0.1f) * 0.35f);
             cellMat = Lit("PowerCell", new Color(0.3f, 0.95f, 0.9f), 0.9f, 0.2f, new Color(0.2f, 1f, 0.9f) * 4f);
             bugMat = Lit("RustBug", new Color(0.52f, 0.2f, 0.16f), 0.3f, 0.5f);
             bugEye = Lit("RustBugEye", new Color(1f, 0.9f, 0.3f), 0.8f, 0f, new Color(1f, 0.85f, 0.2f) * 3f);
             lampOff = Lit("Lamp", new Color(0.5f, 0.55f, 0.6f), 0.8f, 0.1f, new Color(0.1f, 0.12f, 0.14f));
             cloud = Lit("Cloud", new Color(1f, 0.98f, 0.95f), 0f, 0f, new Color(0.55f, 0.5f, 0.5f));
+
+            grass.SetTexture("_BaseMap", Mottle("Grass", 11, 0.16f));
+            grass.SetTextureScale("_BaseMap", new Vector2(5f, 5f));
+            earth.SetTexture("_BaseMap", Mottle("Earth", 23, 0.22f));
+            earth.SetTextureScale("_BaseMap", new Vector2(3f, 2f));
+            stone.SetTexture("_BaseMap", Mottle("Stone", 37, 0.14f));
+            stone.SetTextureScale("_BaseMap", new Vector2(2f, 2f));
 
             var tex = SoftDot();
             dustMat = Particle("Dust", tex, new Color(1f, 0.96f, 0.88f, 0.7f));
@@ -128,6 +135,30 @@ namespace TinkerTrek.EditorTools
             m.renderQueue = (int)RenderQueue.Transparent;
             EditorUtility.SetDirty(m);
             return m;
+        }
+
+        /// <summary>A tiling grey texture of soft blotches, multiplied with the material colour so big surfaces are not flat.</summary>
+        static Texture2D Mottle(string name, int seed, float strength)
+        {
+            string path = Gen + "/T_" + name + ".png";
+            if (!File.Exists(path))
+            {
+                const int n = 256;
+                var t = new Texture2D(n, n, TextureFormat.RGBA32, false);
+                for (int y = 0; y < n; y++)
+                    for (int x = 0; x < n; x++)
+                    {
+                        // Periodic noise: sample on a torus so the edges match
+                        float u = x / (float)n * Mathf.PI * 2f, v = y / (float)n * Mathf.PI * 2f;
+                        float a = Mathf.PerlinNoise(seed + Mathf.Cos(u) * 1.3f + Mathf.Cos(v) * 0.7f, seed + Mathf.Sin(u) * 1.3f + Mathf.Sin(v) * 0.7f);
+                        float b = Mathf.PerlinNoise(seed * 2 + Mathf.Cos(u) * 4f + Mathf.Sin(v) * 3f, seed * 2 + Mathf.Sin(u) * 4f + Mathf.Cos(v) * 3f);
+                        float g = 1f - strength + strength * (a * 0.65f + b * 0.35f) * 1.6f;
+                        t.SetPixel(x, y, new Color(g, g, g, 1f));
+                    }
+                File.WriteAllBytes(path, t.EncodeToPNG());
+                AssetDatabase.ImportAsset(path);
+            }
+            return AssetDatabase.LoadAssetAtPath<Texture2D>(path);
         }
 
         static Texture2D SoftDot()
@@ -205,7 +236,7 @@ namespace TinkerTrek.EditorTools
             sky.SetFloat("_SunSize", 0.05f);
             sky.SetFloat("_AtmosphereThickness", 0.85f);
             sky.SetColor("_SkyTint", new Color(0.45f, 0.62f, 0.9f));
-            sky.SetColor("_GroundColor", new Color(0.85f, 0.72f, 0.66f));
+            sky.SetColor("_GroundColor", new Color(0.72f, 0.82f, 0.97f));
             sky.SetFloat("_Exposure", 1.25f);
             EditorUtility.SetDirty(sky);
             RenderSettings.skybox = sky;
@@ -270,13 +301,17 @@ namespace TinkerTrek.EditorTools
             var motor = go.AddComponent<PlayerMotor>();
             motor.groundMask = ~(1 << 2);
 
-            var rig = HeroRig.Build(go.transform, copper, teal, lensMat, dark);
+            Animator animator = null;
+            var rig = HeroModelAvailable
+                ? BuildHeroModel(go.transform, out animator)
+                : HeroRig.Build(go.transform, copper, teal, lensMat, dark);
             var vis = go.AddComponent<PlayerVisuals>();
             vis.motor = motor;
             vis.rig = rig;
+            vis.animator = animator;
             vis.dust = Particles("Dust", null, dustMat, 0.45f, 0.5f, 0.22f, 1.2f, 0.3f, false);
-            vis.hoverSparks = Particles("HoverSparks", rig.head, sparkMat, 0.3f, 0.35f, 0.07f, 1.5f, -0.6f, true);
-            vis.hoverSparks.transform.localPosition = new Vector3(0f, 0.8f, 0f);
+            vis.hoverSparks = Particles("HoverSparks", rig.head != null ? rig.head : rig.root, sparkMat, 0.3f, 0.35f, 0.07f, 1.5f, -0.6f, true);
+            vis.hoverSparks.transform.localPosition = new Vector3(0f, rig.head != null ? 0.8f : 1.15f, 0f);
             return motor;
         }
 

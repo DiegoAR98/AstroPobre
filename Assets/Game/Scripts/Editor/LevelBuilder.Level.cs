@@ -53,7 +53,7 @@ namespace TinkerTrek.EditorTools
             Island("Workshop", new Vector3(23.5f, 2f, 45.5f), new Vector3(11f, 6f, 11f));
             CheckpointAt(new Vector3(20.2f, 2f, 42f), 0f);
             Bug(new Vector3(20.5f, 2f, 46f), new Vector3(6f, 0f, 0f));
-            Bug(new Vector3(26.5f, 2f, 48.5f), new Vector3(-6f, 0f, 0f));
+            Bug(new Vector3(25.4f, 2f, 48.6f), new Vector3(-5.5f, 0f, 0f));
             Tree(new Vector3(27.6f, 2f, 41.6f), 1.2f, leafB);
             Block("Climb1", new Vector3(28f, 3.5f, 49f), new Vector3(2.6f, 1.5f, 2.6f), wood);
             Block("Climb2", new Vector3(28f, 5f, 53.5f), new Vector3(3f, 1f, 3f), stone);

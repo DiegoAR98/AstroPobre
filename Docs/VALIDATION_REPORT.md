@@ -1,0 +1,168 @@
+# Tinker Trek: validation report
+
+2026-12-24, branch `feature/vertical-slice`. Nothing is pushed.
+
+## What this is
+
+You asked for a game in the style of a console robot platformer, playable in the browser with a controller.
+I built an **original** game in that genre instead of a copy of an existing one: its own name
+(**Tinker Trek**), its own hero (Pip, a dented copper scrap robot with one amber lens and a propeller cap),
+its own art and its own level. The bar taken from the genre is how it feels to move, not anyone's
+characters or levels.
+
+## State in one table
+
+| Area | State |
+|---|---|
+| Playable loop (title, collect 3 power cells, light the beacon, win, restart) | Built and tested |
+| Movement (run, jump, hover, spin, stomp, moving platforms) | Built, tuned from research, measured by tests |
+| Camera | Built; not judged by a person yet |
+| Hero | Meshy model, rigged, idle and run clips, in the game |
+| Level 1 "Scrapyard Skies" | 5 islands, 23 gears, 3 cells, 4 enemies, 2 moving platforms, 4 checkpoints |
+| Automated tests | 7 Edit Mode + 19 Play Mode, all passing, Play Mode five runs in a row |
+| Windows build | Built, starts cleanly (headless smoke run) |
+| **Browser build** | **Blocked**: the Web build module is not installed and needs your administrator approval |
+| **Played by a person with a controller** | **Not done.** Everything below is measured by tests and screenshots, not felt in the hand |
+
+## Movement investigation
+
+Method: a research pass over published sources (the Psychonauts 2 jump write-up from Double Fine, the
+Game Developer articles on thumbstick dead zones, movement design and camera free-move zones, Unity's
+CharacterController and Web performance pages, and several jump-maths references), then a controller
+written to those findings, then tests that measure what the player would feel.
+
+Honest limit of the research: most published numbers are for 2D games. For a 3D game the only detailed
+source found was the Psychonauts 2 write-up. Acceleration times, hover tuning, squash amounts and camera
+damping had no source, so those values are my starting points and are the first things to adjust once
+you play it.
+
+What the research said matters most, and what the game does about it:
+
+| Finding | In the game |
+|---|---|
+| Response beats realism: the hero must react at once and turn with the stick | Full speed in 0.13 s, stop in 0.09 s, facing turns at 1000 degrees a second |
+| Tune the jump by what the player sees, then derive gravity | You set height (2.2 m) and time to the top (0.36 s); gravity and launch speed are computed |
+| Heavier fall than rise, a short hang at the top | Fall gravity 1.6x, half gravity near the top while the button is held |
+| Short press, short hop | Releasing early cuts the rise to 45% |
+| Forgive late and early presses | Jump still works 0.12 s after leaving a ledge, and a press 0.12 s before landing is remembered |
+| A press just before landing must be a jump, not the air move | A press within 0.4 m of the ground waits for the landing instead of spending the hover |
+| An air move should extend the jump, not replace it | Hover lasts 1 s at 85% speed and adds about 5 m of distance but almost no height |
+| Stick dead zone must not step at its edge | Scaled radial dead zone 0.2 to 0.95 with a gentle curve |
+| Standing jumps should not feel sluggish | A standing jump with the stick pushed starts at 80% of run speed |
+| Do not follow every jump with the camera | Camera height holds the last ground level until the hero leaves a dead zone |
+| The camera should turn where the player is going | It drifts behind the hero after 1 s without camera input, never when running at the camera |
+| Kinematic controller, not a physics body; own ground check | CharacterController with a sphere-cast ground probe and snapping on slopes |
+| Browser builds: let the browser pace the frames; gamepads appear only after a button press | Frame rate left uncapped for the browser; the title card waits for a button, which also unlocks audio |
+
+Feel layer on top (`PlayerVisuals`): squash on landing and stretch on take-off that keep volume, lean
+into speed and turns, dust on jump, landing and at a run, hover sparks, controller rumble on landing,
+hover, spin and hits, a short hit-stop and camera shake on stomps and damage, and sounds on the same
+frame as the action.
+
+### Measured results
+
+Measured by Play Mode tests that drive the real controller at a fixed 60 frames a second.
+
+| Measurement | Target | Result |
+|---|---|---|
+| Held jump height | 2.2 m | within 2.1 to 2.5 m |
+| Held jump air time | about 0.7 s | within 0.6 to 0.95 s |
+| Tapped jump height | well under half | within 0.3 to 1.1 m |
+| Time to top speed, time to stop | 0.13 s, 0.09 s | at top speed by 0.25 s, stopped by 0.15 s |
+| Running jump distance | about 4 m | within 3.5 to 5.5 m |
+| Running jump with hover | several metres more | 3.5 to 7 m more than the plain jump |
+| Height added by hover | almost none | under 0.6 m |
+| Jump just after a ledge (0.07 s) | works | works |
+| Press 0.3 s after a ledge | becomes a hover | becomes a hover |
+| Press just before landing | full jump on touchdown, hover not spent | passes |
+| Hover per airtime | one, refilled on landing | passes |
+| Air spin | one upward pop per airtime | passes |
+| Riding a moving platform | no slide | under 2 cm over a full trip |
+| Riding a rising platform | feet stay on it | within 10 cm |
+| Running down a 25 degree ramp | no hopping | 0 airborne frames |
+| Stick direction | relative to the camera | passes |
+
+The tests found real faults along the way, which is what they are for:
+
+- The hover first added about 0.6 m of height, enough to skip jumps the level meant to be hard. The
+  starting lift went from 2.0 to 1.2 m/s.
+- A teleport (respawn) left the late-jump window open, so the first press after a respawn in mid-air was
+  a full jump. Fixed.
+- One enemy's patrol began right against a crate. Moved.
+
+## Graphics
+
+URP with HDR, 4x MSAA plus SMAA, soft shadows with 4 cascades at 4096 on desktop (2 at 2048 on the
+mobile tier), neutral tone mapping, bloom, colour grading, vignette, distance fog and a procedural sky.
+Level art is primitives with generated mottled textures; the hero is the Meshy model.
+
+My honest read of the look: clean and coherent, but it is a blockout with a good hero in it, not
+triple-A. The hero is the only authored asset. Trees, rocks, islands, enemies, gears and the beacon are
+boxes, spheres and cylinders. That is the biggest visual gap and the place where Meshy or store assets
+would pay off most (list below).
+
+## Tests
+
+- Edit Mode, 7 tests (`MoveMathTests`): dead zone, jump maths, gravity phases, acceleration times, hover curve, camera-relative input.
+- Play Mode, 19 tests: 14 on the motor in a bare arena (`MotorTests`), 5 on the generated level (`LevelTests`: title card, pickup counts, falling, enemy hurt and stomp, win condition).
+- Final runs: Edit Mode 7 of 7. Play Mode 19 of 19, five runs in a row.
+
+Earlier runs were not all green, and it is worth knowing why. After the PC crash the machine ran faster
+and three tests began failing: they counted frames while the respawn fade and hit-stop run on the wall
+clock. Those tests now wait on the event itself. One more intermittent failure was the enemy against the
+crate, above.
+
+## Build
+
+- Windows 64-bit player: **built**, `Build/Windows/TinkerTrek.exe`, 134 MB, 0 errors, about 6 minutes (first build; shader variants). The 510 warnings are Unity's own shaders being stripped for this render pipeline, none from game code.
+- Smoke run: the executable started headless and ran 12 seconds with 0 errors or exceptions in its log. That proves it starts, not that it plays well; it was not run with graphics or a controller.
+- `Build/` is git-ignored, so the build is on this PC only.
+- Browser build: not made (see the blocked row above). Once the module is in:
+  `unity command build run --target WebGL --output-path Build/Web --confirm true`.
+
+## What I could not check
+
+- **How it feels with a controller in your hands.** This is the real test and only you can do it.
+- The browser build and the gamepad inside a browser (missing Web module).
+- Rumble on your controller; the code calls it, nothing confirmed it.
+- Frame rate. Nothing was measured.
+- The camera in tight spaces; the level is open, so camera collision has had little to do.
+- Screenshots were taken through the camera in a headless Editor and are soft; they show layout and colour, not final sharpness.
+
+## Known gaps
+
+- Animation: idle and run are real clips; the air pose is the run clip held mid-stride, and hover, spin and landing have no clips of their own (they use squash, lean and rotation). The propeller on the model does not spin.
+- Sound is synthesised beeps and noise. There is no music.
+- One level, one enemy type, no health (any hit returns you to the last checkpoint), no saving.
+- HUD uses Unity's built-in font and plain round icons.
+
+## Assets that would lift it most
+
+Ordered by how much each would improve the look. Meshy prices are the ones this session paid: about
+24 to 30 credits for a textured model, 5 for a rig, 3 per library clip. Balance is 1,465.
+
+| # | Asset | Source I suggest | Why |
+|---|---|---|---|
+| 1 | Floating island set: 3 or 4 grassy rock islands | Meshy, or a stylized environment pack from the Unity Asset Store | Replaces every box island; the largest single change |
+| 2 | Stylized trees, bushes, rocks, grass tufts | Asset Store nature pack (cheaper per item than generating each) | Fills the islands |
+| 3 | Rust-bug enemy, rigged, with walk and squash clips | Meshy | The enemy is a red sphere today |
+| 4 | Gear, power cell, checkpoint lamp, beacon tower | Meshy, 4 props | The things the player looks at most after the hero |
+| 5 | Hero clips: jump, fall, land, hover, spin | Meshy library, or a platformer animation set from the Asset Store or Mixamo | Removes the held-pose air animation |
+| 6 | Platformer sound set and one music loop | Asset Store, or Unity AI (1,000 points unused) | Replaces the synthesised beeps |
+| 7 | A rounded display font | Any open-licence font | HUD and title card |
+
+If you would rather browse yourself: in Meshy's community library or the Asset Store search for
+"stylized floating island", "stylized low poly nature", "cartoon robot enemy", "collectible gear coin",
+"lighthouse beacon stylized". Put downloads in a folder and tell me; I will check licences and import.
+
+## Decisions waiting for you
+
+1. Install Web Build Support for 6000.6.0f1 (Unity Hub, needs admin). Then the browser build is one command.
+2. Play it with a controller and tell me what feels off; every number is in `MoveTuning.cs`.
+3. Approve updating the Unity CLI (1.0.1 to 1.4.0) and the Unity AI plugin (0.1.0-beta.1 to 0.4.0-beta.1), or leave them.
+4. Which assets from the list to generate or buy, and a Meshy credit budget for the next pass.
+5. Say when to push.
+
+## Spend
+
+Meshy: 35 credits (1,500 to 1,465). Unity AI: 0 points. Nothing bought.

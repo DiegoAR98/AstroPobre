@@ -1,0 +1,125 @@
+using System.IO;
+using UnityEditor;
+using UnityEditor.Animations;
+using UnityEngine;
+
+namespace TinkerTrek.EditorTools
+{
+    /// <summary>
+    /// Uses the rigged Meshy hero when its files are in Assets/Game/Art/Hero, otherwise the builder
+    /// falls back to the hero made of primitives. Sets up the importers, the material and the
+    /// Animator controller (idle to run by speed, a held stride pose in the air).
+    /// </summary>
+    public static partial class LevelBuilder
+    {
+        const string HeroDir = "Assets/Game/Art/Hero";
+        const string HeroSourceTexture = "SourceArt/Meshy/hero/model/texture_0_base_color.png";
+
+        static bool HeroModelAvailable =>
+            File.Exists(HeroDir + "/Hero_Rig.fbx") && File.Exists(HeroDir + "/Hero_Run.fbx") && File.Exists(HeroDir + "/Hero_Idle.fbx");
+
+        static HeroRig BuildHeroModel(Transform parent, out Animator animator)
+        {
+            string texPath = HeroDir + "/Hero_BaseColor.png";
+            if (!File.Exists(texPath) && File.Exists(HeroSourceTexture))
+            {
+                File.Copy(HeroSourceTexture, texPath);
+                AssetDatabase.ImportAsset(texPath);
+            }
+
+            ConfigureModel(HeroDir + "/Hero_Rig.fbx", false);
+            AnimationClip run = ConfigureModel(HeroDir + "/Hero_Run.fbx", true);
+            AnimationClip idle = ConfigureModel(HeroDir + "/Hero_Idle.fbx", true);
+
+            Material mat = Lit("Hero", Color.white, 0.45f, 0.25f);
+            mat.SetTexture("_BaseMap", AssetDatabase.LoadAssetAtPath<Texture2D>(texPath));
+            EditorUtility.SetDirty(mat);
+
+            var rootGo = new GameObject("Visual");
+            rootGo.transform.SetParent(parent, false);
+            var rig = rootGo.AddComponent<HeroRig>();
+            rig.root = rootGo.transform;
+
+            var model = (GameObject)PrefabUtility.InstantiatePrefab(AssetDatabase.LoadAssetAtPath<GameObject>(HeroDir + "/Hero_Rig.fbx"));
+            model.name = "Model";
+            model.transform.SetParent(rootGo.transform, false);
+            foreach (var r in model.GetComponentsInChildren<Renderer>())
+            {
+                r.sharedMaterial = mat;
+                if (r is SkinnedMeshRenderer smr) smr.updateWhenOffscreen = true;
+            }
+
+            animator = model.GetComponent<Animator>();
+            if (animator == null) animator = model.AddComponent<Animator>();
+            animator.runtimeAnimatorController = HeroController(idle, run);
+            animator.applyRootMotion = false;
+            animator.cullingMode = AnimatorCullingMode.AlwaysAnimate;
+            return rig;
+        }
+
+        static AnimationClip ConfigureModel(string path, bool loop)
+        {
+            var importer = (ModelImporter)AssetImporter.GetAtPath(path);
+            bool dirty = false;
+            if (importer.animationType != ModelImporterAnimationType.Generic) { importer.animationType = ModelImporterAnimationType.Generic; dirty = true; }
+            if (importer.materialImportMode != ModelImporterMaterialImportMode.None) { importer.materialImportMode = ModelImporterMaterialImportMode.None; dirty = true; }
+            if (loop)
+            {
+                var clips = importer.clipAnimations.Length > 0 ? importer.clipAnimations : importer.defaultClipAnimations;
+                foreach (var c in clips)
+                {
+                    if (!c.loopTime) { c.loopTime = true; dirty = true; }
+                    c.lockRootPositionXZ = true;
+                    c.keepOriginalPositionXZ = true;
+                }
+                if (dirty || importer.clipAnimations.Length == 0) { importer.clipAnimations = clips; dirty = true; }
+            }
+            if (dirty) importer.SaveAndReimport();
+
+            foreach (var o in AssetDatabase.LoadAllAssetsAtPath(path))
+                if (o is AnimationClip clip && !clip.name.StartsWith("__")) return clip;
+            return null;
+        }
+
+        static AnimatorController HeroController(AnimationClip idle, AnimationClip run)
+        {
+            string path = Gen + "/Hero.controller";
+            AssetDatabase.DeleteAsset(path);
+            var ctrl = AnimatorController.CreateAnimatorControllerAtPath(path);
+            ctrl.AddParameter("Speed", AnimatorControllerParameterType.Float);
+            ctrl.AddParameter("VSpeed", AnimatorControllerParameterType.Float);
+            ctrl.AddParameter("Grounded", AnimatorControllerParameterType.Bool);
+            ctrl.AddParameter("Hover", AnimatorControllerParameterType.Bool);
+            ctrl.AddParameter("Spin", AnimatorControllerParameterType.Bool);
+            ctrl.parameters[2].defaultBool = true;
+
+            var sm = ctrl.layers[0].stateMachine;
+            var ground = ctrl.CreateBlendTreeInController("Ground", out BlendTree tree, 0);
+            tree.blendParameter = "Speed";
+            tree.useAutomaticThresholds = false;
+            tree.AddChild(idle, 0f);
+            tree.AddChild(run, 1f);
+            var children = tree.children;
+            children[1].timeScale = 1.25f; // a small robot takes quick steps
+            tree.children = children;
+            sm.defaultState = ground;
+
+            // In the air: the run clip held at mid-stride, a leaping pose
+            var air = sm.AddState("Air");
+            air.motion = run;
+            air.speed = 0f;
+            air.cycleOffset = 0.3f;
+
+            var toAir = ground.AddTransition(air);
+            toAir.hasExitTime = false;
+            toAir.duration = 0.08f;
+            toAir.AddCondition(AnimatorConditionMode.IfNot, 0f, "Grounded");
+            var toGround = air.AddTransition(ground);
+            toGround.hasExitTime = false;
+            toGround.duration = 0.07f;
+            toGround.AddCondition(AnimatorConditionMode.If, 0f, "Grounded");
+            EditorUtility.SetDirty(ctrl);
+            return ctrl;
+        }
+    }
+}
