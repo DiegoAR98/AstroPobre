@@ -28,13 +28,18 @@ Durable notes live in the Obsidian vault page `AstroPobre.md`.
   (the default screen capture is black in headless mode). Look at every picture.
 - Play Mode tests: `unity command test run --mode playmode --async-tests true`, then poll `test status`.
   Reload scripts before each run (`EditorUtility.RequestScriptReload()` through `script eval`).
+- Builds: `unity command build run --target StandaloneWindows64 --output-path Build/Windows/TinkerTrek.exe --confirm true`
+  and `--target WebGL --output-path Build/Web`, then poll `build status` and match the build id (the status
+  of the previous build stays up until the new one starts). `Build/` is not committed.
+- Check a web build in Chrome from a server that sends `Cache-Control: no-store`; Chrome otherwise keeps
+  serving the old build files. Player and web settings and the browser's quality tier are set by the level builder.
 - Tests drive the game through `PlayerInput.Override` at a fixed 60 frames a second
   (`Time.captureDeltaTime`). Fades and hit-stop run on the wall clock, so a test waits on the event
   (hero back, enemy gone), never on a number of frames.
 
 ## Rules
 
-- Commit after each verified step. Do not push unless the owner says so.
+- Commit after each verified step. Never push: the owner pushes by hand.
 - Stage by path. `dev/`, the deleted `Assets/Editor/HubForceResolve.cs` and the other pre-existing
   ProjectSettings changes are the owner's; leave them out of commits.
 - Meshy and Unity AI spend: say what a step will cost before running it and keep the totals in the report.

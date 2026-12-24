@@ -1,6 +1,6 @@
 # Meshy and Unity connection report
 
-Checked on 2026-12-23 and again on 2026-12-24 after the PC crash. Both connections work end to end.
+Checked on 2026-12-23 and again on 2026-12-24 after the PC crash and after the tool updates. Both connections work end to end.
 No new token or API key is needed for either.
 
 ## Verdict
@@ -41,7 +41,7 @@ Two things to know:
 ## Unity
 
 - Editor 6000.6.0f1, URP 17.6, project opens and compiles with 0 errors and 0 warnings.
-- Unity CLI 1.0.1. A newer CLI (1.4.0) and a newer AI plugin (0.4.0-beta.1, installed 0.1.0-beta.1) are available. I did not update either: both updates need your approval. The commands are `unity self-update` and `unity plugin upgrade ai`.
+- Unity CLI 1.4.0 and Unity AI plugin 0.4.0-beta.1, both updated on 2026-12-24 with the owner's approval (from 1.0.1 and 0.1.0-beta.1). The Editor, tests and builds were all run again after the update and work.
 - The Editor runs headless for unattended work: `unity open . --batchmode --until-ready`. This is how the whole session ran.
 - Everything the game needed went through the CLI: recompile, run C# in the Editor, Edit Mode and Play Mode tests, Play Mode with simulated input, camera captures, and a Windows player build.
 
@@ -49,7 +49,7 @@ Problems found, with what to do about each:
 
 | Problem | Effect | What it needs |
 |---|---|---|
-| **Web build module is not installed** for 6000.6.0f1 (only Windows is) | The browser build cannot be made yet | You: Unity Hub > Installs > 6000.6.0f1 > Add modules > Web Build Support. It needs administrator rights, which I do not have. The CLI and Hub command line both refuse this Editor ("No modules found"), and the Editor folder is write-protected |
+| Web build module was not installed for 6000.6.0f1 | Fixed: the owner installed it on 2026-12-24 and the browser build now works | Nothing. For the record, the CLI and Hub command line both refused this Editor ("No modules found") and the install needs administrator rights |
 | The Editor closed twice (once by itself on the first evening, once in the PC crash) | Work paused until it was reopened | Nothing lost either time. After a crash, delete the stale `Temp/UnityLockfile` and reopen |
 | Screen captures in headless mode come out black | Screenshots must use `--source camera` | Already handled; camera captures are soft because the headless Game view is small |
 | Play Mode tests report "No selected tests found" on a second run | Second run does nothing | A script reload before each run; the helper used in this session does it |
@@ -57,6 +57,6 @@ Problems found, with what to do about each:
 
 ## What was not checked
 
-- The browser build itself, and the gamepad inside a browser, because of the missing module.
+- The gamepad inside a browser. The browser build itself is made and checked with the keyboard.
 - Unity AI generation. Its balance was read; nothing was generated or spent.
 - Unity Asset Store access (`unity assetlibrary` is not installed). Nothing was bought or downloaded.

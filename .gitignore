@@ -115,4 +115,6 @@ InitTestScene*.unity*
 
 # Tinker Trek
 /Screenshots/
+# Burst leaves this behind after a web build
+/Data/
 /SourceArt/**/*.glb

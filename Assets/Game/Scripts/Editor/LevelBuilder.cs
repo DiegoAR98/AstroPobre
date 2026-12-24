@@ -52,6 +52,11 @@ namespace TinkerTrek.EditorTools
 
             EditorSceneManager.SaveScene(scene, ScenePath);
             EditorBuildSettings.scenes = new[] { new EditorBuildSettingsScene(ScenePath, true) };
+            PlayerSettings.productName = "Tinker Trek";
+            PlayerSettings.runInBackground = true;
+            // Gzip with the fallback loader runs on any static host, with no server headers to set up
+            PlayerSettings.WebGL.compressionFormat = WebGLCompressionFormat.Gzip;
+            PlayerSettings.WebGL.decompressionFallback = true;
             AssetDatabase.SaveAssets();
             Debug.Log("Tinker Trek: level built, " + gearCount + " gears.");
         }
@@ -200,6 +205,17 @@ namespace TinkerTrek.EditorTools
                 so.ApplyModifiedPropertiesWithoutUndo();
                 EditorUtility.SetDirty(asset);
             }
+
+            // The browser is a desktop target here: give it the PC tier, not the mobile one it defaults to
+            var quality = new SerializedObject(AssetDatabase.LoadAllAssetsAtPath("ProjectSettings/QualitySettings.asset")[0]);
+            var perPlatform = quality.FindProperty("m_PerPlatformDefaultQuality");
+            int pc = System.Array.IndexOf(QualitySettings.names, "PC");
+            for (int i = 0; i < perPlatform.arraySize && pc >= 0; i++)
+            {
+                var entry = perPlatform.GetArrayElementAtIndex(i);
+                if (entry.FindPropertyRelative("first").stringValue == "WebGL") entry.FindPropertyRelative("second").intValue = pc;
+            }
+            quality.ApplyModifiedPropertiesWithoutUndo();
         }
 
         static void Set(SerializedObject so, string name, int value)

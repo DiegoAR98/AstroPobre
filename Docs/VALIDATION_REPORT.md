@@ -1,6 +1,6 @@
 # Tinker Trek: validation report
 
-2026-12-24, branch `feature/vertical-slice`. Nothing is pushed.
+2026-12-24, branch `feature/vertical-slice`. Pushed once on 2026-12-24 at the owner's word; later commits are local until he pushes.
 
 ## What this is
 
@@ -21,8 +21,8 @@ characters or levels.
 | Level 1 "Scrapyard Skies" | 5 islands, 23 gears, 3 cells, 4 enemies, 2 moving platforms, 4 checkpoints |
 | Automated tests | 7 Edit Mode + 19 Play Mode, all passing, Play Mode five runs in a row |
 | Windows build | Built, starts cleanly (headless smoke run) |
-| **Browser build** | **Blocked**: the Web build module is not installed and needs your administrator approval |
-| **Played by a person with a controller** | **Not done.** Everything below is measured by tests and screenshots, not felt in the hand |
+| Browser build | Built (20 MB), runs in Chrome at about 144 frames a second, keyboard play checked |
+| Played by a person with a controller | Windows build: done by the owner, "feels really good so far". **Browser build with a controller: not done yet** |
 
 ## Movement investigation
 
@@ -117,13 +117,25 @@ crate, above.
 - Windows 64-bit player: **built**, `Build/Windows/TinkerTrek.exe`, 134 MB, 0 errors, about 6 minutes (first build; shader variants). The 510 warnings are Unity's own shaders being stripped for this render pipeline, none from game code.
 - Smoke run: the executable started headless and ran 12 seconds with 0 errors or exceptions in its log. That proves it starts, not that it plays well; it was not run with graphics or a controller.
 - `Build/` is git-ignored, so the build is on this PC only.
-- Browser build: not made (see the blocked row above). Once the module is in:
-  `unity command build run --target WebGL --output-path Build/Web --confirm true`.
+- Browser build: **built**, `Build/Web`, 20 MB download (gzip), 0 errors, about 2 minutes after the first one.
+  Command: `unity command build run --target WebGL --output-path Build/Web --confirm true`.
+- Checked in Chrome (WebGL 2) from a local server: title card, start, running, jumping, gear pickup (4 of 23
+  collected), falling and respawn all work with the keyboard; no console errors; about 144 frames a second
+  on this PC; post-processing confirmed on (switching it off visibly flattens the picture).
+- The browser uses the same PC quality tier as Windows. It defaulted to the mobile tier (80% resolution);
+  the level builder now sets the tier.
+- One harmless console warning remains: Unity's FSR upscaling shader is not available in WebGL 2. Nothing uses it.
+- **Unexplained:** the very first browser build, made right after the module was installed, drew the sky and
+  HUD but no world. Every build since draws correctly and I could not reproduce it, so the cause is not
+  pinned down. If it comes back, rebuild once and tell me.
+- To serve it locally: `python -m http.server 8766 --directory Build/Web`, then open `http://127.0.0.1:8766`.
+  Opening `index.html` from disk does not work. Chrome caches the build files hard; reload with Ctrl+F5.
 
 ## What I could not check
 
-- **How it feels with a controller in your hands.** This is the real test and only you can do it.
-- The browser build and the gamepad inside a browser (missing Web module).
+- **The gamepad inside a browser.** I can press keys in Chrome but not controller buttons. Unity's notes say
+  a pad only appears after a button press on the page, and that pad support in browsers should be tested early.
+- Browsers other than Chrome.
 - Rumble on your controller; the code calls it, nothing confirmed it.
 - Frame rate. Nothing was measured.
 - The camera in tight spaces; the level is open, so camera collision has had little to do.
@@ -157,11 +169,11 @@ If you would rather browse yourself: in Meshy's community library or the Asset S
 
 ## Decisions waiting for you
 
-1. Install Web Build Support for 6000.6.0f1 (Unity Hub, needs admin). Then the browser build is one command.
-2. Play it with a controller and tell me what feels off; every number is in `MoveTuning.cs`.
-3. Approve updating the Unity CLI (1.0.1 to 1.4.0) and the Unity AI plugin (0.1.0-beta.1 to 0.4.0-beta.1), or leave them.
-4. Which assets from the list to generate or buy, and a Meshy credit budget for the next pass.
-5. Say when to push.
+1. Play the browser build with a controller (serve command above) and tell me whether the pad is picked up.
+2. Art direction for the next pass: generate with Meshy, buy a pack, or both, and a Meshy credit budget.
+
+Done since the first version of this report: Web Build Support installed by the owner, Windows build played
+with a controller, Unity CLI updated to 1.4.0 and the AI plugin to 0.4.0-beta.1, branch pushed.
 
 ## Spend
 
