@@ -122,3 +122,6 @@ InitTestScene*.unity*
 /SourceArt/Meshy/props/*/model/
 
 /UnityCliGeneratedAssets/Logs/
+
+# Netlify CLI state (site link)
+/.netlify/

@@ -43,6 +43,8 @@ Durable notes live in the Obsidian vault page `AstroPobre.md`.
   and `--target WebGL --output-path Build/Web`, then poll `build status` and match the build id (the status
   of the previous build stays up until the new one starts). `Build/` is not committed.
 - The web page comes from `Assets/WebGLTemplates/TinkerTrek/index.html` (full window, title and controls while loading).
+- The game is published at https://tinker-trek.netlify.app (Netlify site `tinker-trek`, linked through `.netlify/`, which is not committed).
+  Publish a new web build with `netlify deploy --prod --no-build --dir Build/Web`, only when the owner asks.
 - Check a web build in Chrome from a server that sends `Cache-Control: no-store`; Chrome otherwise keeps
   serving the old build files. Player and web settings and the browser's quality tier are set by the level builder.
 - Tests drive the game through `PlayerInput.Override` at a fixed 60 frames a second
