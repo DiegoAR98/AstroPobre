@@ -105,7 +105,7 @@ namespace TinkerTrek.EditorTools
             Island("Foundry", new Vector3(6.5f, 13f, 89.5f), new Vector3(13f, 6f, 13f));
             CheckpointAt(new Vector3(2.6f, 13f, 84.6f), 0f);
             Hint(new Vector3(4.6f, 13f, 84.4f), 3f, "Jump the sweeper's arms. A spin smashes the glowing crates. Every 20 gears wins back a heart.");
-            SweeperAt(new Vector3(6.5f, 13f, 89.5f), 4.6f, 55f, 2, 1.4f);
+            SweeperAt(new Vector3(6.5f, 13f, 89.5f), 4.6f, 70f, 2, 1.4f);
             Cell(new Vector3(6.5f, 15.4f, 89.5f));
             for (int i = 0; i < 6; i++)
             {
@@ -134,14 +134,14 @@ namespace TinkerTrek.EditorTools
             var quick = new PhaseBlock[3];
             for (int i = 0; i < 3; i++)
                 quick[i] = Slab(new Vector3(6.5f, 20.05f, 124.75f + 4.5f * i), new Vector3(2.6f, 0.4f, 4.5f), yellow, yellowGhost, false);
-            PlateAt(new Vector3(6.5f, 20f, 113.6f), yellow, quick, new PhaseBlock[0], 7.5f);
+            PlateAt(new Vector3(6.5f, 20f, 113.6f), yellow, quick, new PhaseBlock[0], 6.5f);
             Hint(new Vector3(6.5f, 20f, 113.6f), 2.4f, "The yellow plate wakes the bridge, but not for long. Clear your way first.");
             GearLine(new Vector3(6.5f, 20.8f, 125f), new Vector3(0f, 0f, 3f), 4);
 
             // 13. Bell lock: ring three bells in the right order while a sweeper turns
             Island("Yard", new Vector3(6.5f, 20f, 141f), new Vector3(11f, 7f, 11f));
             CheckpointAt(new Vector3(3f, 20f, 137.3f), 0f);
-            SweeperAt(new Vector3(6.5f, 20f, 141f), 3.3f, 60f, 1, 1.4f);
+            SweeperAt(new Vector3(6.5f, 20f, 141f), 3.3f, 75f, 2, 1.4f);
             var green = Lit("PhaseGreen", new Color(0.3f, 0.85f, 0.4f), 0.4f, 0f, new Color(0.2f, 0.9f, 0.3f) * 0.4f);
             var greenGhost = Ghost("PhaseGreenGhost", new Color(0.3f, 0.85f, 0.4f));
             var locked = new PhaseBlock[3];
@@ -182,11 +182,103 @@ namespace TinkerTrek.EditorTools
             GearLine(new Vector3(12.5f, 20.8f, 162f), new Vector3(3.5f, 0f, 0f), 3);
             GearLine(new Vector3(6.5f, 20.8f, 168f), new Vector3(0f, 0f, 3.5f), 3);
 
-            // 15. The crown: the beacon
-            Island("Crown", new Vector3(6.5f, 20f, 182f), new Vector3(9f, 7f, 9f));
-            Bug(new Vector3(4f, 20f, 181f), new Vector3(5f, 0f, 0f), true);
-            BeaconAt(new Vector3(6.5f, 20f, 184.6f));
-            Tree(new Vector3(3.2f, 20f, 184.6f), 1f, leaf);
+            // 15. The arena: the bridge wakes when every bug is gone
+            Island("Arena", new Vector3(6.5f, 20f, 183f), new Vector3(11f, 7f, 11f));
+            CheckpointAt(new Vector3(3f, 20f, 178.8f), 0f);
+            var arena = new[]
+            {
+                Bug(new Vector3(3f, 20f, 181.6f), new Vector3(7f, 0f, 0f)),
+                Bug(new Vector3(10f, 20f, 183.6f), new Vector3(-7f, 0f, 0f), true),
+                Bug(new Vector3(3.5f, 20f, 186.4f), new Vector3(6f, 0f, 0f)),
+                Bug(new Vector3(8.5f, 20f, 180.4f), new Vector3(0f, 0f, 6f), true),
+            };
+            arena[0].speed = 2.6f;
+            arena[1].speed = 2.2f;
+            arena[2].speed = 3f;
+            arena[3].speed = 2f;
+            var arenaBridge = new PhaseBlock[3];
+            for (int i = 0; i < 3; i++)
+                arenaBridge[i] = Slab(new Vector3(6.5f, 20f, 191f + 3.5f * i), size, green, greenGhost, false);
+            var arenaLock = new GameObject("ArenaLock").AddComponent<ArenaLock>();
+            arenaLock.transform.SetParent(world, false);
+            arenaLock.bugs = arena;
+            arenaLock.opens = arenaBridge;
+            Hint(new Vector3(6.5f, 20f, 179f), 2.6f, "The bridge wakes when every bug here is gone.");
+            GearLine(new Vector3(6.5f, 20.8f, 191f), new Vector3(0f, 0f, 3.5f), 3);
+
+            // 16. Switchboard: each plate flips part of the bridge; two of the three make it whole
+            Island("Switchboard", new Vector3(6.5f, 20f, 205f), new Vector3(9f, 7f, 9f));
+            CheckpointAt(new Vector3(3.4f, 20f, 202f), 0f);
+            var violet = Lit("PhaseViolet", new Color(0.7f, 0.4f, 1f), 0.4f, 0f, new Color(0.6f, 0.3f, 1f) * 0.4f);
+            var violetGhost = Ghost("PhaseVioletGhost", new Color(0.7f, 0.4f, 1f));
+            var board = new PhaseBlock[5];
+            for (int i = 0; i < 5; i++)
+                board[i] = Slab(new Vector3(6.5f, 20f, 213f + 4.5f * i), size, violet, violetGhost, i == 2);
+            var flips = new[]
+            {
+                PlateAt(new Vector3(3.6f, 20f, 205.5f), violet, new[] { board[0], board[1], board[2] }, new PhaseBlock[0], 0f),
+                PlateAt(new Vector3(9.4f, 20f, 205.5f), violet, new[] { board[2], board[3], board[4] }, new PhaseBlock[0], 0f),
+                PlateAt(new Vector3(6.5f, 20f, 202.6f), violet, new[] { board[1], board[2], board[3] }, new PhaseBlock[0], 0f),
+            };
+            for (int i = 0; i < flips.Length; i++)
+            {
+                flips[i].flip = true;
+                flips[i].name = "FlipPlate" + (i + 1);
+            }
+            Hint(new Vector3(6.5f, 20f, 207.6f), 2.2f, "Each plate flips part of the bridge. Make all five solid.");
+            Tree(new Vector3(10f, 20f, 208f), 1f, leaf);
+
+            // 17. Gauntlet: crumbling slabs, then a short timed bridge
+            Island("Gauntlet", new Vector3(6.5f, 20f, 238f), new Vector3(7f, 6f, 7f));
+            CheckpointAt(new Vector3(4.6f, 20f, 236f), 0f);
+            Cell(new Vector3(8.6f, 21f, 237f));
+            Crumble(new Vector3(6.5f, 20f, 244.5f));
+            Crumble(new Vector3(8.5f, 20f, 248f));
+            Crumble(new Vector3(6.5f, 20f, 251.5f));
+            Crumble(new Vector3(4.5f, 20f, 255f));
+            Crumble(new Vector3(6.5f, 20f, 258.5f));
+            Gear(new Vector3(8.5f, 21f, 248f));
+            Gear(new Vector3(4.5f, 21f, 255f));
+            Block("RestStone", new Vector3(6.5f, 20f, 263.5f), new Vector3(4f, 1f, 4f), stone);
+            CheckpointAt(new Vector3(5.1f, 20f, 262.3f), 0f);
+            var dash = new PhaseBlock[3];
+            for (int i = 0; i < 3; i++)
+                dash[i] = Slab(new Vector3(6.5f, 20f, 268f + 4f * i), size, yellow, yellowGhost, false);
+            PlateAt(new Vector3(7.4f, 20f, 264.3f), yellow, dash, new PhaseBlock[0], 5.5f);
+            GearLine(new Vector3(6.5f, 20.8f, 268f), new Vector3(0f, 0f, 4f), 3);
+
+            // 18. The tower: a spring, a ledge, a rising ferry and one more spring
+            Island("Tower", new Vector3(6.5f, 20f, 283f), new Vector3(9f, 7f, 9f));
+            CheckpointAt(new Vector3(3.5f, 20f, 280f), 0f);
+            Bug(new Vector3(4f, 20f, 283f), new Vector3(5f, 0f, 0f), true).speed = 2.4f;
+            Pad(new Vector3(6.5f, 20f, 285.3f), 6.5f);
+            Block("Ledge1", new Vector3(6.5f, 24.5f, 289.5f), new Vector3(4f, 1f, 4f), stone);
+            Platform(new Vector3(6.5f, 24.5f, 293.7f), new Vector3(3f, 0.5f, 3f), new Vector3(0f, 2.5f, 7f), 7f, 0f);
+            GearLine(new Vector3(6.5f, 26.1f, 295.5f), new Vector3(0f, 0.8f, 2.2f), 3);
+            Block("Ledge2", new Vector3(6.5f, 27f, 304.7f), new Vector3(3f, 1f, 3f), stone);
+            Pad(new Vector3(6.5f, 27f, 304.7f), 6.5f);
+
+            // 19. The spire: four bells under a fast sweeper, then the beacon
+            Island("Spire", new Vector3(6.5f, 31.5f, 313f), new Vector3(11f, 7f, 11f));
+            CheckpointAt(new Vector3(3.4f, 31.5f, 309.2f), 0f);
+            SweeperAt(new Vector3(6.5f, 31.5f, 313f), 3.3f, 75f, 2, 1.4f);
+            Cell(new Vector3(6.5f, 33.9f, 313f));
+            var last = new PhaseBlock[3];
+            for (int i = 0; i < 3; i++)
+                last[i] = Slab(new Vector3(6.5f, 31.5f, 321f + 3.5f * i), size, green, greenGhost, false);
+            BellLockAt(new[] { new Vector3(2.5f, 31.5f, 313f), new Vector3(6.5f, 31.5f, 317f), new Vector3(9.3f, 31.5f, 310.2f), new Vector3(10.5f, 31.5f, 313.6f) }, last);
+            Hint(new Vector3(6.5f, 31.5f, 308.6f), 2.4f, "Four bells this time. Fewest dots first.");
+            Island("BeaconRock", new Vector3(6.5f, 31.5f, 335f), new Vector3(9f, 7f, 9f));
+            BeaconAt(new Vector3(6.5f, 31.5f, 337f));
+            Tree(new Vector3(3.2f, 31.5f, 337.4f), 1f, leaf);
+            Tree(new Vector3(10f, 31.5f, 333f), 1f, leafB);
+            Cloud(new Vector3(-14f, 16f, 190f), 10f);
+            Cloud(new Vector3(28f, 24f, 230f), 11f);
+            Cloud(new Vector3(-16f, 26f, 270f), 9f);
+            Cloud(new Vector3(26f, 34f, 310f), 10f);
+            FarIsland(new Vector3(-20f, 22f, 215f), 7f);
+            FarIsland(new Vector3(30f, 28f, 285f), 8f);
+            FarIsland(new Vector3(-18f, 36f, 330f), 7f);
             Tree(new Vector3(10.4f, 20f, 114f), 1.1f, leaf);
 
             // Scenery with no collision
@@ -394,7 +486,7 @@ namespace TinkerTrek.EditorTools
             return block;
         }
 
-        static void PlateAt(Vector3 at, Material capMat, PhaseBlock[] on, PhaseBlock[] off, float holdSeconds)
+        static Plate PlateAt(Vector3 at, Material capMat, PhaseBlock[] on, PhaseBlock[] off, float holdSeconds)
         {
             var root = new GameObject("Plate").transform;
             root.SetParent(world, false);
@@ -405,6 +497,7 @@ namespace TinkerTrek.EditorTools
             plate.on = on;
             plate.off = off;
             plate.holdSeconds = holdSeconds;
+            return plate;
         }
 
         /// <summary>Bells in the order they must be rung; each shows its place as a row of dots.</summary>
@@ -582,7 +675,7 @@ namespace TinkerTrek.EditorTools
             zone.text = text;
         }
 
-        static void Bug(Vector3 at, Vector3 patrol, bool spiked = false)
+        static RustBug Bug(Vector3 at, Vector3 patrol, bool spiked = false)
         {
             var root = new GameObject("RustBug").transform;
             root.SetParent(world, false);
@@ -613,6 +706,7 @@ namespace TinkerTrek.EditorTools
             bug.spiked = spiked;
             bug.patrolOffset = patrol;
             bug.burst = Burst(root, dustMat, 14, 0.3f, 3.5f);
+            return bug;
         }
 
         static void CheckpointAt(Vector3 at, float yaw)

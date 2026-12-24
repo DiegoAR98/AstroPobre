@@ -89,7 +89,8 @@ namespace TinkerTrek
             }
 
             PlayTime += Time.deltaTime;
-            if (!respawning && player.transform.position.y < killY)
+            // A fall ends 14 m below the last ground stood on, so the high islands do not mean a long wait
+            if (!respawning && player.transform.position.y < Mathf.Max(killY, player.LastGroundedY - 14f))
             {
                 Hearts--;
                 StartCoroutine(Respawn());

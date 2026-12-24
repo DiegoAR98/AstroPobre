@@ -63,13 +63,13 @@ namespace TinkerTrek.Tests
         }
 
         [UnityTest]
-        public IEnumerator Level_HasSevenCells_AndCountsItsGears()
+        public IEnumerator Level_HasNineCells_AndCountsItsGears()
         {
             var gm = GameManager.Instance;
             int gears = 0, cells = 0;
             foreach (var p in Object.FindObjectsByType<Pickup>(FindObjectsInactive.Include))
                 if (p.isCell) cells++; else gears++;
-            Assert.AreEqual(7, cells);
+            Assert.AreEqual(9, cells);
             Assert.AreEqual(gm.cellsNeeded, cells);
             Assert.AreEqual(gm.GearsTotal, gears);
             Assert.Greater(gears, 15);
@@ -93,6 +93,8 @@ namespace TinkerTrek.Tests
         {
             var gm = GameManager.Instance;
             gm.Begin();
+            foreach (var every in Object.FindObjectsByType<RustBug>()) every.speed = 0f;
+            yield return null; // parked bugs step back to their start
             var bugs = Object.FindObjectsByType<RustBug>();
             Assert.Greater(bugs.Length, 2);
             Vector3 start = gm.player.transform.position;
@@ -268,6 +270,8 @@ namespace TinkerTrek.Tests
         {
             var gm = GameManager.Instance;
             gm.Begin();
+            foreach (var every in Object.FindObjectsByType<RustBug>()) every.speed = 0f;
+            yield return null; // parked bugs step back to their start
             var spiked = System.Array.Find(Object.FindObjectsByType<RustBug>(), b => b.spiked);
             Assert.IsNotNull(spiked);
             spiked.speed = 0f;
@@ -339,6 +343,8 @@ namespace TinkerTrek.Tests
         {
             var gm = GameManager.Instance;
             gm.Begin();
+            foreach (var every in Object.FindObjectsByType<RustBug>()) every.speed = 0f;
+            yield return null; // parked bugs step back to their start
             var bug = System.Array.Find(Object.FindObjectsByType<RustBug>(), b => !b.spiked);
             bug.speed = 0f;
             yield return null;
@@ -414,7 +420,7 @@ namespace TinkerTrek.Tests
         {
             var gm = GameManager.Instance;
             gm.Begin();
-            var plates = System.Array.FindAll(Object.FindObjectsByType<Plate>(), p => p.holdSeconds == 0f);
+            var plates = System.Array.FindAll(Object.FindObjectsByType<Plate>(), p => p.holdSeconds == 0f && !p.flip);
             Assert.AreEqual(2, plates.Length);
             var blue = plates[0].on[0];
             var red = plates[0].off[0];
@@ -435,7 +441,7 @@ namespace TinkerTrek.Tests
             var gm = GameManager.Instance;
             gm.Begin();
             foreach (var s in Object.FindObjectsByType<Sweeper>()) s.enabled = false;
-            var bells = Object.FindAnyObjectByType<BellLock>();
+            var bells = System.Array.Find(Object.FindObjectsByType<BellLock>(), b => b.bells.Length == 3);
 
             yield return Ring(gm, bells, 1);
             Assert.AreEqual(0, bells.Progress, "the second bell first does nothing");
@@ -461,6 +467,45 @@ namespace TinkerTrek.Tests
             for (int i = 0; i < 600 && !gm.player.Spinning; i++) yield return null;
             frame.spinDown = false;
             for (int i = 0; i < 600 && gm.player.Spinning; i++) yield return null;
+        }
+
+        [UnityTest]
+        public IEnumerator Arena_WakesItsBridge_WhenEveryBugIsGone()
+        {
+            var gm = GameManager.Instance;
+            gm.Begin();
+            var arena = Object.FindAnyObjectByType<ArenaLock>();
+            yield return null;
+            Assert.IsFalse(arena.opens[0].solid);
+            for (int i = 0; i < arena.bugs.Length - 1; i++) Object.Destroy(arena.bugs[i].gameObject);
+            yield return null;
+            yield return null;
+            Assert.IsFalse(arena.Solved, "one bug left keeps it shut");
+            Object.Destroy(arena.bugs[arena.bugs.Length - 1].gameObject);
+            for (int i = 0; i < 60 && !arena.Solved; i++) yield return null;
+            Assert.IsTrue(arena.Solved);
+            Assert.IsTrue(arena.opens[0].solid);
+        }
+
+        [UnityTest]
+        public IEnumerator FlipPlates_TwoOfThree_MakeTheBridgeWhole()
+        {
+            var gm = GameManager.Instance;
+            gm.Begin();
+            var first = GameObject.Find("FlipPlate1").GetComponent<Plate>();
+            var second = GameObject.Find("FlipPlate2").GetComponent<Plate>();
+            var slabs = new System.Collections.Generic.HashSet<PhaseBlock>(first.on);
+            slabs.UnionWith(second.on);
+            Assert.AreEqual(5, slabs.Count);
+            int solidAtStart = 0;
+            foreach (var b in slabs) if (b.solid) solidAtStart++;
+            Assert.AreEqual(1, solidAtStart, "only the middle slab is solid at the start");
+
+            gm.player.Teleport(first.transform.position + Vector3.up * 0.1f, Quaternion.identity);
+            yield return Wait(0.4f);
+            gm.player.Teleport(second.transform.position + Vector3.up * 0.1f, Quaternion.identity);
+            yield return Wait(0.4f);
+            foreach (var b in slabs) Assert.IsTrue(b.solid, "plates one and two together make every slab solid");
         }
     }
 }

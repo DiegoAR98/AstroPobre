@@ -7,12 +7,14 @@ namespace TinkerTrek
     /// stepping onto it again swaps them back. With <see cref="holdSeconds"/> set it is a timer instead:
     /// the blocks stay for that long, flash for the last two seconds and go.
     /// Plates that share blocks stay in step, because the state is read from the blocks.
+    /// With <see cref="flip"/> every block in <see cref="on"/> changes state on its own at each press.
     /// </summary>
     public class Plate : MonoBehaviour
     {
         public PhaseBlock[] on = new PhaseBlock[0];
         public PhaseBlock[] off = new PhaseBlock[0];
         public float holdSeconds;
+        public bool flip;
         public float radius = 0.9f;
         public Transform cap;
 
@@ -42,6 +44,8 @@ namespace TinkerTrek
                     until = Time.time + holdSeconds;
                     Set(true);
                 }
+                else if (flip)
+                    foreach (var b in on) b.Set(!b.solid);
                 else Set(!on[0].solid);
                 Sfx.Play(Sfx.Checkpoint, 0.7f);
                 PlayerInput.Rumble(0.3f, 0.3f, 0.1f);

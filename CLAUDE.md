@@ -14,7 +14,7 @@ Durable notes live in the Obsidian vault page `AstroPobre.md`.
 - Layout lives in `LevelBuilder.Level.cs`. Reach to design gaps with: a full jump clears about 4 m, a jump
   plus hover about 9 m, a jump climbs 2.2 m. Islands have rounded corners: keep things 1.5 m inside the box.
 - Challenge pieces (`Runtime/World`): `BouncePad` (`Pad`), `CrumblePlatform` (`Crumble`), `Sweeper` (`SweeperAt`),
-  `Breakable` (`BreakCrate`), `HintZone` (`Hint`), puzzle pieces `PhaseBlock` (`Slab`: solid or ghost), `Plate` (`PlateAt`: swaps or times slabs) and `BellLock` (`BellLockAt`), next to bugs (plain, or spiked: spin only), moving platforms and checkpoints. Each new idea gets its own section
+  `Breakable` (`BreakCrate`), `HintZone` (`Hint`), puzzle pieces `PhaseBlock` (`Slab`: solid or ghost), `Plate` (`PlateAt`: swaps, flips or times slabs), `BellLock` (`BellLockAt`) and `ArenaLock` (bridge wakes when its bugs are gone), next to bugs (plain, or spiked: spin only), moving platforms and checkpoints. Each new idea gets its own section
   with a checkpoint before it. The builder counts gears and cells; every cell is needed at the beacon.
 - `GameManager` holds the rules: 3 hearts, a hit costs one and knocks the hero up, 20 gears win one back, a fall or the
   last heart returns to the checkpoint; Start pauses (resume, restart, music and sound volume, kept in PlayerPrefs with the best time).
