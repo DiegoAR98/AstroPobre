@@ -14,14 +14,15 @@ characters or levels.
 
 | Area | State |
 |---|---|
-| Playable loop (title, collect 3 power cells, light the beacon, win, restart) | Built and tested |
+| Playable loop (title, collect 5 power cells, light the beacon, win, restart) | Built and tested |
+| Game rules (2026-12-24 finishing pass) | 3 hearts, a hit costs one and knocks the hero up with 1.5 s of safety, 20 gears win one back; pause menu (resume, restart, music and sound volume); saved best time; on-screen hints at each new idea; a spiked bug that only a spin beats |
 | Movement (run, jump, hover, spin, stomp, moving platforms) | Built, tuned from research, measured by tests |
 | Camera | Built; not judged by a person yet |
-| Hero | Meshy model, rigged, idle and run clips, in the game |
-| Level 1 "Scrapyard Skies" | 8 islands in 11 sections, 53 gears, 5 cells, 7 enemies, 3 moving platforms, 7 checkpoints, 3 bounce pads, 4 crumbling slabs, a sweeper hazard and 3 breakable crates (2026-12-24 extension). The new pieces are primitives, not Meshy models |
-| Automated tests | 7 Edit Mode + 19 Play Mode, all passing, Play Mode five runs in a row |
+| Hero | Meshy model, rigged; idle, run, jump (scrubbed by vertical speed) and a win celebration clip |
+| Level 1 "Scrapyard Skies" | 8 islands in 11 sections, 53 gears, 5 cells, 7 enemies, 3 moving platforms, 7 checkpoints, 3 bounce pads, 4 crumbling slabs, a sweeper hazard and 3 breakable crates (2026-12-24 extension). The spring pads and the sweeper are Meshy models; the crumbling slabs and crates reuse earlier ones |
+| Automated tests | 7 Edit Mode + 29 Play Mode, all passing |
 | Windows build | Built, starts cleanly (headless smoke run) |
-| Browser build | Built (28 MB with the new art), runs in Chrome, keyboard play checked. Frame rate was 144 before the art pass and has not been re-measured since |
+| Browser build | Built (31 MB), own full-window page with title and controls while loading. Checked in Chrome on 2026-12-24: loads, starts, pause menu works with the keyboard, no console errors, 144 frames a second at 3841x1836 on the owner's PC |
 | Played by a person with a controller | Windows build: done by the owner, "feels really good so far". **Browser build with a controller: not done yet** |
 
 ## Movement investigation
@@ -108,8 +109,8 @@ moves (windmill blades, platform propellers and bug legs are static).
 ## Tests
 
 - Edit Mode, 7 tests (`MoveMathTests`): dead zone, jump maths, gravity phases, acceleration times, hover curve, camera-relative input.
-- Play Mode, 19 tests: 14 on the motor in a bare arena (`MotorTests`), 5 on the generated level (`LevelTests`: title card, pickup counts, falling, enemy hurt and stomp, win condition).
-- Final runs: Edit Mode 7 of 7. Play Mode 19 of 19, five runs in a row.
+- Play Mode, 29 tests: 14 on the motor in a bare arena (`MotorTests`), 15 on the generated level (`LevelTests`: title card, pickup counts, falling, a hit costing a heart, stomp, losing the last heart, spiked bug, pause, hints, gears healing, both pad jumps, crumbling slab, sweeper, crate, win condition).
+- Final runs (2026-12-24, finishing pass): Edit Mode 7 of 7. Play Mode 29 of 29, twice in a row.
 
 Earlier runs were not all green, and it is worth knowing why. After the PC crash the machine ran faster
 and three tests began failing: they counted frames while the respawn fade and hit-stop run on the wall
@@ -141,16 +142,18 @@ crate, above.
   a pad only appears after a button press on the page, and that pad support in browsers should be tested early.
 - Browsers other than Chrome.
 - Rumble on your controller; the code calls it, nothing confirmed it.
-- Frame rate with the new art. The browser ran at about 144 frames a second before the art pass; the reading after it was not valid because the Chrome window was not in front. Windows was not measured.
+- Frame rate on a weaker machine or a phone. The browser holds 144 frames a second on the owner's PC; the page renders at the screen's full pixel density, which a slow device may not keep up with. Windows was not measured.
+- The pause menu with a controller (d-pad or stick, A, Start): tested through the input override and with the keyboard in Chrome, not with a real pad.
 - The camera in tight spaces; the level is open, so camera collision has had little to do.
 - Screenshots were taken through the camera in a headless Editor and are soft; they show layout and colour, not final sharpness.
 
 ## Known gaps
 
-- Animation: idle and run are real clips; the air pose is the run clip held mid-stride, and hover, spin and landing have no clips of their own (they use squash, lean and rotation). The propeller on the model does not spin. The enemy slides without moving its legs.
+- Animation: idle, run, jump and the win celebration are real clips; hover, spin and landing have no clips of their own (they use squash, lean and rotation). The propeller on the model does not spin. The enemy waddles (rocks and hops) but its legs do not move.
 - Sound (2026-12-24): 10 effects and one 60 s music loop generated with Unity AI (ElevenLabs Sound Effects V3 and Music v2.5), style "toy robot, metallic" and "funky junkyard band", chosen by the owner. Effects are loudness-matched copies (about -20 LUFS) in `Assets/Game/Audio/Resources/Audio`; originals, prompts and job ids are in `UnityCliGeneratedAssets/Generations`. The hover whirr loops while hovering. Checked by measurement (length, clipping, loudness) and in Play Mode; only the jump pilot was listened to by the owner, the rest has not been judged by ear. The music file ends with 0.19 s of silence, so the loop point may be audible.
 - Movement and camera were slowed on 2026-12-24 at the owner's request (run 6 to 5 m/s, longer acceleration and turn, slower jump arc with the same height and reach, gentler camera); not yet played by the owner. The new sections are covered by Play Mode tests for each piece and for both bounce-pad jumps, but nobody has played the whole route from start to beacon.
-- One level, one enemy type, no health (any hit returns you to the last checkpoint), no saving.
+- One level. Saving covers the best time and the two volumes only; there is no level select or progress save because there is one level.
+- The hearts on the HUD are plain red discs, not heart shapes.
 - HUD uses Unity's built-in font and plain round icons.
 
 ## What would lift it next
@@ -158,10 +161,21 @@ crate, above.
 | # | What | How | Why |
 |---|---|---|---|
 | 1 | Listen to the sound set and music in play; redo any that do not fit | Unity AI (about 2 credits an effect, 27 a track) | Generated 2026-12-24, judged by measurement only |
-| 2 | Hero air clips (jump, fall, land) | Text-to-motion on Meshy, or a platformer animation set | The library has no upright falling loop; the one tried was a skydiving pose |
+| 2 | A second level | Level builder | One level is about five minutes of play |
 | 3 | Moving scenery: spinning windmill and propellers, walking bug legs | Split or rig the models | Nothing in the scenery moves |
 | 4 | Grass detail and better clouds | Meshy or shader work | The two plainest things left on screen |
 | 5 | A rounded display font | Any open-licence font | HUD and title card |
+
+## Licences for a public release (checked 2026-12-24)
+
+- **Meshy.** The account has monthly credits, so it is on a paid plan. Meshy's help pages say paid plans own
+  their models and may use them commercially without a credit line; free-plan models are CC BY 4.0 and need
+  one. I read the help pages and a search summary, not the full Terms of Use.
+- **Unity AI.** Unity's third-party AI terms say Unity and the model providers claim no ownership of what is
+  generated, and its guiding principles say you own your outputs. I found no page naming ElevenLabs
+  specifically, and no plain "commercial use" sentence, so read the current terms before selling the game.
+  A free browser release is the low-risk case.
+- Nothing in the game uses another game's name, characters, art, music or levels.
 
 ## Decisions waiting for you
 
