@@ -706,5 +706,48 @@ namespace TinkerTrek.Tests
                 }
             }
         }
+
+        [UnityTest]
+        public IEnumerator LockedBridges_CarryTheHeroAcross_OnceAwake()
+        {
+            foreach (var bug in Object.FindObjectsByType<RustBug>()) bug.gameObject.SetActive(false);
+            var bridges = new List<PhaseBlock[]>
+            {
+                Object.FindAnyObjectByType<BellLock>().opens,
+                Object.FindAnyObjectByType<ArenaLock>().opens,
+                Object.FindAnyObjectByType<CartYard>().opens,
+            };
+            foreach (var grid in Object.FindObjectsByType<PipeGrid>())
+                foreach (var outlet in grid.outlets)
+                    if (outlet.opens.Length > 0) bridges.Add(outlet.opens);
+            Assert.AreEqual(4, bridges.Count, "the bells', the roof's, the cart yard's and the pipe yard's");
+
+            foreach (var slabs in bridges)
+            {
+                foreach (var slab in slabs) slab.Set(true);
+                Physics.SyncTransforms();
+                Bounds near = slabs[0].GetComponent<Collider>().bounds;
+                Vector3 first = slabs[0].transform.position, last = slabs[slabs.Length - 1].transform.position;
+                Vector3 dir = (last - first).normalized;
+                float half = Mathf.Abs(Vector3.Dot(near.extents, dir));
+                // From the island a step before the first slab to the island a step past the last
+                Vector3 from = first - dir * (half + 0.6f), to = last + dir * (half + 1f);
+                var gm = Started(new Vector3(from.x, near.max.y + 0.1f, from.z));
+                gm.cam.yaw = Mathf.Atan2(dir.x, dir.z) * Mathf.Rad2Deg;
+                gm.cam.SnapTo();
+                for (int i = 0; i < 120 && !gm.player.Grounded; i++) yield return null;
+                frame.move = Vector2.up;
+                float lowest = gm.player.transform.position.y;
+                for (int i = 0; i < 900 && Vector3.Dot(gm.player.transform.position - to, dir) < 0f; i++)
+                {
+                    yield return null;
+                    lowest = Mathf.Min(lowest, gm.player.transform.position.y);
+                }
+                frame = default;
+                Assert.GreaterOrEqual(Vector3.Dot(gm.player.transform.position - to, dir), 0f, "walked the whole bridge that starts at " + first);
+                Assert.IsTrue(gm.player.Grounded, "and stands on the island past it");
+                Assert.Greater(lowest, near.max.y - 0.2f, "with no step down on the way");
+            }
+        }
     }
 }

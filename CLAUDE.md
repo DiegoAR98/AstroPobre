@@ -49,7 +49,8 @@ Durable notes live in the Obsidian vault page `AstroPobre.md`.
 - Screenshots: Play Mode, then `unity command capture game_view --source camera --overlay true`
   (the default screen capture is black in headless mode). Look at every picture.
 - Play Mode tests: `unity command test run --mode playmode --async-tests true`, then poll `test status`.
-  Reload scripts before each run (`EditorUtility.RequestScriptReload()` through `script eval`).
+  Before each run: `unity command asset refresh`, `unity recompile`, then reload scripts
+  (`EditorUtility.RequestScriptReload()` through `script eval`). A reload alone runs the code as it was last compiled.
 - Builds: `unity command build run --target StandaloneWindows64 --output-path Build/Windows/TinkerTrek.exe --confirm true`
   and `--target WebGL --output-path Build/Web`, then poll `build status` and match the build id (the status
   of the previous build stays up until the new one starts). `Build/` is not committed.
