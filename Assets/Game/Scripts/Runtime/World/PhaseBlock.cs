@@ -7,13 +7,13 @@ namespace TinkerTrek
     {
         public Material solidMat, ghostMat;
         public bool solid = true;
+        public Renderer rend; // the renderer of the model; the one on this object when not set
 
-        Renderer rend;
         Collider col;
 
         void Awake()
         {
-            rend = GetComponent<Renderer>();
+            if (rend == null) rend = GetComponent<Renderer>();
             col = GetComponent<Collider>();
             Set(solid);
         }

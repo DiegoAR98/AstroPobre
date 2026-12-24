@@ -1,0 +1,19 @@
+{
+  "resource": "text-to-image",
+  "task": {
+    "id": "01a2a904-e06c-742e-b169-f9a6888a591d",
+    "type": "text-to-image",
+    "status": "SUCCEEDED",
+    "progress": 100,
+    "preceding_tasks": 0,
+    "created_at": 1798131999061,
+    "started_at": 1798131999071,
+    "finished_at": 1798132021667,
+    "expires_at": 1798391221667,
+    "consumed_credits": 9,
+    "ai_model": "gpt-image-2-5-flare",
+    "prompt": "a thick square floating platform tile with rounded corners, plain white enamel metal top with a slightly raised pale grey border, pale grey steel underside with four bolts, completely white and light grey with no other colours. Stylized cartoon video game asset, chunky toy-like shapes, hand-painted look, saturated cheerful colours. Single object, centred, whole object visible, three-quarter view from slightly above, plain light grey background, soft even studio light, no cast shadow on the ground, no text."
+  },
+  "skipped": [],
+  "downloaded_at": "2026-12-24T17:07:28.033Z"
+}

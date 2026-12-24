@@ -48,8 +48,12 @@ folders (`props/<name>/model/`) are not committed; the FBX and a reduced texture
 | `bounce_pad` | `01a2a875-f541-7140-a806-7af7cbb1da52` | `01a2a878-6d22-721a-a220-daffcdb3f354` |
 | `sweeper_hub` | `01a2a875-fb64-76bf-9dfa-b88a27a83632` | `01a2a878-78a7-7167-87a6-ba60b1489d69` |
 | `sweeper_arm` | `01a2a876-0194-772e-a357-ad473867f7bb` | `01a2a878-82b5-75b7-83e3-cb5dc7b54141` |
+| `bell` | `01a2a904-d814-73de-864b-9a402173db5a` | `01a2a905-bf2c-7081-bf46-adb8cdc63112` |
+| `phase_slab` | `01a2a904-e06c-742e-b169-f9a6888a591d` | `01a2a905-c7f8-7503-8b9c-cfb54fc37bff` |
 
-The last three (spring pad and the two sweeper parts, 72 credits) were added with the finishing pass.
+The spring pad and the two sweeper parts (72 credits) were added with the finishing pass; the bell and the white
+puzzle tile (48 credits) after the owner's first play of the published game. The tile is white on purpose:
+the builder tints it red, blue, yellow, green or violet through the material.
 
 Every concept prompt is the subject from `props/prompts.tsv`, then this style line:
 "Stylized cartoon video game asset, chunky toy-like shapes, hand-painted look, saturated cheerful colours.

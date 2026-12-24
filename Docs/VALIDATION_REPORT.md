@@ -152,8 +152,8 @@ crate, above.
 - Animation: idle, run, jump and the win celebration are real clips; hover, spin and landing have no clips of their own (they use squash, lean and rotation). The propeller on the model does not spin. The enemy waddles (rocks and hops) but its legs do not move.
 - Sound (2026-12-24): 10 effects and one 60 s music loop generated with Unity AI (ElevenLabs Sound Effects V3 and Music v2.5), style "toy robot, metallic" and "funky junkyard band", chosen by the owner. Effects are loudness-matched copies (about -20 LUFS) in `Assets/Game/Audio/Resources/Audio`; originals, prompts and job ids are in `UnityCliGeneratedAssets/Generations`. The hover whirr loops while hovering. Checked by measurement (length, clipping, loudness) and in Play Mode; only the jump pilot was listened to by the owner, the rest has not been judged by ear. The music file ends with 0.19 s of silence, so the loop point may be audible.
 - Movement and camera were slowed on 2026-12-24 at the owner's request (run 6 to 5 m/s, longer acceleration and turn, slower jump arc with the same height and reach, gentler camera); not yet played by the owner. The new sections are covered by Play Mode tests for each piece and for both bounce-pad jumps, but nobody has played the whole route from start to beacon.
-- The length of a run has not been timed by a person: the target is about five minutes. The owner's run of the 15-section version took 1:18; the 19-section version has not been timed.
-- The puzzle pieces (plates, coloured slabs, bells) are plain shapes, not Meshy models.
+- The length of a run has not been timed by a person: the target is about five minutes. The owner's run of the 15-section version took 1:18 and of the 19-section version 11 minutes (first play, published build).
+- Puzzle pieces: bells and coloured tiles are Meshy models (one white tile, tinted per colour); the floor plates reuse the sweeper hub model as a rim with a plain coloured disc; the dots over the bells are plain spheres.
 - One level. Saving covers the best time and the two volumes only; there is no level select or progress save because there is one level.
 - The hearts on the HUD are plain red discs, not heart shapes.
 - HUD uses Unity's built-in font and plain round icons.
@@ -189,4 +189,4 @@ with a controller, Unity CLI updated to 1.4.0 and the AI plugin to 0.4.0-beta.1,
 
 ## Spend
 
-Meshy: 476 credits in total (1,500 to 1,024). First session 35; art 441 of the 500 ceiling: 18 concept images 162, 18 models 270, three clips 9 (jump and celebration are in the game, the first air clip was not used). Unity AI: 47 credits (1,000 to 953): 10 sound effects at 2 each, one music track 27. Nothing bought.
+Meshy: 524 credits in total (1,500 to 976). First session 35; art 489 of the 500 ceiling: 20 concept images 180, 20 models 300, three clips 9 (jump and celebration are in the game, the first air clip was not used). Unity AI: 47 credits (1,000 to 953): 10 sound effects at 2 each, one music track 27. Nothing bought.

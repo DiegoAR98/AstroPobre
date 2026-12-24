@@ -148,7 +148,7 @@ namespace TinkerTrek.EditorTools
             for (int i = 0; i < 3; i++)
                 locked[i] = Slab(new Vector3(6.5f, 20f, 149f + 3.5f * i), new Vector3(2.5f, 0.4f, 2.5f), green, greenGhost, false);
             BellLockAt(new[] { new Vector3(6.5f, 20f, 145f), new Vector3(10.2f, 20f, 143.5f), new Vector3(2.8f, 20f, 143.5f) }, locked);
-            Hint(new Vector3(6.5f, 20f, 137f), 2.6f, "Spin into the bells, fewest dots first. A wrong bell puts them all out.");
+            Hint(new Vector3(6.5f, 20f, 137f), 2.6f, "Bells: press X (or E) beside each one, fewest dots first. A wrong bell puts them all out.");
             Cell(new Vector3(6.5f, 21f, 152.5f));
             Tree(new Vector3(10.6f, 20f, 137.4f), 1f, leafB);
 
@@ -267,7 +267,7 @@ namespace TinkerTrek.EditorTools
             for (int i = 0; i < 3; i++)
                 last[i] = Slab(new Vector3(6.5f, 31.5f, 321f + 3.5f * i), size, green, greenGhost, false);
             BellLockAt(new[] { new Vector3(2.5f, 31.5f, 313f), new Vector3(6.5f, 31.5f, 317f), new Vector3(9.3f, 31.5f, 310.2f), new Vector3(10.5f, 31.5f, 313.6f) }, last);
-            Hint(new Vector3(6.5f, 31.5f, 308.6f), 2.4f, "Four bells this time. Fewest dots first.");
+            Hint(new Vector3(6.5f, 31.5f, 308.6f), 2.4f, "Four bells this time: X (or E) beside each, fewest dots first.");
             Island("BeaconRock", new Vector3(6.5f, 31.5f, 335f), new Vector3(9f, 7f, 9f));
             BeaconAt(new Vector3(6.5f, 31.5f, 337f));
             Tree(new Vector3(3.2f, 31.5f, 337.4f), 1f, leaf);
@@ -480,6 +480,17 @@ namespace TinkerTrek.EditorTools
             go.GetComponent<Collider>().enabled = startSolid;
             go.GetComponent<Renderer>().shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
             var block = go.AddComponent<PhaseBlock>();
+            // The tile model is white, so one model takes every colour through the tint of the material
+            var tile = UnityEditor.AssetDatabase.LoadAssetAtPath<Texture2D>(PropDir + "/phase_slab_BaseColor.png");
+            var model = Model("phase_slab", "PhaseSlabModel", world, top + Vector3.down * size.y, size, 0f, startSolid ? solid : ghost);
+            if (model != null)
+            {
+                solid.SetTexture("_BaseMap", tile);
+                ghost.SetTexture("_BaseMap", tile);
+                Hide(go);
+                block.rend = model.GetComponentInChildren<Renderer>();
+                block.rend.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            }
             block.solidMat = solid;
             block.ghostMat = ghost;
             block.solid = startSolid;
@@ -491,7 +502,8 @@ namespace TinkerTrek.EditorTools
             var root = new GameObject("Plate").transform;
             root.SetParent(world, false);
             root.position = at;
-            Prim(PrimitiveType.Cylinder, "Rim", root, new Vector3(0f, 0.02f, 0f), new Vector3(2f, 0.02f, 2f), dark, false);
+            var rim = Prim(PrimitiveType.Cylinder, "Rim", root, new Vector3(0f, 0.02f, 0f), new Vector3(2f, 0.02f, 2f), dark, false);
+            if (Model("sweeper_hub", "RimModel", root, Vector3.zero, new Vector3(2.1f, 0.05f, 2.1f), 0f, PropMat("sweeper_hub", 0.4f, 0.4f)) != null) Hide(rim);
             var plate = root.gameObject.AddComponent<Plate>();
             plate.cap = Prim(PrimitiveType.Cylinder, "Cap", root, new Vector3(0f, 0.06f, 0f), new Vector3(1.6f, 0.04f, 1.6f), capMat, false).transform;
             plate.on = on;
@@ -506,8 +518,9 @@ namespace TinkerTrek.EditorTools
             var root = new GameObject("BellLock").transform;
             root.SetParent(world, false);
             root.position = bells[0];
-            var off = Lit("BellOff", new Color(0.75f, 0.6f, 0.25f), 0.7f, 0.8f);
-            var lit = Lit("BellLit", new Color(1f, 0.85f, 0.3f), 0.7f, 0.2f, new Color(1f, 0.8f, 0.2f) * 2.5f);
+            bool hasModel = PropPrefab("bell") != null;
+            var off = hasModel ? PropMat("bell", 0.6f, 0.5f) : Lit("BellOff", new Color(0.75f, 0.6f, 0.25f), 0.7f, 0.8f);
+            var lit = hasModel ? PropMat("bell", 0.6f, 0.2f, new Color(1f, 0.85f, 0.5f) * 1.6f, "Lit") : Lit("BellLit", new Color(1f, 0.85f, 0.3f), 0.7f, 0.2f, new Color(1f, 0.8f, 0.2f) * 2.5f);
             var lockComp = root.gameObject.AddComponent<BellLock>();
             lockComp.bells = new Transform[bells.Length];
             lockComp.lamps = new Renderer[bells.Length];
@@ -519,10 +532,16 @@ namespace TinkerTrek.EditorTools
                 var bell = new GameObject("Bell" + (i + 1)).transform;
                 bell.SetParent(root, false);
                 bell.position = bells[i];
-                Prim(PrimitiveType.Cylinder, "Post", bell, new Vector3(0f, 0.55f, 0f), new Vector3(0.22f, 0.55f, 0.22f), dark, true);
-                lockComp.lamps[i] = Prim(PrimitiveType.Sphere, "Head", bell, new Vector3(0f, 1.35f, 0f), Vector3.one * 0.75f, off, false).GetComponent<Renderer>();
+                var post = Prim(PrimitiveType.Cylinder, "Post", bell, new Vector3(0f, 0.55f, 0f), new Vector3(0.22f, 0.55f, 0.22f), dark, true);
+                var model = Model("bell", "Model", bell, Vector3.zero, new Vector3(0f, 1.75f, 0f), 0f, off);
+                if (model != null)
+                {
+                    Hide(post);
+                    lockComp.lamps[i] = model.GetComponentInChildren<Renderer>();
+                }
+                else lockComp.lamps[i] = Prim(PrimitiveType.Sphere, "Head", bell, new Vector3(0f, 1.35f, 0f), Vector3.one * 0.75f, off, false).GetComponent<Renderer>();
                 for (int d = 0; d <= i; d++)
-                    Prim(PrimitiveType.Sphere, "Dot", bell, new Vector3((d - i * 0.5f) * 0.32f, 2.05f, 0f), Vector3.one * 0.24f, gold, false);
+                    Prim(PrimitiveType.Sphere, "Dot", bell, new Vector3((d - i * 0.5f) * 0.4f, 2.25f, 0f), Vector3.one * 0.3f, gold, false);
                 lockComp.bells[i] = bell;
             }
         }
