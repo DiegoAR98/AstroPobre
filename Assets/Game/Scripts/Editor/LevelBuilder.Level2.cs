@@ -422,6 +422,9 @@ namespace TinkerTrek.EditorTools
             NightMaterials();
             var size = new Vector3(2.5f, 0.4f, 2.5f);
             var longSlab = new Vector3(2.6f, 0.4f, 4.5f);
+            // A locked bridge is three of these, 15 m: a hero who falls a little before the hover and again before
+            // the spin's lift flies 12 m, and must reach neither the far island nor the rock under its rim
+            var bridgeSlab = new Vector3(2.6f, 0.4f, 5f);
             var none = new PhaseBlock[0];
             var yellow = Lit("PhaseYellow", new Color(1f, 0.78f, 0.2f), 0.4f, 0f, new Color(1f, 0.7f, 0.1f) * 0.4f);
             var yellowGhost = Ghost("PhaseYellowGhost", new Color(1f, 0.78f, 0.2f));
@@ -514,149 +517,149 @@ namespace TinkerTrek.EditorTools
             Bug(new Vector3(-4.4f, 3f, 71f), new Vector3(0f, 0f, 3f), true);
             var works = new PhaseBlock[3];
             for (int i = 0; i < 3; i++)
-                works[i] = Slab(new Vector3(-1f, 3f, 81f + 3.5f * i), size, green, greenGhost, false);
+                works[i] = Slab(new Vector3(-1f, 3f, 81f + 5f * i), bridgeSlab, green, greenGhost, false);
             BellLockAt(new[] { new Vector3(-1f, 3f, 76.6f), new Vector3(-4.7f, 3f, 69.6f), new Vector3(2.6f, 3f, 69.9f) }, works);
             Hint(new Vector3(1.6f, 3f, 73.4f), 1.8f, "Bells again: X (or E) beside each, fewest dots first.");
-            GearLine(new Vector3(-1f, 3.8f, 81f), new Vector3(0f, 0f, 3.5f), 3);
+            GearLine(new Vector3(-1f, 3.8f, 81f), new Vector3(0f, 0f, 5f), 3);
 
             // 9. The boiler room: three vents share one boiler, so each blows harder the fewer are open. Two valves
             //    stand on the ground; the third sits high on a pole over its own vent, which only reaches it once
             //    one of the others is shut. With that one shut too, a single vent throws to the cell and the step.
-            Island("F_Stack", new Vector3(-1f, 3f, 96f), new Vector3(11f, 6f, 11f));
-            CheckpointAt(new Vector3(1.4f, 3f, 92.3f), 0f);
-            Hint(new Vector3(-1f, 3f, 93.6f), 2.4f, "One boiler feeds three vents. Shut a valve with a spin (X or E) and the others blow harder.");
-            var ventA = VentAt(new Vector3(-4.2f, 3f, 95.6f), 2f, 0f);
-            var ventB = VentAt(new Vector3(1.8f, 3f, 95.4f), 2f, 0f);
-            var ventC = VentAt(new Vector3(-1f, 3f, 99.6f), 2f, 0f);
+            Island("F_Stack", new Vector3(-1f, 3f, 99f), new Vector3(11f, 6f, 11f));
+            CheckpointAt(new Vector3(1.4f, 3f, 95.3f), 0f);
+            Hint(new Vector3(-1f, 3f, 96.6f), 2.4f, "One boiler feeds three vents. Shut a valve with a spin (X or E) and the others blow harder.");
+            var ventA = VentAt(new Vector3(-4.2f, 3f, 98.6f), 2f, 0f);
+            var ventB = VentAt(new Vector3(1.8f, 3f, 98.4f), 2f, 0f);
+            var ventC = VentAt(new Vector3(-1f, 3f, 102.6f), 2f, 0f);
             BoilerAt(new[] { ventA, ventB, ventC }, new[] { 9f, 4.5f, 9f });
-            ValveAt(new Vector3(-4.6f, 3f, 93.3f), ventA);
-            ValveAt(new Vector3(-3.2f, 3f, 100f), ventC);
-            ValveAt(new Vector3(3.1f, 3f, 95.4f), ventB, 4.75f);
-            Hint(new Vector3(2.9f, 3f, 93.9f), 1.3f, "The valve of this vent sits high on its pole.");
+            ValveAt(new Vector3(-4.6f, 3f, 96.3f), ventA);
+            ValveAt(new Vector3(-3.2f, 3f, 103f), ventC);
+            ValveAt(new Vector3(3.1f, 3f, 98.4f), ventB, 4.75f);
+            Hint(new Vector3(2.9f, 3f, 96.9f), 1.3f, "The valve of this vent sits high on its pole.");
             // Above the west vent, one prize for each strength: a gear, a gear, and the cell
-            Gear(new Vector3(-4.2f, 6f, 95.6f));
-            Gear(new Vector3(-4.2f, 8.4f, 95.6f));
-            Cell(new Vector3(-4.2f, 11f, 95.6f));
-            Gear(new Vector3(1.8f, 9f, 95.4f));
-            Gear(new Vector3(-1f, 9.6f, 101.2f));
-            FurnaceAt(new Vector3(2.9f, 3f, 98.9f), 3f, 200f);
-            Pipe(world, new Vector3(1.4f, 3f + pipeY, 99.3f), new Vector3(0.05f, 3f + pipeY, 99.55f), pipeDry);
-            Pipe(world, new Vector3(2.4f, 3f + pipeY, 97.4f), new Vector3(2f, 3f + pipeY, 96.45f), pipeDry);
-            Pipe(world, new Vector3(1.5f, 3f + pipeY, 98.2f), new Vector3(-3.3f, 3f + pipeY, 96f), pipeDry);
-            Decor("pipe_cluster", new Vector3(2.8f, 3f, 92.4f), 1.7f, 20f);
+            Gear(new Vector3(-4.2f, 6f, 98.6f));
+            Gear(new Vector3(-4.2f, 8.4f, 98.6f));
+            Cell(new Vector3(-4.2f, 11f, 98.6f));
+            Gear(new Vector3(1.8f, 9f, 98.4f));
+            Gear(new Vector3(-1f, 9.6f, 104.2f));
+            FurnaceAt(new Vector3(2.9f, 3f, 101.9f), 3f, 200f);
+            Pipe(world, new Vector3(1.4f, 3f + pipeY, 102.3f), new Vector3(0.05f, 3f + pipeY, 102.55f), pipeDry);
+            Pipe(world, new Vector3(2.4f, 3f + pipeY, 100.4f), new Vector3(2f, 3f + pipeY, 99.45f), pipeDry);
+            Pipe(world, new Vector3(1.5f, 3f + pipeY, 101.2f), new Vector3(-3.3f, 3f + pipeY, 99f), pipeDry);
+            Decor("pipe_cluster", new Vector3(2.8f, 3f, 95.4f), 1.7f, 20f);
 
             //    Then the stack: two more vents, each on its own beat, up to the roof
-            Iron("F_Step1", new Vector3(-1f, 9f, 105.4f), new Vector3(4.5f, 1f, 4.5f));
-            Hint(new Vector3(-1f, 9f, 104.5f), 1.6f, "Each vent keeps its own time. Watch before you step.");
-            VentAt(new Vector3(-1f, 9f, 106f), 6f, 0.4f);
-            Cell(new Vector3(-1f, 14f, 106f));
-            Iron("F_Step2", new Vector3(3.5f, 12f, 108f), new Vector3(4.5f, 1f, 4.5f));
-            VentAt(new Vector3(4.2f, 12f, 109f), 6f, 0.7f);
+            Iron("F_Step1", new Vector3(-1f, 9f, 108.4f), new Vector3(4.5f, 1f, 4.5f));
+            Hint(new Vector3(-1f, 9f, 107.5f), 1.6f, "Each vent keeps its own time. Watch before you step.");
+            VentAt(new Vector3(-1f, 9f, 109f), 6f, 0.4f);
+            Cell(new Vector3(-1f, 14f, 109f));
+            Iron("F_Step2", new Vector3(3.5f, 12f, 111f), new Vector3(4.5f, 1f, 4.5f));
+            VentAt(new Vector3(4.2f, 12f, 112f), 6f, 0.7f);
 
             // 10. Roof: clear the bugs to wake the bridge
-            Island("F_Roof", new Vector3(4.5f, 16f, 116.5f), new Vector3(11f, 6f, 11f));
-            CheckpointAt(new Vector3(1f, 16f, 113f), 0f);
+            Island("F_Roof", new Vector3(1f, 16f, 119.5f), new Vector3(11f, 6f, 11f));
+            CheckpointAt(new Vector3(1f, 16f, 116f), 0f);
             var arena = new[]
             {
-                Bug(new Vector3(1.5f, 16f, 118f), new Vector3(6f, 0f, 0f)),
-                Bug(new Vector3(7.6f, 16f, 114.6f), new Vector3(0f, 0f, 5f)),
-                Bug(new Vector3(2f, 16f, 120.4f), new Vector3(5f, 0f, -3f)),
-                Bug(new Vector3(8f, 16f, 119.6f), new Vector3(-5.5f, 0f, 0f), true),
+                Bug(new Vector3(0f, 16f, 121f), new Vector3(5f, 0f, 0f)),
+                Bug(new Vector3(-2.8f, 16f, 117.4f), new Vector3(0f, 0f, 5f)),
+                Bug(new Vector3(0f, 16f, 123.4f), new Vector3(5f, 0f, -3f)),
+                Bug(new Vector3(5f, 16f, 122.6f), new Vector3(-5.5f, 0f, 0f), true),
             };
             arena[0].speed = 2.6f;
             arena[1].speed = 2.4f;
             arena[2].speed = 3f;
             arena[3].speed = 2.2f;
-            var roofBridge = new PhaseBlock[3];
-            for (int i = 0; i < 3; i++)
-                roofBridge[i] = Slab(new Vector3(11.75f + 3.5f * i, 16f, 116.5f), size, green, greenGhost, false);
+            var roofBridge = new PhaseBlock[4];
+            for (int i = 0; i < 4; i++)
+                roofBridge[i] = Slab(new Vector3(8.25f + 3.5f * i, 16f, 119.5f), size, green, greenGhost, false);
             var arenaLock = new GameObject("ArenaLock").AddComponent<ArenaLock>();
             arenaLock.transform.SetParent(world, false);
             arenaLock.bugs = arena;
             arenaLock.opens = roofBridge;
-            Hint(new Vector3(4.5f, 16f, 113.4f), 2.2f, "The bridge wakes when every bug here is gone.");
-            GearLine(new Vector3(11.75f, 16.8f, 116.5f), new Vector3(3.5f, 0f, 0f), 3);
+            Hint(new Vector3(4.5f, 16f, 116.4f), 2.2f, "The bridge wakes when every bug here is gone.");
+            GearLine(new Vector3(8.25f, 16.8f, 119.5f), new Vector3(3.5f, 0f, 0f), 4);
 
             // 11. Gantry: a long timed bridge, only just long enough for a clean run
-            Island("F_Gantry", new Vector3(25f, 16f, 116.5f), new Vector3(9f, 6f, 9f));
-            CheckpointAt(new Vector3(22.3f, 16f, 114f), 0f);
-            Cell(new Vector3(27.6f, 17f, 114.2f));
-            MoltenAt(new Vector3(27.4f, 16f, 118.2f), 1.2f);
+            Island("F_Gantry", new Vector3(25f, 16f, 119.5f), new Vector3(9f, 6f, 9f));
+            CheckpointAt(new Vector3(22.3f, 16f, 117f), 0f);
+            Cell(new Vector3(27.6f, 17f, 117.2f));
+            MoltenAt(new Vector3(27.4f, 16f, 121.2f), 1.2f);
             var dash = new PhaseBlock[4];
             for (int i = 0; i < 4; i++)
-                dash[i] = Slab(new Vector3(25f, 16.05f, 123.25f + 4.5f * i), longSlab, yellow, yellowGhost, false);
-            PlateAt(new Vector3(24.6f, 16f, 119.3f), yellow, dash, none, 5.5f);
-            Hint(new Vector3(24.6f, 16f, 117.6f), 1.8f, "The yellow bridge is long and does not last. Press, then run.");
-            GearLine(new Vector3(25f, 16.9f, 123.25f), new Vector3(0f, 0f, 4.5f), 4);
+                dash[i] = Slab(new Vector3(25f, 16.05f, 126.25f + 4.5f * i), longSlab, yellow, yellowGhost, false);
+            PlateAt(new Vector3(24.6f, 16f, 122.3f), yellow, dash, none, 5.5f);
+            Hint(new Vector3(24.6f, 16f, 120.6f), 1.8f, "The yellow bridge is long and does not last. Press, then run.");
+            GearLine(new Vector3(25f, 16.9f, 126.25f), new Vector3(0f, 0f, 4.5f), 4);
 
             // 12. Mill: a cell on the sweeper, then crumbling slabs to the west
-            Island("F_Mill", new Vector3(25f, 16f, 144.5f), new Vector3(11f, 6f, 11f));
-            CheckpointAt(new Vector3(28.3f, 16f, 141.5f), 0f);
-            SweeperAt(new Vector3(25f, 16f, 144.5f), 3.3f, 100f, 2, 1.4f);
-            Cell(new Vector3(25f, 18.4f, 144.5f));
-            FurnaceAt(new Vector3(28.6f, 16f, 148.1f), 4f, 230f);
+            Island("F_Mill", new Vector3(25f, 16f, 147.5f), new Vector3(11f, 6f, 11f));
+            CheckpointAt(new Vector3(28.3f, 16f, 144.5f), 0f);
+            SweeperAt(new Vector3(25f, 16f, 147.5f), 3.3f, 100f, 2, 1.4f);
+            Cell(new Vector3(25f, 18.4f, 147.5f));
+            FurnaceAt(new Vector3(28.6f, 16f, 151.1f), 4f, 230f);
             for (int i = 0; i < 4; i++)
             {
-                Crumble(new Vector3(17.7f - 3.5f * i, 16f, 144.5f));
-                Gear(new Vector3(17.7f - 3.5f * i, 16.9f, 144.5f));
+                Crumble(new Vector3(17.7f - 3.5f * i, 16f, 147.5f));
+                Gear(new Vector3(17.7f - 3.5f * i, 16.9f, 147.5f));
             }
 
             // 13. The pipe yard: nine plates, one boiler, two outlets. One outlet feeds a vent up to a cell, the
             //     other wakes the bridge; the plate with three ends, turned right, feeds both at once.
-            Island("F_Pipes", new Vector3(-1.5f, 16f, 144.5f), new Vector3(14f, 6f, 12f));
-            CheckpointAt(new Vector3(4f, 16f, 146.8f), 270f);
-            FurnaceAt(new Vector3(-6.9f, 16f, 144.5f), 3.2f, 90f);
+            Island("F_Pipes", new Vector3(-1.5f, 16f, 147.5f), new Vector3(14f, 6f, 12f));
+            CheckpointAt(new Vector3(4f, 16f, 149.8f), 270f);
+            FurnaceAt(new Vector3(-6.9f, 16f, 147.5f), 3.2f, 90f);
             var pipeBridge = new PhaseBlock[3];
             for (int i = 0; i < 3; i++)
-                pipeBridge[i] = Slab(new Vector3(-1.5f, 16f, 152.75f + 4.5f * i), longSlab, violet, violetGhost, false);
-            var ledgeVent = VentAt(new Vector3(3.7f, 16f, 142.3f), 6.5f, 0f);
-            Iron("F_PipeLedge", new Vector3(3.7f, 21f, 136.6f), new Vector3(5f, 1f, 5f));
-            Cell(new Vector3(3.7f, 22f, 136.6f));
-            Gear(new Vector3(3.7f, 20.4f, 141.1f));
-            Gear(new Vector3(3.7f, 22.2f, 139.8f));
-            var pipeYard = PipeGridAt(new Vector3(-3.7f, 16f, 142.3f), 3, 3,
+                pipeBridge[i] = Slab(new Vector3(-1.5f, 16f, 156f + 5f * i), bridgeSlab, violet, violetGhost, false);
+            var ledgeVent = VentAt(new Vector3(3.7f, 16f, 145.3f), 6.5f, 0f);
+            Iron("F_PipeLedge", new Vector3(3.7f, 21f, 139.6f), new Vector3(5f, 1f, 5f));
+            Cell(new Vector3(3.7f, 22f, 139.6f));
+            Gear(new Vector3(3.7f, 20.4f, 144.1f));
+            Gear(new Vector3(3.7f, 22.2f, 142.8f));
+            var pipeYard = PipeGridAt(new Vector3(-3.7f, 16f, 145.3f), 3, 3,
                 new[] { Elbow, Elbow, Straight, Straight, Tee, Elbow, Elbow, Straight, Elbow },
                 new[] { 1, 2, 0, 0, 0, 3, 2, 1, 0 }, 3, PipeMath.West);
-            Pipe(world, new Vector3(-5.5f, 16f + pipeY, 144.5f), new Vector3(-4.8f, 16f + pipeY, 144.5f), pipeLive);
-            PipeOutlet(pipeYard, 2, PipeMath.East, ledgeVent, none, new Vector3(2.75f, 16f + pipeY, 142.3f));
-            PipeOutlet(pipeYard, 7, PipeMath.North, null, pipeBridge, new Vector3(-1.5f, 16f + pipeY, 149.9f));
-            Hint(new Vector3(3.2f, 16f, 145f), 2.2f, "Two outlets here: one feeds a vent, one wakes the bridge. A pipe with three ends can feed both.");
-            GearLine(new Vector3(-1.5f, 16.9f, 152.75f), new Vector3(0f, 0f, 4.5f), 3);
-            Decor("pipe_cluster", new Vector3(-6.4f, 16f, 148.3f), 1.8f, 120f);
-            Decor("chimney", new Vector3(-6.6f, 16f, 140.6f), 7f, 0f);
+            Pipe(world, new Vector3(-5.5f, 16f + pipeY, 147.5f), new Vector3(-4.8f, 16f + pipeY, 147.5f), pipeLive);
+            PipeOutlet(pipeYard, 2, PipeMath.East, ledgeVent, none, new Vector3(2.75f, 16f + pipeY, 145.3f));
+            PipeOutlet(pipeYard, 7, PipeMath.North, null, pipeBridge, new Vector3(-1.5f, 16f + pipeY, 152.9f));
+            Hint(new Vector3(3.2f, 16f, 148f), 2.2f, "Two outlets here: one feeds a vent, one wakes the bridge. A pipe with three ends can feed both.");
+            GearLine(new Vector3(-1.5f, 16.9f, 156f), new Vector3(0f, 0f, 5f), 3);
+            Decor("pipe_cluster", new Vector3(-6.4f, 16f, 151.3f), 1.8f, 120f);
+            Decor("chimney", new Vector3(-6.6f, 16f, 143.6f), 7f, 0f);
 
             // 14. The shunting yard: three carts on one line with two short sidings. Red and blue must change ends past
             //     yellow, and a cart only moves when the hero can stand behind it. So yellow and blue wait in the
             //     sidings while red crosses; parking red instead leaves it with blue behind it, and no way out.
-            Island("F_Shunt", new Vector3(-1.5f, 16f, 170f), new Vector3(15f, 6f, 12f));
-            CheckpointAt(new Vector3(-6.4f, 16f, 165.7f), 0f);
-            var shuntBridge = new PhaseBlock[2];
-            for (int i = 0; i < 2; i++)
-                shuntBridge[i] = Slab(new Vector3(-1.5f, 16f, 178.25f + 4.5f * i), longSlab, cyan, cyanGhost, false);
-            CartYardAt(new Vector3(-5.5f, 16f, 168.2f), 5, 2, new[] { 0, 1, 2, 3, 4, 6, 7 }, new[] { 0, 2, 4 }, new[] { 4, 2, 0 },
-                new[] { new Color(1f, 0.25f, 0.2f), new Color(1f, 0.8f, 0.15f), new Color(0.25f, 0.5f, 1f) }, shuntBridge, new Vector3(4.2f, 16f, 165.7f));
-            Hint(new Vector3(-1.5f, 16f, 164.9f), 1.5f, "Walk into a cart to push it along its rails. You have to stand behind it.");
-            Hint(new Vector3(-1.5f, 16f, 166.9f), 1.5f, "Park each cart on the plate of its own colour. The red wheel sets them all back.");
-            Hint(new Vector3(4.2f, 16f, 165.7f), 1.7f, "Stuck? Spin (X or E) beside this wheel to send the carts back.");
-            Decor("chimney", new Vector3(3.9f, 16f, 173.9f), 7f, 0f);
-            Decor("ingot_stack", new Vector3(-7.3f, 16f, 173.8f), 1.2f, 10f);
-            GearLine(new Vector3(-1.5f, 16.9f, 178.25f), new Vector3(0f, 0f, 4.5f), 2);
+            Island("F_Shunt", new Vector3(-1.5f, 16f, 174.5f), new Vector3(15f, 6f, 12f));
+            CheckpointAt(new Vector3(-6.4f, 16f, 170.2f), 0f);
+            var shuntBridge = new PhaseBlock[3];
+            for (int i = 0; i < 3; i++)
+                shuntBridge[i] = Slab(new Vector3(-1.5f, 16f, 183f + 5f * i), bridgeSlab, cyan, cyanGhost, false);
+            CartYardAt(new Vector3(-5.5f, 16f, 172.7f), 5, 2, new[] { 0, 1, 2, 3, 4, 6, 7 }, new[] { 0, 2, 4 }, new[] { 4, 2, 0 },
+                new[] { new Color(1f, 0.25f, 0.2f), new Color(1f, 0.8f, 0.15f), new Color(0.25f, 0.5f, 1f) }, shuntBridge, new Vector3(4.2f, 16f, 170.2f));
+            Hint(new Vector3(-1.5f, 16f, 169.4f), 1.5f, "Walk into a cart to push it along its rails. You have to stand behind it.");
+            Hint(new Vector3(-1.5f, 16f, 171.4f), 1.5f, "Park each cart on the plate of its own colour. The red wheel sets them all back.");
+            Hint(new Vector3(4.2f, 16f, 170.2f), 1.7f, "Stuck? Spin (X or E) beside this wheel to send the carts back.");
+            Decor("chimney", new Vector3(3.9f, 16f, 178.4f), 7f, 0f);
+            Decor("ingot_stack", new Vector3(-7.3f, 16f, 178.3f), 1.2f, 10f);
+            GearLine(new Vector3(-1.5f, 16.9f, 183f), new Vector3(0f, 0f, 5f), 3);
 
             // 15. Crown: the last cell over a pool, one more vent, and the beacon
-            Island("F_Crown", new Vector3(-1.5f, 16f, 190.5f), new Vector3(11f, 6f, 11f));
-            CheckpointAt(new Vector3(-4.9f, 16f, 187.5f), 0f);
-            MoltenAt(new Vector3(-1.5f, 16f, 190.5f), 1.3f);
-            Cell(new Vector3(-1.5f, 17.7f, 190.5f));
-            Bug(new Vector3(-4.9f, 16f, 193f), new Vector3(6.8f, 0f, 0f), true);
-            Bug(new Vector3(2.1f, 16f, 188f), new Vector3(0f, 0f, 5f), true);
-            VentAt(new Vector3(-1.5f, 16f, 194.4f), 6f, 0.2f);
-            Iron("F_Top", new Vector3(-1.5f, 20.5f, 199.5f), new Vector3(5f, 1f, 5f));
-            GearLine(new Vector3(-1.5f, 21.6f, 203f), new Vector3(0f, 0f, 1.5f), 3);
-            Island("F_BeaconRock", new Vector3(-1.5f, 20.5f, 211f), new Vector3(9f, 7f, 9f));
-            BeaconAt(new Vector3(-1.5f, 20.5f, 213f));
-            Decor("chimney", new Vector3(1.7f, 20.5f, 213.6f), 8f, 0f);
-            Decor("chimney", new Vector3(-4.9f, 20.5f, 208.6f), 6f, 0f);
-            FurnaceAt(new Vector3(2.1f, 16f, 193.6f), 4f, 220f);
+            Island("F_Crown", new Vector3(-1.5f, 16f, 201f), new Vector3(11f, 6f, 11f));
+            CheckpointAt(new Vector3(-4.9f, 16f, 198f), 0f);
+            MoltenAt(new Vector3(-1.5f, 16f, 201f), 1.3f);
+            Cell(new Vector3(-1.5f, 17.7f, 201f));
+            Bug(new Vector3(-4.9f, 16f, 203.5f), new Vector3(6.8f, 0f, 0f), true);
+            Bug(new Vector3(2.1f, 16f, 198.5f), new Vector3(0f, 0f, 5f), true);
+            VentAt(new Vector3(-1.5f, 16f, 204.9f), 6f, 0.2f);
+            Iron("F_Top", new Vector3(-1.5f, 20.5f, 210f), new Vector3(5f, 1f, 5f));
+            GearLine(new Vector3(-1.5f, 21.6f, 213.5f), new Vector3(0f, 0f, 1.5f), 3);
+            Island("F_BeaconRock", new Vector3(-1.5f, 20.5f, 221.5f), new Vector3(9f, 7f, 9f));
+            BeaconAt(new Vector3(-1.5f, 20.5f, 223.5f));
+            Decor("chimney", new Vector3(1.7f, 20.5f, 224.1f), 8f, 0f);
+            Decor("chimney", new Vector3(-4.9f, 20.5f, 219.1f), 6f, 0f);
+            FurnaceAt(new Vector3(2.1f, 16f, 204.1f), 4f, 220f);
         }
     }
 }

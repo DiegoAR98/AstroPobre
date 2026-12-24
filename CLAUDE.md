@@ -19,6 +19,9 @@ Durable notes live in the Obsidian vault page `AstroPobre.md`.
   `CartYard` (`CartYardAt`: carts pushed along rails onto the plates of their colour, with a wheel that sets them back)).
   Reach to design gaps with: a full jump clears about 4 m, a jump plus hover about 9 m, a jump climbs 2.2 m; a vent
   throws to its `height` above the vent, and the hover with the spin's pop adds about 0.6 m to any of these.
+  The longest flight there is (the spin's pop on the way down from the jump, then the hover) is 12 m, and an island's
+  rim reaches 8% past its box: a bridge that must stay shut until its puzzle is solved spans 15 m between the boxes
+  (three `bridgeSlab`), and `LockedBridges_AreTooWideToJump` jumps each one. Level 1's are narrower (11.3 to 11.75 m of air).
   A hit only costs a heart, so burners and slag never close a way: only a gap or a height does.
   Islands have rounded corners: keep things 1.5 m inside the box.
 - Challenge pieces (`Runtime/World`): `BouncePad` (`Pad`), `CrumblePlatform` (`Crumble`), `Sweeper` (`SweeperAt`),

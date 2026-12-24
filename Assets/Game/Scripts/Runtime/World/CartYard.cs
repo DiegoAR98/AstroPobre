@@ -87,7 +87,7 @@ namespace TinkerTrek
             }
             if (hit < 0) return;
             pushTime += Time.deltaTime;
-            if (pushTime < 0.15f) return;
+            if (pushTime < 0.25f) return; // a brush past a cart in passing does not move it
 
             int x = cartCell[hit] % width + dx, z = cartCell[hit] / width + dz, cell = z * width + x;
             if (x < 0 || z < 0 || x >= width || z >= depth || !rail[cell] || System.Array.IndexOf(cartCell, cell) >= 0)

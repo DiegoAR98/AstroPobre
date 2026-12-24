@@ -10,9 +10,9 @@ namespace TinkerTrek.Tests
     /// <summary>Level 2 and its own pieces: belts, vents, burners, slag, the steam and cart puzzles, and moving between the levels.</summary>
     public class Level2Tests
     {
-        static readonly Vector3 FirstVent = new Vector3(25f, 0f, 29.8f), LedgeVent = new Vector3(3.7f, 16f, 142.3f);
-        static readonly Vector3 VentA = new Vector3(-4.2f, 3f, 95.6f), VentB = new Vector3(1.8f, 3f, 95.4f), VentC = new Vector3(-1f, 3f, 99.6f);
-        static readonly Vector3 StepVent = new Vector3(-1f, 9f, 106f);
+        static readonly Vector3 FirstVent = new Vector3(25f, 0f, 29.8f), LedgeVent = new Vector3(3.7f, 16f, 145.3f);
+        static readonly Vector3 VentA = new Vector3(-4.2f, 3f, 98.6f), VentB = new Vector3(1.8f, 3f, 98.4f), VentC = new Vector3(-1f, 3f, 102.6f);
+        static readonly Vector3 StepVent = new Vector3(-1f, 9f, 109f);
 
         InputFrame frame;
 
@@ -192,28 +192,28 @@ namespace TinkerTrek.Tests
         public IEnumerator Stack_SecondVent_ReachesTheSecondStep() { yield return RideVent(StepVent, new Vector2(1f, 0.3f), 12f); }
 
         [UnityTest]
-        public IEnumerator Stack_ThirdVent_ReachesTheRoof() { yield return RideVent(new Vector3(4.2f, 12f, 109f), Vector2.up, 16f); }
+        public IEnumerator Stack_ThirdVent_ReachesTheRoof() { yield return RideVent(new Vector3(4.2f, 12f, 112f), Vector2.up, 16f); }
 
         [UnityTest]
-        public IEnumerator LastVent_ReachesTheTop() { yield return RideVent(new Vector3(-1.5f, 16f, 194.4f), Vector2.up, 20.5f); }
+        public IEnumerator LastVent_ReachesTheTop() { yield return RideVent(new Vector3(-1.5f, 16f, 204.9f), Vector2.up, 20.5f); }
 
         [UnityTest]
         public IEnumerator LastGap_IsCrossedWithAJumpAndAHover()
         {
-            var gm = Started(new Vector3(-1.5f, 20.6f, 198.5f));
+            var gm = Started(new Vector3(-1.5f, 20.6f, 209f));
             frame.move = Vector2.up;
             bool jumped = false, hovered = false;
             for (int i = 0; i < 600; i++)
             {
                 Vector3 p = gm.player.transform.position;
                 frame.jumpDown = false;
-                if (!jumped && p.z > 201.6f) { frame.jumpDown = frame.jumpHeld = true; jumped = true; }
+                if (!jumped && p.z > 212.1f) { frame.jumpDown = frame.jumpHeld = true; jumped = true; }
                 else if (jumped && !hovered && gm.player.Velocity.y < 0.5f && !gm.player.Grounded) { frame.jumpDown = true; hovered = true; }
-                if (jumped && gm.player.Grounded && p.z > 205.5f) break;
+                if (jumped && gm.player.Grounded && p.z > 216f) break;
                 yield return null;
             }
             Assert.IsTrue(gm.player.Grounded);
-            Assert.Greater(gm.player.transform.position.z, 205.5f, "on the beacon rock");
+            Assert.Greater(gm.player.transform.position.z, 216f, "on the beacon rock");
             Assert.Greater(gm.player.transform.position.y, 20f);
         }
 
@@ -624,6 +624,87 @@ namespace TinkerTrek.Tests
             yield return Spin(gm);
             CollectionAssert.AreEqual(yard.startCell, yard.cartCell);
             for (int i = 0; i < yard.carts.Length; i++) Assert.AreEqual(yard.CellPosition(yard.startCell[i]), yard.carts[i].position);
+        }
+
+        float takeoff, reach; // along the run of the last long jump: where the ground ended, and where the feet were last at floor height
+
+        /// <summary>
+        /// Runs from <paramref name="from"/> off the ground along <paramref name="dir"/> and flies as far as a hero can: the jump
+        /// <paramref name="late"/> frames after the ground ends, the spin's lift on the way down from the top, and
+        /// the hover on the way down from that. Three short falls from near rest last longer than one long one, and
+        /// these frames are the best of every pair there is: about 12 m of flight, where a hover from the top with
+        /// a spin after it gives 10 to 11. Ends on the ground again, or deeper under the floor than any jump climbs back from.
+        /// </summary>
+        IEnumerator LongJump(GameManager gm, Vector3 from, Vector3 dir, int late)
+        {
+            const int liftFrame = 45, hoverFrame = 72; // counted from the jump
+            frame = default;
+            gm.player.Teleport(from, Quaternion.identity);
+            gm.cam.yaw = Mathf.Atan2(dir.x, dir.z) * Mathf.Rad2Deg; // the camera looks along the run, so it has nothing to turn towards
+            gm.cam.SnapTo();
+            for (int i = 0; i < 120 && !gm.player.Grounded; i++) yield return null;
+            float floor = gm.player.transform.position.y;
+            frame.move = Vector2.up;
+            for (int i = 0; i < 600 && gm.player.Grounded; i++) yield return null;
+            takeoff = reach = Vector3.Dot(gm.player.transform.position, dir);
+            for (int i = 0; i < late; i++) yield return null;
+            frame.jumpDown = frame.jumpHeld = true;
+            yield return null;
+            Assert.Greater(gm.player.Velocity.y, 0f, "a jump " + late + " frames after the edge still counts");
+            bool lifted = false, hovered = false;
+            for (int i = 0; i < 600; i++)
+            {
+                Vector3 p = gm.player.transform.position;
+                if (p.y >= floor - 0.02f) reach = Vector3.Dot(p, dir);
+                if (i > 2 && (gm.player.Grounded || p.y < floor - 3.2f)) break;
+                if (i == liftFrame) lifted = gm.player.Velocity.y > 0f;
+                if (i == hoverFrame) hovered = gm.player.Hovering;
+                frame.spinDown = i == liftFrame - 1;
+                frame.jumpDown = i == hoverFrame - 1;
+                yield return null;
+            }
+            Assert.IsTrue(lifted, "the spin lifted the hero");
+            Assert.IsTrue(hovered, "and the hover came after it");
+            frame = default;
+        }
+
+        /// <summary>Where along <paramref name="dir"/> the ground begins again after the first gap ahead of <paramref name="from"/>.</summary>
+        static float GroundAgain(Vector3 from, Vector3 dir)
+        {
+            bool gap = false;
+            for (float d = 0f; d < 30f; d += 0.05f)
+            {
+                bool ground = Physics.Raycast(from + dir * d + Vector3.up, Vector3.down, 1.3f, ~0, QueryTriggerInteraction.Ignore);
+                if (!ground) gap = true;
+                else if (gap) return Vector3.Dot(from + dir * d, dir);
+            }
+            return float.PositiveInfinity;
+        }
+
+        [UnityTest]
+        public IEnumerator LockedBridges_AreTooWideToJump()
+        {
+            // The bugs would only walk into the run-up, and the roof's bridge has to stay asleep without them
+            Object.FindAnyObjectByType<ArenaLock>().enabled = false;
+            foreach (var bug in Object.FindObjectsByType<RustBug>()) bug.gameObject.SetActive(false);
+            var runs = new[]
+            {
+                (from: new Vector3(0.3f, 3.1f, 75f), dir: Vector3.forward, name: "the bells' bridge"),
+                (from: new Vector3(4.5f, 16.1f, 119.5f), dir: Vector3.right, name: "the roof's bridge"),
+                (from: new Vector3(-1.5f, 16.1f, 150.5f), dir: Vector3.forward, name: "the pipe yard's bridge"),
+                (from: new Vector3(-1.5f, 16.1f, 177f), dir: Vector3.forward, name: "the cart yard's bridge"),
+            };
+            foreach (var run in runs)
+            {
+                var gm = Started(run.from);
+                float far = GroundAgain(run.from, run.dir);
+                foreach (int late in new[] { 0, 5 })
+                {
+                    yield return LongJump(gm, run.from, run.dir, late);
+                    Assert.IsFalse(gm.player.Grounded, "fell into the gap of " + run.name + ", past any rock to stand on");
+                    Assert.Less(reach, far - 0.5f, "under the floor well before the far side of " + run.name + ", jumping " + late + " frames late");
+                }
+            }
         }
     }
 }
