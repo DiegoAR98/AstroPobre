@@ -10,7 +10,7 @@ No new token or API key is needed for either.
 | Meshy CLI to Meshy API | Working | No | Five paid tasks ran from this project and their files were downloaded |
 | Unity CLI to the Unity Editor | Working | No | Compiled, built the level, ran tests, took screenshots and built a player through it |
 | Unity account sign-in | Working | No | `unity auth status` reports the signed-in account |
-| Unity AI generators | Reachable, not used | No | `unity ai credits` reports 1,000 of 1,000 points |
+| Unity AI generators | Working, used for sound and music | No | 11 generations on 2026-12-24, all succeeded; `unity ai credits` reports 953 of 1,000 |
 | Unity MCP server (editor tools inside Claude) | Works while the Editor is open | No | Answered `editor_status`; it disconnects whenever the Editor closes and returns when it reopens |
 | GitHub MCP plugin | **Failing** | Yes, its token | "Authorization header is badly formatted". Not needed for this work (git and `gh` work), but it needs a fresh token |
 
@@ -58,5 +58,5 @@ Problems found, with what to do about each:
 ## What was not checked
 
 - The gamepad inside a browser. The browser build itself is made and checked with the keyboard.
-- Unity AI generation. Its balance was read; nothing was generated or spent.
+- Unity AI image, 3D and video generation. Only sound and music generation were run (47 credits).
 - Unity Asset Store access (`unity assetlibrary` is not installed). Nothing was bought or downloaded.

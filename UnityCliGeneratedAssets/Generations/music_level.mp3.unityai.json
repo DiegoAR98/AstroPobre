@@ -1,0 +1,31 @@
+{
+  "schemaVersion": 1,
+  "generator": {
+    "name": "unity-ai",
+    "version": "0.4.0-beta.1"
+  },
+  "digitalSourceType": "trainedAlgorithmicMedia",
+  "modelId": "elevenlabs-music-v2-5",
+  "orgId": "2475888199424",
+  "jobId": "01a2a858-3aa9-7b0d-b18a-9c524903c358",
+  "assetId": "01a2a858-6d9d-7c6b-a519-de50601226ce",
+  "approval": "limits",
+  "limitsGrantedVia": "terminal",
+  "prompt": "Funky junkyard band, upbeat instrumental for a cheerful 3D platformer level: groovy electric bass, hand percussion on pots, pans and tin cans, marimba melody, light brass stabs, about 110 BPM, playful and adventurous, steady energy from start to end so it loops cleanly, no vocals.",
+  "modelName": "ElevenLabs Music v2.5",
+  "modality": "Sound",
+  "params": {
+    "prompt": "Funky junkyard band, upbeat instrumental for a cheerful 3D platformer level: groovy electric bass, hand percussion on pots, pans and tin cans, marimba melody, light brass stabs, about 110 BPM, playful and adventurous, steady energy from start to end so it loops cleanly, no vocals.",
+    "duration_seconds": 60,
+    "force_instrumental": true
+  },
+  "output": {
+    "index": 1,
+    "count": 1,
+    "generationId": "01a2a858-3aa9-7b0d-b18a-9c524903c358",
+    "format": "mp3",
+    "sha256": "bebb64c56994936ddb802e1b4d3c60300e7ff80c0a7ef5429c198ce13c3d9827"
+  },
+  "pointsCost": 27,
+  "createdAt": "2026-12-24T13:58:18.2106463+00:00"
+}

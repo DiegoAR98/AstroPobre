@@ -120,3 +120,5 @@ InitTestScene*.unity*
 /SourceArt/**/*.glb
 
 /SourceArt/Meshy/props/*/model/
+
+/UnityCliGeneratedAssets/Logs/

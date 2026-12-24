@@ -21,7 +21,9 @@ Durable notes live in the Obsidian vault page `AstroPobre.md`.
   `<name>_BaseColor.png`), placed by `LevelBuilder.Props.cs`: `Model(key, ..., fit)` sizes a model to a
   bounding box, `IslandModel` turns the Meshy island into a flat-topped mesh that is also the collider.
   A missing file falls back to the old primitive. Colliders stay simple shapes; the model is only the look.
-- Sound effects are synthesised at start-up (`Sfx.cs`); there are no audio files yet.
+- Sound effects and the music loop are Unity AI files in `Assets/Game/Audio/Resources/Audio` (`sfx_<name>.wav`,
+  `music_level.mp3`), loaded by `Sfx.cs`; a missing effect falls back to a synthesised one. Originals with prompts and
+  job ids are in `UnityCliGeneratedAssets/Generations`; the copies in `Assets` are gained to about -20 LUFS.
 
 ## Working with the Editor
 

@@ -2,11 +2,11 @@ using UnityEngine;
 
 namespace TinkerTrek
 {
-    /// <summary>Short sound effects synthesised at start-up, so the game needs no audio files.</summary>
+    /// <summary>Sound effects and music from Resources/Audio; an effect whose file is missing is synthesised instead.</summary>
     public static class Sfx
     {
         public static AudioClip Jump, Land, Hover, Spin, Stomp, Gear, Cell, Hurt, Win, Checkpoint;
-        static AudioSource source;
+        static AudioSource source, hoverSource;
         const int Rate = 44100;
 
         public static void Init(GameObject host)
@@ -14,16 +14,41 @@ namespace TinkerTrek
             source = host.AddComponent<AudioSource>();
             source.playOnAwake = false;
             source.spatialBlend = 0f;
-            Jump = Sweep("jump", 0.16f, 320f, 760f, 0.35f);
-            Land = Noise("land", 0.12f, 0.5f);
-            Hover = Sweep("hover", 0.5f, 180f, 260f, 0.22f, tremolo: 38f);
-            Spin = Sweep("spin", 0.25f, 900f, 300f, 0.3f, tremolo: 24f);
-            Stomp = Sweep("stomp", 0.14f, 200f, 620f, 0.45f);
-            Gear = Chime("gear", 0.18f, 1320f, 1980f, 0.3f);
-            Cell = Chime("cell", 0.6f, 660f, 990f, 0.4f);
-            Hurt = Sweep("hurt", 0.3f, 420f, 110f, 0.4f);
-            Checkpoint = Chime("checkpoint", 0.35f, 520f, 780f, 0.35f);
-            Win = Chime("win", 1.2f, 523f, 784f, 0.45f);
+            Jump = Load("sfx_jump") ?? Sweep("jump", 0.16f, 320f, 760f, 0.35f);
+            Land = Load("sfx_land") ?? Noise("land", 0.12f, 0.5f);
+            Hover = Load("sfx_hover") ?? Sweep("hover", 0.5f, 180f, 260f, 0.22f, tremolo: 38f);
+            Spin = Load("sfx_spin") ?? Sweep("spin", 0.25f, 900f, 300f, 0.3f, tremolo: 24f);
+            Stomp = Load("sfx_stomp") ?? Sweep("stomp", 0.14f, 200f, 620f, 0.45f);
+            Gear = Load("sfx_gear") ?? Chime("gear", 0.18f, 1320f, 1980f, 0.3f);
+            Cell = Load("sfx_cell") ?? Chime("cell", 0.6f, 660f, 990f, 0.4f);
+            Hurt = Load("sfx_hurt") ?? Sweep("hurt", 0.3f, 420f, 110f, 0.4f);
+            Checkpoint = Load("sfx_checkpoint") ?? Chime("checkpoint", 0.35f, 520f, 780f, 0.35f);
+            Win = Load("sfx_win") ?? Chime("win", 1.2f, 523f, 784f, 0.45f);
+
+            hoverSource = host.AddComponent<AudioSource>();
+            hoverSource.playOnAwake = false;
+            hoverSource.clip = Hover;
+            hoverSource.loop = Load("sfx_hover") != null; // the synthesised hover is a single burst
+            hoverSource.volume = 0.6f;
+
+            var track = Load("music_level");
+            if (track != null)
+            {
+                var music = host.AddComponent<AudioSource>();
+                music.clip = track;
+                music.loop = true;
+                music.volume = 0.3f;
+                music.Play();
+            }
+        }
+
+        static AudioClip Load(string name) => Resources.Load<AudioClip>("Audio/" + name);
+
+        /// <summary>The propeller whirr, held for as long as the hero hovers.</summary>
+        public static void SetHover(bool on)
+        {
+            if (hoverSource == null) return;
+            if (on) hoverSource.Play(); else hoverSource.Stop();
         }
 
         public static void Play(AudioClip clip, float volume = 1f)

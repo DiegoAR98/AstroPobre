@@ -42,8 +42,8 @@ namespace TinkerTrek
             motor.Jumped += () => { Kick(1.15f, 6f); Puff(6); Sfx.Play(Sfx.Jump); };
             motor.Bounced += () => { Kick(1.2f, 7f); Sfx.Play(Sfx.Stomp); };
             motor.Landed += OnLanded;
-            motor.HoverStarted += () => { Sfx.Play(Sfx.Hover); PlayerInput.Rumble(0.1f, 0f, 0.1f); if (hoverSparks) hoverSparks.Play(); };
-            motor.HoverEnded += () => { if (hoverSparks) hoverSparks.Stop(); };
+            motor.HoverStarted += () => { Sfx.SetHover(true); PlayerInput.Rumble(0.1f, 0f, 0.1f); if (hoverSparks) hoverSparks.Play(); };
+            motor.HoverEnded += () => { Sfx.SetHover(false); if (hoverSparks) hoverSparks.Stop(); };
             motor.SpinStarted += () => { Sfx.Play(Sfx.Spin); PlayerInput.Rumble(0.15f, 0.3f, 0.08f); };
         }
 

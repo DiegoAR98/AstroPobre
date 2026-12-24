@@ -1,0 +1,31 @@
+{
+  "schemaVersion": 1,
+  "generator": {
+    "name": "unity-ai",
+    "version": "0.4.0-beta.1"
+  },
+  "digitalSourceType": "trainedAlgorithmicMedia",
+  "modelId": "elevenlabs-sound-effects-v3",
+  "orgId": "2475888199424",
+  "jobId": "01a2a856-0578-742f-b884-0bee3600bbc4",
+  "assetId": "01a2a856-2629-7df4-80e6-359468936afe",
+  "approval": "limits",
+  "limitsGrantedVia": "terminal",
+  "prompt": "Small toy robot sound effect, metallic clinks, springs and servo chirps, clean, dry, no reverb. One short springy metal boing as a small robot jumps.",
+  "modelName": "ElevenLabs Sound Effects V3",
+  "modality": "Sound",
+  "params": {
+    "prompt": "Small toy robot sound effect, metallic clinks, springs and servo chirps, clean, dry, no reverb. One short springy metal boing as a small robot jumps.",
+    "duration": 0.5,
+    "output_format": "wav"
+  },
+  "output": {
+    "index": 1,
+    "count": 1,
+    "generationId": "01a2a856-0578-742f-b884-0bee3600bbc4",
+    "format": "wav",
+    "sha256": "ddf5d9b51ce1da07e741c84056acebea3b730f831ee3597f25a34c57a108fed6"
+  },
+  "pointsCost": 2,
+  "createdAt": "2026-12-24T13:55:49.8054090+00:00"
+}

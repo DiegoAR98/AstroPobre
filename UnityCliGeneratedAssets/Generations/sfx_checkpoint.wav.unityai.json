@@ -1,0 +1,31 @@
+{
+  "schemaVersion": 1,
+  "generator": {
+    "name": "unity-ai",
+    "version": "0.4.0-beta.1"
+  },
+  "digitalSourceType": "trainedAlgorithmicMedia",
+  "modelId": "elevenlabs-sound-effects-v3",
+  "orgId": "2475888199424",
+  "jobId": "01a2a858-3aa3-7f94-ac90-73e9d5aa13c2",
+  "assetId": "01a2a858-59f8-7e34-9e24-73d5a82a37ea",
+  "approval": "limits",
+  "limitsGrantedVia": "terminal",
+  "prompt": "Small toy robot sound effect, metallic clinks, springs and servo chirps, clean, dry, no reverb. A warm two-note rising metal chime with a soft click as a checkpoint lamp switches on.",
+  "modelName": "ElevenLabs Sound Effects V3",
+  "modality": "Sound",
+  "params": {
+    "prompt": "Small toy robot sound effect, metallic clinks, springs and servo chirps, clean, dry, no reverb. A warm two-note rising metal chime with a soft click as a checkpoint lamp switches on.",
+    "duration": 1,
+    "output_format": "wav"
+  },
+  "output": {
+    "index": 1,
+    "count": 1,
+    "generationId": "01a2a858-3aa3-7f94-ac90-73e9d5aa13c2",
+    "format": "wav",
+    "sha256": "f7abb324e3bc19b7107803dbe2ec03c855bda1b0c45bfb880819efd2177f87de"
+  },
+  "pointsCost": 2,
+  "createdAt": "2026-12-24T13:58:13.8627618+00:00"
+}

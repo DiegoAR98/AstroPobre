@@ -148,7 +148,7 @@ crate, above.
 ## Known gaps
 
 - Animation: idle and run are real clips; the air pose is the run clip held mid-stride, and hover, spin and landing have no clips of their own (they use squash, lean and rotation). The propeller on the model does not spin. The enemy slides without moving its legs.
-- Sound is synthesised beeps and noise. There is no music.
+- Sound (2026-12-24): 10 effects and one 60 s music loop generated with Unity AI (ElevenLabs Sound Effects V3 and Music v2.5), style "toy robot, metallic" and "funky junkyard band", chosen by the owner. Effects are loudness-matched copies (about -20 LUFS) in `Assets/Game/Audio/Resources/Audio`; originals, prompts and job ids are in `UnityCliGeneratedAssets/Generations`. The hover whirr loops while hovering. Checked by measurement (length, clipping, loudness) and in Play Mode; only the jump pilot was listened to by the owner, the rest has not been judged by ear. The music file ends with 0.19 s of silence, so the loop point may be audible.
 - One level, one enemy type, no health (any hit returns you to the last checkpoint), no saving.
 - HUD uses Unity's built-in font and plain round icons.
 
@@ -156,7 +156,7 @@ crate, above.
 
 | # | What | How | Why |
 |---|---|---|---|
-| 1 | Sound set and one music loop | Unity AI (1,000 points unused) | Still synthesised beeps, no music |
+| 1 | Listen to the sound set and music in play; redo any that do not fit | Unity AI (about 2 credits an effect, 27 a track) | Generated 2026-12-24, judged by measurement only |
 | 2 | Hero air clips (jump, fall, land) | Text-to-motion on Meshy, or a platformer animation set | The library has no upright falling loop; the one tried was a skydiving pose |
 | 3 | Moving scenery: spinning windmill and propellers, walking bug legs | Split or rig the models | Nothing in the scenery moves |
 | 4 | Grass detail and better clouds | Meshy or shader work | The two plainest things left on screen |
@@ -172,4 +172,4 @@ with a controller, Unity CLI updated to 1.4.0 and the AI plugin to 0.4.0-beta.1,
 
 ## Spend
 
-Meshy: 398 credits in total (1,500 to 1,102). First session 35; art pass 363 of the 500 ceiling: 15 concept images 135, 15 models 225, one air clip 3 that was not used. Unity AI: 0 points. Nothing bought.
+Meshy: 398 credits in total (1,500 to 1,102). First session 35; art pass 363 of the 500 ceiling: 15 concept images 135, 15 models 225, one air clip 3 that was not used. Unity AI: 47 credits (1,000 to 953): 10 sound effects at 2 each, one music track 27. Nothing bought.

@@ -31,6 +31,7 @@ namespace TinkerTrek.EditorTools
 
             MakeMaterials();
             TuneRenderPipeline();
+            TuneAudio();
 
             var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
             world = new GameObject("World").transform;
@@ -189,6 +190,20 @@ namespace TinkerTrek.EditorTools
         }
 
         // ---------- rendering ----------
+
+        /// <summary>The music stays compressed in memory, at a quality that keeps the web download small.</summary>
+        static void TuneAudio()
+        {
+            var importer = AssetImporter.GetAtPath("Assets/Game/Audio/Resources/Audio/music_level.mp3") as AudioImporter;
+            if (importer == null) return;
+            var s = importer.defaultSampleSettings;
+            if (s.loadType == AudioClipLoadType.CompressedInMemory && s.quality == 0.5f) return;
+            s.loadType = AudioClipLoadType.CompressedInMemory;
+            s.compressionFormat = AudioCompressionFormat.Vorbis;
+            s.quality = 0.5f;
+            importer.defaultSampleSettings = s;
+            importer.SaveAndReimport();
+        }
 
         static void TuneRenderPipeline()
         {
