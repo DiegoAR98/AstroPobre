@@ -14,13 +14,13 @@ characters or levels.
 
 | Area | State |
 |---|---|
-| Playable loop (title, collect 5 power cells, light the beacon, win, restart) | Built and tested |
+| Playable loop (title, collect 7 power cells, light the beacon, win, restart) | Built and tested |
 | Game rules (2026-12-24 finishing pass) | 3 hearts, a hit costs one and knocks the hero up with 1.5 s of safety, 20 gears win one back; pause menu (resume, restart, music and sound volume); saved best time; on-screen hints at each new idea; a spiked bug that only a spin beats |
 | Movement (run, jump, hover, spin, stomp, moving platforms) | Built, tuned from research, measured by tests |
 | Camera | Built; not judged by a person yet |
 | Hero | Meshy model, rigged; idle, run, jump (scrubbed by vertical speed) and a win celebration clip |
-| Level 1 "Scrapyard Skies" | 8 islands in 11 sections, 53 gears, 5 cells, 7 enemies, 3 moving platforms, 7 checkpoints, 3 bounce pads, 4 crumbling slabs, a sweeper hazard and 3 breakable crates (2026-12-24 extension). The spring pads and the sweeper are Meshy models; the crumbling slabs and crates reuse earlier ones |
-| Automated tests | 7 Edit Mode + 32 Play Mode, all passing |
+| Level 1 "Scrapyard Skies" | 11 islands in 15 sections, 63 gears, 7 cells, 8 enemies, 3 moving platforms, 9 checkpoints, three puzzle sections added on 2026-12-24 (a timed bridge woken by a plate, three bells to ring in order beside a sweeper, red and blue platforms swapped by plates), 3 bounce pads, 4 crumbling slabs, a sweeper hazard and 3 breakable crates (2026-12-24 extension). The spring pads and the sweeper are Meshy models; the crumbling slabs and crates reuse earlier ones |
+| Automated tests | 7 Edit Mode + 35 Play Mode, all passing |
 | Windows build | Built, starts cleanly (headless smoke run) |
 | Browser build | Built (31 MB), own full-window page with title and controls while loading. Checked in Chrome on 2026-12-24: loads, starts, pause menu works with the keyboard, no console errors, 144 frames a second at 3841x1836 on the owner's PC |
 | Played by a person with a controller | Windows build: done by the owner, "feels really good so far". **Browser build with a controller: not done yet** |
@@ -152,6 +152,8 @@ crate, above.
 - Animation: idle, run, jump and the win celebration are real clips; hover, spin and landing have no clips of their own (they use squash, lean and rotation). The propeller on the model does not spin. The enemy waddles (rocks and hops) but its legs do not move.
 - Sound (2026-12-24): 10 effects and one 60 s music loop generated with Unity AI (ElevenLabs Sound Effects V3 and Music v2.5), style "toy robot, metallic" and "funky junkyard band", chosen by the owner. Effects are loudness-matched copies (about -20 LUFS) in `Assets/Game/Audio/Resources/Audio`; originals, prompts and job ids are in `UnityCliGeneratedAssets/Generations`. The hover whirr loops while hovering. Checked by measurement (length, clipping, loudness) and in Play Mode; only the jump pilot was listened to by the owner, the rest has not been judged by ear. The music file ends with 0.19 s of silence, so the loop point may be audible.
 - Movement and camera were slowed on 2026-12-24 at the owner's request (run 6 to 5 m/s, longer acceleration and turn, slower jump arc with the same height and reach, gentler camera); not yet played by the owner. The new sections are covered by Play Mode tests for each piece and for both bounce-pad jumps, but nobody has played the whole route from start to beacon.
+- The length of a run has not been timed by a person: the target is about five minutes, and the puzzle sections were sized by distance, not by play. The 7.5 s of the timed bridge is an estimate.
+- The puzzle pieces (plates, coloured slabs, bells) are plain shapes, not Meshy models.
 - One level. Saving covers the best time and the two volumes only; there is no level select or progress save because there is one level.
 - The hearts on the HUD are plain red discs, not heart shapes.
 - HUD uses Unity's built-in font and plain round icons.

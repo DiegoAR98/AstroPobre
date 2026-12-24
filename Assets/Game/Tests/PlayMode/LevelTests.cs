@@ -63,13 +63,13 @@ namespace TinkerTrek.Tests
         }
 
         [UnityTest]
-        public IEnumerator Level_HasFiveCells_AndCountsItsGears()
+        public IEnumerator Level_HasSevenCells_AndCountsItsGears()
         {
             var gm = GameManager.Instance;
             int gears = 0, cells = 0;
             foreach (var p in Object.FindObjectsByType<Pickup>(FindObjectsInactive.Include))
                 if (p.isCell) cells++; else gears++;
-            Assert.AreEqual(5, cells);
+            Assert.AreEqual(7, cells);
             Assert.AreEqual(gm.cellsNeeded, cells);
             Assert.AreEqual(gm.GearsTotal, gears);
             Assert.Greater(gears, 15);
@@ -391,6 +391,76 @@ namespace TinkerTrek.Tests
             frame.pauseDown = false;
             for (int i = 0; i < 2000 && bounces == 0; i++) yield return null;
             Assert.AreEqual(1, bounces, "and the pad throws the hero once after resuming");
+        }
+
+        [UnityTest]
+        public IEnumerator TimedPlate_WakesTheBridge_ThenItGoes()
+        {
+            var gm = GameManager.Instance;
+            gm.Begin();
+            foreach (var b in Object.FindObjectsByType<RustBug>()) b.enabled = false;
+            var plate = System.Array.Find(Object.FindObjectsByType<Plate>(), p => p.holdSeconds > 0f);
+            Assert.IsFalse(plate.on[0].solid, "the bridge starts as a ghost");
+            gm.player.Teleport(plate.transform.position + Vector3.up * 0.1f, Quaternion.identity);
+            for (int i = 0; i < 600 && !plate.on[0].solid; i++) yield return null;
+            Assert.IsTrue(plate.on[0].solid);
+            Assert.IsTrue(plate.on[0].GetComponent<Collider>().enabled);
+            yield return Wait(plate.holdSeconds + 0.5f);
+            Assert.IsFalse(plate.on[0].solid, "and is gone after its time, with the hero still on the plate");
+        }
+
+        [UnityTest]
+        public IEnumerator SwapPlates_ShareTheirState_AndSwapBack()
+        {
+            var gm = GameManager.Instance;
+            gm.Begin();
+            var plates = System.Array.FindAll(Object.FindObjectsByType<Plate>(), p => p.holdSeconds == 0f);
+            Assert.AreEqual(2, plates.Length);
+            var blue = plates[0].on[0];
+            var red = plates[0].off[0];
+            Assert.IsTrue(red.solid && !blue.solid, "red is solid at the start");
+
+            gm.player.Teleport(plates[0].transform.position + Vector3.up * 0.1f, Quaternion.identity);
+            for (int i = 0; i < 600 && !blue.solid; i++) yield return null;
+            Assert.IsTrue(blue.solid && !red.solid, "the first plate swaps them");
+
+            gm.player.Teleport(plates[1].transform.position + Vector3.up * 0.1f, Quaternion.identity);
+            for (int i = 0; i < 600 && blue.solid; i++) yield return null;
+            Assert.IsTrue(red.solid && !blue.solid, "the other plate swaps them back");
+        }
+
+        [UnityTest]
+        public IEnumerator Bells_OpenTheBridge_OnlyInOrder()
+        {
+            var gm = GameManager.Instance;
+            gm.Begin();
+            foreach (var s in Object.FindObjectsByType<Sweeper>()) s.enabled = false;
+            var bells = Object.FindAnyObjectByType<BellLock>();
+
+            yield return Ring(gm, bells, 1);
+            Assert.AreEqual(0, bells.Progress, "the second bell first does nothing");
+            yield return Ring(gm, bells, 0);
+            Assert.AreEqual(1, bells.Progress);
+            yield return Ring(gm, bells, 2);
+            Assert.AreEqual(0, bells.Progress, "a wrong bell puts them out");
+            Assert.IsFalse(bells.opens[0].solid);
+
+            for (int i = 0; i < 3; i++) yield return Ring(gm, bells, i);
+            Assert.IsTrue(bells.Solved);
+            Assert.IsTrue(bells.opens[0].solid, "the right order makes the bridge solid");
+        }
+
+        IEnumerator Ring(GameManager gm, BellLock bells, int index)
+        {
+            for (int i = 0; i < 600 && gm.player.Spinning; i++) yield return null;
+            Vector3 bell = bells.bells[index].position;
+            Vector3 inward = (new Vector3(6.5f, bell.y, 141f) - bell).normalized;
+            gm.player.Teleport(bell + inward * 0.9f + Vector3.up * 0.1f, Quaternion.identity);
+            yield return null;
+            frame.spinDown = true; // held until the cooldown of the spin before lets it start
+            for (int i = 0; i < 600 && !gm.player.Spinning; i++) yield return null;
+            frame.spinDown = false;
+            for (int i = 0; i < 600 && gm.player.Spinning; i++) yield return null;
         }
     }
 }

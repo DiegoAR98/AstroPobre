@@ -127,7 +127,66 @@ namespace TinkerTrek.EditorTools
             CheckpointAt(new Vector3(3.4f, 20f, 113.6f), 0f);
             Bug(new Vector3(4f, 20f, 116.5f), new Vector3(5f, 0f, 0f));
             Bug(new Vector3(9f, 20f, 118.5f), new Vector3(-5f, 0f, 0f), true);
-            BeaconAt(new Vector3(6.5f, 20f, 120.6f));
+
+            // 12. Quick bridge: a plate at the back of the summit wakes a bridge for a few seconds
+            var yellow = Lit("PhaseYellow", new Color(1f, 0.78f, 0.2f), 0.4f, 0f, new Color(1f, 0.7f, 0.1f) * 0.4f);
+            var yellowGhost = Ghost("PhaseYellowGhost", new Color(1f, 0.78f, 0.2f));
+            var quick = new PhaseBlock[3];
+            for (int i = 0; i < 3; i++)
+                quick[i] = Slab(new Vector3(6.5f, 20.05f, 124.75f + 4.5f * i), new Vector3(2.6f, 0.4f, 4.5f), yellow, yellowGhost, false);
+            PlateAt(new Vector3(6.5f, 20f, 113.6f), yellow, quick, new PhaseBlock[0], 7.5f);
+            Hint(new Vector3(6.5f, 20f, 113.6f), 2.4f, "The yellow plate wakes the bridge, but not for long. Clear your way first.");
+            GearLine(new Vector3(6.5f, 20.8f, 125f), new Vector3(0f, 0f, 3f), 4);
+
+            // 13. Bell lock: ring three bells in the right order while a sweeper turns
+            Island("Yard", new Vector3(6.5f, 20f, 141f), new Vector3(11f, 7f, 11f));
+            CheckpointAt(new Vector3(3f, 20f, 137.3f), 0f);
+            SweeperAt(new Vector3(6.5f, 20f, 141f), 3.3f, 60f, 1, 1.4f);
+            var green = Lit("PhaseGreen", new Color(0.3f, 0.85f, 0.4f), 0.4f, 0f, new Color(0.2f, 0.9f, 0.3f) * 0.4f);
+            var greenGhost = Ghost("PhaseGreenGhost", new Color(0.3f, 0.85f, 0.4f));
+            var locked = new PhaseBlock[3];
+            for (int i = 0; i < 3; i++)
+                locked[i] = Slab(new Vector3(6.5f, 20f, 149f + 3.5f * i), new Vector3(2.5f, 0.4f, 2.5f), green, greenGhost, false);
+            BellLockAt(new[] { new Vector3(6.5f, 20f, 145f), new Vector3(10.2f, 20f, 143.5f), new Vector3(2.8f, 20f, 143.5f) }, locked);
+            Hint(new Vector3(6.5f, 20f, 137f), 2.6f, "Spin into the bells, fewest dots first. A wrong bell puts them all out.");
+            Cell(new Vector3(6.5f, 21f, 152.5f));
+            Tree(new Vector3(10.6f, 20f, 137.4f), 1f, leafB);
+
+            // 14. Red and blue: a plate swaps which colour is solid. The cell needs a detour and a swap back
+            Island("Fork", new Vector3(6.5f, 20f, 162f), new Vector3(7f, 6f, 7f));
+            CheckpointAt(new Vector3(4.6f, 20f, 160f), 0f);
+            var red = Lit("PhaseRed", new Color(0.95f, 0.3f, 0.3f), 0.4f, 0f, new Color(1f, 0.2f, 0.2f) * 0.4f);
+            var redGhost = Ghost("PhaseRedGhost", new Color(0.95f, 0.3f, 0.3f));
+            var blue = Lit("PhaseBlue", new Color(0.3f, 0.5f, 1f), 0.4f, 0f, new Color(0.2f, 0.4f, 1f) * 0.4f);
+            var blueGhost = Ghost("PhaseBlueGhost", new Color(0.3f, 0.5f, 1f));
+            var size = new Vector3(2.5f, 0.4f, 2.5f);
+            var reds = new[]
+            {
+                Slab(new Vector3(12.5f, 20f, 162f), size, red, redGhost, true),
+                Slab(new Vector3(16f, 20f, 162f), size, red, redGhost, true),
+                Slab(new Vector3(19.5f, 20f, 162f), size, red, redGhost, true),
+            };
+            var blues = new[]
+            {
+                Slab(new Vector3(6.5f, 20f, 168f), size, blue, blueGhost, false),
+                Slab(new Vector3(6.5f, 20f, 171.5f), size, blue, blueGhost, false),
+                Slab(new Vector3(6.5f, 20f, 175f), size, blue, blueGhost, false),
+                Slab(new Vector3(24f, 21.5f, 167f), size, blue, blueGhost, false),
+                Slab(new Vector3(24f, 23f, 170.5f), size, blue, blueGhost, false),
+            };
+            PlateAt(new Vector3(6.5f, 20f, 163.5f), metal, blues, reds, 0f);
+            Block("SwapStone", new Vector3(24f, 20f, 162f), new Vector3(4f, 1f, 4f), stone);
+            PlateAt(new Vector3(24f, 20f, 161.4f), metal, blues, reds, 0f);
+            Cell(new Vector3(24f, 24f, 170.5f));
+            Hint(new Vector3(6.5f, 20f, 161f), 2.6f, "A plate swaps red and blue. You can step on it again.");
+            GearLine(new Vector3(12.5f, 20.8f, 162f), new Vector3(3.5f, 0f, 0f), 3);
+            GearLine(new Vector3(6.5f, 20.8f, 168f), new Vector3(0f, 0f, 3.5f), 3);
+
+            // 15. The crown: the beacon
+            Island("Crown", new Vector3(6.5f, 20f, 182f), new Vector3(9f, 7f, 9f));
+            Bug(new Vector3(4f, 20f, 181f), new Vector3(5f, 0f, 0f), true);
+            BeaconAt(new Vector3(6.5f, 20f, 184.6f));
+            Tree(new Vector3(3.2f, 20f, 184.6f), 1f, leaf);
             Tree(new Vector3(10.4f, 20f, 114f), 1.1f, leaf);
 
             // Scenery with no collision
@@ -307,6 +366,74 @@ namespace TinkerTrek.EditorTools
         }
 
         /// <summary>A crate a spin smashes open; the gears inside count towards the level total.</summary>
+        /// <summary>A see-through version of a colour, for a block that is not there yet.</summary>
+        static Material Ghost(string name, Color color)
+        {
+            color.a = 0.22f;
+            var m = Lit(name, color, 0.2f);
+            m.SetFloat("_Surface", 1f);
+            m.SetFloat("_Blend", 0f);
+            m.SetFloat("_SrcBlend", (float)UnityEngine.Rendering.BlendMode.SrcAlpha);
+            m.SetFloat("_DstBlend", (float)UnityEngine.Rendering.BlendMode.OneMinusSrcAlpha);
+            m.SetFloat("_ZWrite", 0f);
+            m.EnableKeyword("_SURFACE_TYPE_TRANSPARENT");
+            m.SetOverrideTag("RenderType", "Transparent");
+            m.renderQueue = (int)UnityEngine.Rendering.RenderQueue.Transparent;
+            return m;
+        }
+
+        static PhaseBlock Slab(Vector3 top, Vector3 size, Material solid, Material ghost, bool startSolid)
+        {
+            var go = Prim(PrimitiveType.Cube, "PhaseSlab", world, top + Vector3.down * (size.y * 0.5f), size, startSolid ? solid : ghost, true);
+            go.GetComponent<Collider>().enabled = startSolid;
+            go.GetComponent<Renderer>().shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            var block = go.AddComponent<PhaseBlock>();
+            block.solidMat = solid;
+            block.ghostMat = ghost;
+            block.solid = startSolid;
+            return block;
+        }
+
+        static void PlateAt(Vector3 at, Material capMat, PhaseBlock[] on, PhaseBlock[] off, float holdSeconds)
+        {
+            var root = new GameObject("Plate").transform;
+            root.SetParent(world, false);
+            root.position = at;
+            Prim(PrimitiveType.Cylinder, "Rim", root, new Vector3(0f, 0.02f, 0f), new Vector3(2f, 0.02f, 2f), dark, false);
+            var plate = root.gameObject.AddComponent<Plate>();
+            plate.cap = Prim(PrimitiveType.Cylinder, "Cap", root, new Vector3(0f, 0.06f, 0f), new Vector3(1.6f, 0.04f, 1.6f), capMat, false).transform;
+            plate.on = on;
+            plate.off = off;
+            plate.holdSeconds = holdSeconds;
+        }
+
+        /// <summary>Bells in the order they must be rung; each shows its place as a row of dots.</summary>
+        static void BellLockAt(Vector3[] bells, PhaseBlock[] opens)
+        {
+            var root = new GameObject("BellLock").transform;
+            root.SetParent(world, false);
+            root.position = bells[0];
+            var off = Lit("BellOff", new Color(0.75f, 0.6f, 0.25f), 0.7f, 0.8f);
+            var lit = Lit("BellLit", new Color(1f, 0.85f, 0.3f), 0.7f, 0.2f, new Color(1f, 0.8f, 0.2f) * 2.5f);
+            var lockComp = root.gameObject.AddComponent<BellLock>();
+            lockComp.bells = new Transform[bells.Length];
+            lockComp.lamps = new Renderer[bells.Length];
+            lockComp.litMat = lit;
+            lockComp.offMat = off;
+            lockComp.opens = opens;
+            for (int i = 0; i < bells.Length; i++)
+            {
+                var bell = new GameObject("Bell" + (i + 1)).transform;
+                bell.SetParent(root, false);
+                bell.position = bells[i];
+                Prim(PrimitiveType.Cylinder, "Post", bell, new Vector3(0f, 0.55f, 0f), new Vector3(0.22f, 0.55f, 0.22f), dark, true);
+                lockComp.lamps[i] = Prim(PrimitiveType.Sphere, "Head", bell, new Vector3(0f, 1.35f, 0f), Vector3.one * 0.75f, off, false).GetComponent<Renderer>();
+                for (int d = 0; d <= i; d++)
+                    Prim(PrimitiveType.Sphere, "Dot", bell, new Vector3((d - i * 0.5f) * 0.32f, 2.05f, 0f), Vector3.one * 0.24f, gold, false);
+                lockComp.bells[i] = bell;
+            }
+        }
+
         static void BreakCrate(Vector3 at, int gears)
         {
             var size = Vector3.one * 1.4f;
