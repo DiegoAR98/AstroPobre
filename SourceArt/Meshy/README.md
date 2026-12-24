@@ -62,6 +62,8 @@ folders (`props/<name>/model/`) are not committed; the FBX and a reduced texture
 | `chimney` | `01a2a930-4db5-719a-89a8-2548f850be4c` | `01a2a932-c9df-77bf-b02d-098022e38587` |
 | `ingot_stack` | `01a2a930-530c-739a-88f0-e5e94d69e903` | `01a2a932-d27c-72b1-90f8-09ddbefea30a` |
 | `pipe_cluster` | `01a2a930-58e8-7635-af82-576dd88a93b9` | `01a2a932-dd06-74a9-8400-86289597e4a0` |
+| `valve` | `01a2a98c-1c32-71c4-9d94-72e17312cdc1` | `01a2a991-8031-7610-9bff-f43871d7f012` |
+| `ingot_cart` | `01a2a98c-228a-71d6-aec9-b5e0e8d2f16e` | `01a2a991-8a0e-7261-aee0-b4a15dfa8268` |
 
 The spring pad and the two sweeper parts (72 credits) were added with the finishing pass; the bell and the white
 puzzle tile (48 credits) after the owner's first play of the published game. The tile is white on purpose:
@@ -69,8 +71,10 @@ the builder tints it red, blue, yellow, green or violet through the material. Th
 (48 credits) replace the one-piece `windmill` so that the rotor can turn; the rotor concept used a straight
 front view instead of the three-quarter view in STYLE. The bug is built from parts (72 credits): a body
 without legs, a spiked body, and one leg used six times and moved by `RustBug`, because Meshy rigs only
-humanoids. The one-piece `rust_bug` stays as the fallback. The last seven (168 credits) are the scenery and
-pieces of level 2, Furnace Night.
+humanoids. The one-piece `rust_bug` stays as the fallback. Seven more (168 credits) are the scenery and
+pieces of level 2, Furnace Night. The valve wheel and the ingot cart (48 credits) came with its puzzles:
+the cart is plain grey on purpose, and its texture in `Assets` is made fully grey (512 px, contrast
+stretched) so that the builder can paint one model red, yellow and blue through the material.
 
 Every concept prompt is the subject from `props/prompts.tsv`, then this style line:
 "Stylized cartoon video game asset, chunky toy-like shapes, hand-painted look, saturated cheerful colours.

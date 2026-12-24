@@ -13,8 +13,14 @@ Durable notes live in the Obsidian vault page `AstroPobre.md`.
   `Level01.unity` (Scrapyard Skies, day) and `Level02.unity` (Furnace Night). The title chooses the level with
   left and right; a win goes on to the next level (`GameManager.SkipTitle`). Change the builder and run it again; never hand-edit the scene.
 - Layout lives in `LevelBuilder.Level.cs` (level 1) and `LevelBuilder.Level2.cs` (level 2, with its own pieces:
-  `Conveyor` (`ConveyorAt`), `SteamVent` (`VentAt`), `FlameJet` (`FlameRow`), `HurtZone` (`MoltenAt`), iron walkways (`Iron`)). Reach to design gaps with: a full jump clears about 4 m, a jump
-  plus hover about 9 m, a jump climbs 2.2 m. Islands have rounded corners: keep things 1.5 m inside the box.
+  `Conveyor` (`ConveyorAt`), `SteamVent` (`VentAt`), `FlameJet` (`FlameRow`), `HurtZone` (`MoltenAt`), iron walkways (`Iron`),
+  and its puzzles: `PipeGrid` (`PipeGridAt`, `PipeOutlet`: plates turned by a spin until steam reaches a vent or wakes a bridge),
+  `Valve` and `Boiler` (`ValveAt`, `BoilerAt`: vents that share one boiler, so each blows higher the fewer are open),
+  `CartYard` (`CartYardAt`: carts pushed along rails onto the plates of their colour, with a wheel that sets them back)).
+  Reach to design gaps with: a full jump clears about 4 m, a jump plus hover about 9 m, a jump climbs 2.2 m; a vent
+  throws to its `height` above the vent, and the hover with the spin's pop adds about 0.6 m to any of these.
+  A hit only costs a heart, so burners and slag never close a way: only a gap or a height does.
+  Islands have rounded corners: keep things 1.5 m inside the box.
 - Challenge pieces (`Runtime/World`): `BouncePad` (`Pad`), `CrumblePlatform` (`Crumble`), `Sweeper` (`SweeperAt`),
   `Breakable` (`BreakCrate`), `HintZone` (`Hint`), puzzle pieces `PhaseBlock` (`Slab`: solid or ghost), `Plate` (`PlateAt`: swaps, flips or times slabs), `BellLock` (`BellLockAt`) and `ArenaLock` (bridge wakes when its bugs are gone), next to bugs (plain, or spiked: spin only), moving platforms and checkpoints. Each new idea gets its own section
   with a checkpoint before it. The builder counts gears and cells; every cell is needed at the beacon.

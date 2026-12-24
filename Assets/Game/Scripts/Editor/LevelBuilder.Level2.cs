@@ -8,10 +8,12 @@ namespace TinkerTrek.EditorTools
     /// Level 2, Furnace Night: the same hero and rules on dark foundry islands. New pieces: belts that
     /// carry the hero (<see cref="Conveyor"/>), vents that throw them up in bursts (<see cref="SteamVent"/>),
     /// burners that fire in beats (<see cref="FlameJet"/>) and pools of slag (<see cref="HurtZone"/>).
+    /// Its puzzles run on steam and iron: pipe plates to turn (<see cref="PipeGrid"/>), valves on one shared
+    /// boiler (<see cref="Valve"/>, <see cref="Boiler"/>) and carts to shunt onto their plates (<see cref="CartYard"/>).
     /// </summary>
     public static partial class LevelBuilder
     {
-        static Material iron, slagTop, molten, arrowMat, steamMat, fireMat;
+        static Material iron, slagTop, molten, arrowMat, steamMat, fireMat, pipeDry, pipeLive;
 
         static Material NightRock()
         {
@@ -29,6 +31,8 @@ namespace TinkerTrek.EditorTools
             molten = Lit("Molten", new Color(1f, 0.4f, 0.08f), 0.6f, 0f, new Color(1f, 0.22f, 0.02f) * 1.6f);
             molten.SetTexture("_BaseMap", Mottle("Molten", 93, 0.5f));
             molten.SetTexture("_EmissionMap", Mottle("Molten", 93, 0.5f));
+            pipeDry = Lit("PipeDry", new Color(0.62f, 0.37f, 0.22f), 0.6f, 0.7f);
+            pipeLive = Lit("PipeLive", new Color(0.8f, 0.32f, 0.12f), 0.6f, 0.3f, new Color(1f, 0.26f, 0.04f) * 0.8f);
             var dot = SoftDot();
             steamMat = Particle("Steam", dot, new Color(0.9f, 0.95f, 1f, 0.5f));
             fireMat = Particle("Fire", dot, new Color(1.6f, 0.42f, 0.06f, 0.9f));
@@ -203,6 +207,216 @@ namespace TinkerTrek.EditorTools
             Glow(m, new Vector3(0f, height * 0.35f, height * 0.45f), new Color(1f, 0.5f, 0.2f), 9f, 7f);
         }
 
+        /// <summary>A pipe between two points in the space of <paramref name="parent"/>, with a flange at its far end.</summary>
+        static Renderer[] Pipe(Transform parent, Vector3 from, Vector3 to, Material mat)
+        {
+            Vector3 d = to - from;
+            var turn = Quaternion.FromToRotation(Vector3.up, d.normalized);
+            var pipe = Prim(PrimitiveType.Cylinder, "Pipe", parent, (from + to) * 0.5f, new Vector3(0.26f, d.magnitude * 0.5f, 0.26f), mat, false);
+            var flange = Prim(PrimitiveType.Cylinder, "Flange", parent, to - d.normalized * 0.05f, new Vector3(0.44f, 0.05f, 0.44f), mat, false);
+            var both = new[] { pipe.GetComponent<Renderer>(), flange.GetComponent<Renderer>() };
+            foreach (var r in both)
+            {
+                r.transform.localRotation = turn;
+                r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            }
+            return both;
+        }
+
+        /// <summary>
+        /// Pipe plates to turn. <paramref name="shape"/> gives the openings of each plate before any turn and
+        /// <paramref name="turns"/> its quarter turns at the start, both row by row from the south-west plate,
+        /// which lies at <paramref name="origin"/>. Steam comes in through one side of one plate.
+        /// </summary>
+        static PipeGrid PipeGridAt(Vector3 origin, int width, int depth, int[] shape, int[] turns, int sourceCell, int sourceSide)
+        {
+            const float pitch = 2.2f, lift = 0.13f;
+            var root = new GameObject("PipeGrid").transform;
+            root.SetParent(world, false);
+            root.position = origin;
+            var grid = root.gameObject.AddComponent<PipeGrid>();
+            grid.width = width;
+            grid.depth = depth;
+            grid.pitch = pitch;
+            grid.shape = shape;
+            grid.turns = turns;
+            grid.sourceCell = sourceCell;
+            grid.sourceSide = sourceSide;
+            grid.liveMat = pipeLive;
+            grid.dryMat = pipeDry;
+            grid.plates = new Transform[shape.Length];
+            for (int i = 0; i < shape.Length; i++)
+            {
+                var at = new Vector3(i % width, 0f, i / width) * pitch;
+                Prim(PrimitiveType.Cube, "Bed", root, at + Vector3.up * 0.02f, new Vector3(pitch - 0.12f, 0.04f, pitch - 0.12f), dark, false);
+                // The disc does not show its turn, so it stays out of the part that turns and keeps its colour
+                Prim(PrimitiveType.Cylinder, "Disc", root, at + Vector3.up * 0.05f, new Vector3(pitch - 0.4f, 0.012f, pitch - 0.4f), iron, false);
+                var plate = new GameObject("Plate" + i).transform;
+                plate.SetParent(root, false);
+                plate.localPosition = at;
+                plate.localRotation = Quaternion.Euler(0f, turns[i] * 90f, 0f);
+                grid.plates[i] = plate;
+                if (shape[i] == 0) continue;
+                Prim(PrimitiveType.Sphere, "Hub", plate, Vector3.up * lift, Vector3.one * 0.44f, pipeDry, false);
+                for (int side = 0; side < 4; side++)
+                    if ((shape[i] & (1 << side)) != 0)
+                        Pipe(plate, Vector3.up * lift, Quaternion.Euler(0f, side * 90f, 0f) * Vector3.forward * (pitch * 0.5f) + Vector3.up * lift, pipeDry);
+            }
+            return grid;
+        }
+
+        /// <summary>Steam leaving one side of one plate: it drives a vent or wakes blocks. The fixed pipe runs on to <paramref name="runTo"/>.</summary>
+        static void PipeOutlet(PipeGrid grid, int cell, int side, SteamVent vent, PhaseBlock[] opens, Vector3 runTo)
+        {
+            Vector3 dir = side == PipeMath.North ? Vector3.forward : side == PipeMath.East ? Vector3.right : side == PipeMath.South ? Vector3.back : Vector3.left;
+            Vector3 from = grid.transform.position + new Vector3(cell % grid.width, 0f, cell / grid.width) * grid.pitch + dir * (grid.pitch * 0.5f);
+            from.y = runTo.y;
+            if (vent != null) vent.open = false;
+            var all = new System.Collections.Generic.List<PipeGrid.Outlet>(grid.outlets);
+            all.Add(new PipeGrid.Outlet { cell = cell, side = side, vent = vent, opens = opens, run = Pipe(world, from, runTo, pipeDry) });
+            grid.outlets = all.ToArray();
+        }
+
+        /// <summary>A valve wheel for a vent: on the ground, or with <paramref name="pole"/> that far above it.</summary>
+        static void ValveAt(Vector3 ground, SteamVent vent, float pole = 0f)
+        {
+            var valve = Wheel(ground, pole).gameObject.AddComponent<Valve>();
+            valve.vent = vent;
+            if (pole > 0f) valve.reach = 0.7f; // from the middle of the vent beside the pole
+            valve.wheel = valve.transform.Find("Wheel");
+        }
+
+        /// <summary>A hand wheel on its stand; the returned object sits at the middle of the wheel, and its child "Wheel" is what turns.</summary>
+        static Transform Wheel(Vector3 ground, float pole = 0f)
+        {
+            const float tall = 1.1f, grip = tall * 0.85f; // the wheel is near the top of the model
+            var root = new GameObject("Valve").transform;
+            root.SetParent(world, false);
+            root.position = ground + Vector3.up * (pole + grip);
+            if (pole > 0f)
+            {
+                Prim(PrimitiveType.Cylinder, "Pole", root, Vector3.down * (grip + pole * 0.5f), new Vector3(0.26f, pole * 0.5f, 0.26f), iron, false);
+                Prim(PrimitiveType.Cylinder, "Foot", root, Vector3.down * (grip + pole - 0.06f), new Vector3(0.8f, 0.06f, 0.8f), iron, false);
+            }
+            else
+            {
+                var body = root.gameObject.AddComponent<CapsuleCollider>();
+                body.radius = 0.5f;
+                body.height = tall + 0.1f;
+                body.center = Vector3.down * (grip - tall * 0.5f);
+            }
+            var wheel = Model("valve", "Wheel", root, Vector3.down * grip, new Vector3(0f, tall, 0f));
+            if (wheel == null)
+            {
+                wheel = new GameObject("Wheel").transform;
+                wheel.SetParent(root, false);
+                wheel.localPosition = Vector3.down * grip;
+                Prim(PrimitiveType.Cylinder, "Stand", wheel, Vector3.up * (grip * 0.5f), new Vector3(0.22f, grip * 0.5f, 0.22f), dark, false);
+                Prim(PrimitiveType.Cube, "Spokes", wheel, Vector3.up * grip, new Vector3(1f, 0.1f, 0.14f), molten, false);
+                Prim(PrimitiveType.Cube, "Spokes", wheel, Vector3.up * grip, new Vector3(0.14f, 0.1f, 1f), molten, false);
+            }
+            return root;
+        }
+
+        /// <summary>One boiler behind these vents: they blow all the time, harder the fewer are open. Three lamps by each show how hard.</summary>
+        static void BoilerAt(SteamVent[] vents, float[] limit)
+        {
+            var go = new GameObject("Boiler");
+            go.transform.SetParent(world, false);
+            var boiler = go.AddComponent<Boiler>();
+            boiler.vents = vents;
+            boiler.limit = limit;
+            boiler.lampOn = Lit("PressureLamp", new Color(0.2f, 0.8f, 0.9f), 0.8f, 0f, new Color(0.15f, 0.85f, 1f) * 1.3f);
+            boiler.lampOff = dark;
+            boiler.lamps = new Renderer[vents.Length * 3];
+            for (int i = 0; i < vents.Length; i++)
+            {
+                vents[i].period = vents[i].onSeconds = 1f;
+                // A gauge by the vent: a dark bar with three lamps, more of them lit the harder it blows
+                Prim(PrimitiveType.Cube, "Gauge", vents[i].transform, new Vector3(0f, 0.06f, -1.3f), new Vector3(1.3f, 0.12f, 0.36f), iron, false);
+                for (int k = 0; k < 3; k++)
+                    boiler.lamps[i * 3 + k] = Prim(PrimitiveType.Sphere, "Lamp", vents[i].transform, new Vector3((k - 1) * 0.4f, 0.14f, -1.3f), Vector3.one * 0.24f, dark, false).GetComponent<Renderer>();
+            }
+        }
+
+        /// <summary>Two rails and their sleepers through the square at <paramref name="at"/>, reaching <paramref name="back"/> and <paramref name="front"/> along the axis.</summary>
+        static void Track(Transform parent, Vector3 at, Vector3 axis, float back, float front)
+        {
+            bool alongX = axis.x != 0f;
+            Vector3 side = alongX ? Vector3.forward : Vector3.right;
+            float length = back + front;
+            Vector3 mid = at + axis * ((front - back) * 0.5f);
+            foreach (float s in new[] { -0.45f, 0.45f })
+                Prim(PrimitiveType.Cube, "Rail", parent, mid + side * s + Vector3.up * 0.05f, alongX ? new Vector3(length, 0.08f, 0.08f) : new Vector3(0.08f, 0.08f, length), metal, false)
+                    .GetComponent<Renderer>().shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            for (float t = -back + 0.25f; t < front; t += 0.5f)
+                Prim(PrimitiveType.Cube, "Sleeper", parent, at + axis * t + Vector3.up * 0.02f, alongX ? new Vector3(0.2f, 0.04f, 1.25f) : new Vector3(1.25f, 0.04f, 0.2f), wood, false)
+                    .GetComponent<Renderer>().shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+        }
+
+        /// <summary>
+        /// A yard of carts on rails. The south-west square lies at <paramref name="origin"/>; squares are numbered
+        /// x + z * width. <paramref name="track"/> lists the squares with rails, <paramref name="starts"/> and
+        /// <paramref name="homes"/> the square of each cart and of its plate. A spin by the wheel at
+        /// <paramref name="resetAt"/> puts the carts back.
+        /// </summary>
+        static CartYard CartYardAt(Vector3 origin, int width, int depth, int[] track, int[] starts, int[] homes, Color[] colours, PhaseBlock[] opens, Vector3 resetAt)
+        {
+            const float pitch = 2f, half = 0.85f;
+            var root = new GameObject("CartYard").transform;
+            root.SetParent(world, false);
+            root.position = origin;
+            var yard = root.gameObject.AddComponent<CartYard>();
+            yard.width = width;
+            yard.depth = depth;
+            yard.pitch = pitch;
+            yard.rail = new bool[width * depth];
+            foreach (int c in track) yard.rail[c] = true;
+            foreach (int c in track)
+            {
+                int x = c % width, z = c / width;
+                var at = new Vector3(x, 0f, z) * pitch;
+                bool east = x + 1 < width && yard.rail[c + 1], west = x > 0 && yard.rail[c - 1];
+                bool north = z + 1 < depth && yard.rail[c + width], south = z > 0 && yard.rail[c - width];
+                if (east || west) Track(root, at, Vector3.right, west ? pitch * 0.5f : half, east ? pitch * 0.5f : half);
+                if (north || south) Track(root, at, Vector3.forward, south ? pitch * 0.5f : (east || west ? 0f : half), north ? pitch * 0.5f : (east || west ? 0f : half));
+            }
+
+            int count = starts.Length;
+            yard.carts = new Transform[count];
+            yard.cartCell = (int[])starts.Clone();
+            yard.startCell = starts;
+            yard.reset = Wheel(resetAt);
+            yard.homeCell = homes;
+            yard.plates = new Renderer[count];
+            yard.plateOn = new Material[count];
+            yard.plateOff = new Material[count];
+            yard.opens = opens;
+            var size = new Vector3(1.5f, 1.3f, 1.5f);
+            for (int i = 0; i < count; i++)
+            {
+                Color c = colours[i];
+                yard.plateOn[i] = Lit("CartPlateOn" + i, c, 0.4f, 0f, c * 1.8f);
+                yard.plateOff[i] = Lit("CartPlateOff" + i, c * 0.6f, 0.4f, 0f, c * 0.3f);
+                var plateAt = new Vector3(homes[i] % width * pitch, 0.015f, homes[i] / width * pitch);
+                yard.plates[i] = Prim(PrimitiveType.Cube, "Plate" + i, root, plateAt, new Vector3(1.96f, 0.03f, 1.96f), yard.plateOff[i], false).GetComponent<Renderer>();
+
+                var cart = new GameObject("Cart" + i).transform;
+                cart.SetParent(root, false);
+                cart.localPosition = new Vector3(starts[i] % width, 0f, starts[i] / width) * pitch;
+                var box = cart.gameObject.AddComponent<BoxCollider>();
+                box.size = size;
+                box.center = Vector3.up * (size.y * 0.5f);
+                // The cart model is grey, so one model takes the colour of each cart through its material
+                var paint = PropMat("ingot_cart", 0.35f, 0.3f, c * 0.18f, "Cart" + i);
+                paint.SetColor("_BaseColor", c);
+                if (Model("ingot_cart", "Model", cart, Vector3.zero, size, 0f, paint) == null)
+                    Prim(PrimitiveType.Cube, "Body", cart, box.center, size, yard.plateOn[i], false);
+                yard.carts[i] = cart;
+            }
+            return yard;
+        }
+
         static void Level2()
         {
             NightMaterials();
@@ -215,7 +429,11 @@ namespace TinkerTrek.EditorTools
             var greenGhost = Ghost("PhaseGreenGhost", new Color(0.3f, 0.85f, 0.4f));
             var violet = Lit("PhaseViolet", new Color(0.7f, 0.4f, 1f), 0.4f, 0f, new Color(0.6f, 0.3f, 1f) * 0.4f);
             var violetGhost = Ghost("PhaseVioletGhost", new Color(0.7f, 0.4f, 1f));
+            var cyan = Lit("PhaseCyan", new Color(0.3f, 0.85f, 0.95f), 0.4f, 0f, new Color(0.2f, 0.8f, 0.95f) * 0.4f);
+            var cyanGhost = Ghost("PhaseCyanGhost", new Color(0.3f, 0.85f, 0.95f));
             const float lip = 0.03f; // walkways sit a hair above the islands they overlap
+            const float pipeY = 0.13f; // how high a pipe lies above the ground
+            const int Straight = PipeMath.North | PipeMath.South, Elbow = PipeMath.North | PipeMath.East, Tee = PipeMath.North | PipeMath.East | PipeMath.South;
 
             // 1. Loading dock: the first belt starts here
             Island("F_Dock", new Vector3(0f, 0f, 0f), new Vector3(14f, 5f, 14f));
@@ -240,12 +458,17 @@ namespace TinkerTrek.EditorTools
             GearLine(new Vector3(8f, 0.9f, 26.5f), new Vector3(2.8f, 0f, 0f), 4);
             Hint(new Vector3(4.2f, 0f, 26.5f), 2f, "This one runs against you. Keep moving, and jump to beat it.");
             Island("F_Press", new Vector3(25f, 0f, 26.5f), new Vector3(11f, 6f, 11f));
-            CheckpointAt(new Vector3(21.6f, 0f, 23.2f), 0f);
-            FurnaceAt(new Vector3(28.6f, 0f, 23.4f), 4f, 300f);
+            CheckpointAt(new Vector3(21.3f, 0f, 29.6f), 0f);
+            FurnaceAt(new Vector3(28.9f, 0f, 24.6f), 3.4f, 270f);
 
-            // 4. First vent: up to a ledge with the first cell
-            VentAt(new Vector3(25f, 0f, 29.8f), 6.5f, 0f);
-            Hint(new Vector3(25f, 0f, 27.4f), 2.2f, "Steam blows in bursts. Stand on the vent and ride it up.");
+            // 4. A dry vent: four pipe plates to turn until steam runs from the boiler to it, then up to the first cell.
+            //    The steam has to go the long way round: east plate straight, then three elbows.
+            var firstVent = VentAt(new Vector3(25f, 0f, 29.8f), 6.5f, 0f);
+            var firstPipes = PipeGridAt(new Vector3(22.8f, 0f, 24.6f), 2, 2, new[] { Elbow, Straight, Elbow, Elbow }, new[] { 2, 0, 3, 1 }, 1, PipeMath.East);
+            Pipe(world, new Vector3(27.5f, pipeY, 24.6f), new Vector3(26.1f, pipeY, 24.6f), pipeLive);
+            PipeOutlet(firstPipes, 3, PipeMath.North, firstVent, none, new Vector3(25f, pipeY, 28.85f));
+            Hint(new Vector3(23.6f, 0f, 25.4f), 3f, "This vent is dry. Stand on a pipe plate and spin (X or E) to turn it. Lead the steam from the boiler to the vent.");
+            Hint(new Vector3(25f, 0f, 29.8f), 1.5f, "Steam blows in bursts. Stand on the vent and ride it up.");
             Iron("F_High1", new Vector3(25f, 5f, 35.5f), new Vector3(5f, 1f, 5f));
             Cell(new Vector3(25f, 6f, 35.5f));
             Gear(new Vector3(25f, 4.4f, 31f));
@@ -267,20 +490,20 @@ namespace TinkerTrek.EditorTools
             Hint(new Vector3(25f, 3f, 53.2f), 1.8f, "Burners fire in beats and sputter just before. Wait, then run.");
             for (int i = 0; i < 3; i++)
             {
-                FlameRow(new Vector3(25f, 3f + lip, 56f + 4f * i), Vector3.right, 3f, 1.2f, i / 3f);
+                FlameRow(new Vector3(25f, 3f + lip, 56f + 4f * i), Vector3.right, 3f, 1.5f, i / 3f);
                 Gear(new Vector3(25f, 3.9f, 58f + 4f * i));
             }
             Island("F_Hub", new Vector3(25f, 3f, 73f), new Vector3(11f, 6f, 11f));
             CheckpointAt(new Vector3(28.4f, 3f, 69.5f), 0f);
-            SweeperAt(new Vector3(25f, 3f, 73f), 3.3f, 80f, 2, 1.4f);
+            SweeperAt(new Vector3(25f, 3f, 73f), 3.3f, 95f, 2, 1.4f);
             Cell(new Vector3(25f, 5.4f, 73f));
             Decor("chimney", new Vector3(29f, 3f, 77f), 8f, 0f);
 
             // 7. Carried into the fire: the belt pulls towards two burners
-            ConveyorAt("F_Belt3", new Vector3(12f, 3f + lip, 73f), new Vector3(15f, 1f, 3f), new Vector3(-2.5f, 0f, 0f));
+            ConveyorAt("F_Belt3", new Vector3(12f, 3f + lip, 73f), new Vector3(15f, 1f, 3f), new Vector3(-3.2f, 0f, 0f));
             Hint(new Vector3(20.6f, 3f, 73f), 1.6f, "The belt will not wait for the flames. Run against it until the way is clear.");
-            FlameRow(new Vector3(15f, 3f + lip, 73f), Vector3.forward, 2.6f, 1.1f, 0f);
-            FlameRow(new Vector3(9.5f, 3f + lip, 73f), Vector3.forward, 2.6f, 1.1f, 0.5f);
+            FlameRow(new Vector3(15f, 3f + lip, 73f), Vector3.forward, 2.6f, 1.3f, 0f);
+            FlameRow(new Vector3(9.5f, 3f + lip, 73f), Vector3.forward, 2.6f, 1.3f, 0.5f);
             GearLine(new Vector3(17.5f, 3.9f, 73f), new Vector3(-2.7f, 0f, 0f), 4);
 
             // 8. Works: bells round a pool
@@ -296,18 +519,39 @@ namespace TinkerTrek.EditorTools
             Hint(new Vector3(1.6f, 3f, 73.4f), 1.8f, "Bells again: X (or E) beside each, fewest dots first.");
             GearLine(new Vector3(-1f, 3.8f, 81f), new Vector3(0f, 0f, 3.5f), 3);
 
-            // 9. The stack: three vents, each on its own beat, up to the roof
+            // 9. The boiler room: three vents share one boiler, so each blows harder the fewer are open. Two valves
+            //    stand on the ground; the third sits high on a pole over its own vent, which only reaches it once
+            //    one of the others is shut. With that one shut too, a single vent throws to the cell and the step.
             Island("F_Stack", new Vector3(-1f, 3f, 96f), new Vector3(11f, 6f, 11f));
-            CheckpointAt(new Vector3(-4.2f, 3f, 93f), 0f);
-            Hint(new Vector3(-1f, 3f, 96.5f), 2.2f, "Each vent keeps its own time. Watch before you step.");
-            VentAt(new Vector3(-1f, 3f, 100f), 6f, 0f);
-            Iron("F_Step1", new Vector3(-1f, 7.5f, 105f), new Vector3(4.5f, 1f, 4.5f));
-            VentAt(new Vector3(-1f, 7.5f, 106f), 6f, 0.4f);
-            Cell(new Vector3(-1f, 12.4f, 106f));
+            CheckpointAt(new Vector3(1.4f, 3f, 92.3f), 0f);
+            Hint(new Vector3(-1f, 3f, 93.6f), 2.4f, "One boiler feeds three vents. Shut a valve with a spin (X or E) and the others blow harder.");
+            var ventA = VentAt(new Vector3(-4.2f, 3f, 95.6f), 2f, 0f);
+            var ventB = VentAt(new Vector3(1.8f, 3f, 95.4f), 2f, 0f);
+            var ventC = VentAt(new Vector3(-1f, 3f, 99.6f), 2f, 0f);
+            BoilerAt(new[] { ventA, ventB, ventC }, new[] { 9f, 4.5f, 9f });
+            ValveAt(new Vector3(-4.6f, 3f, 93.3f), ventA);
+            ValveAt(new Vector3(-3.2f, 3f, 100f), ventC);
+            ValveAt(new Vector3(3.1f, 3f, 95.4f), ventB, 4.75f);
+            Hint(new Vector3(2.9f, 3f, 93.9f), 1.3f, "The valve of this vent sits high on its pole.");
+            // Above the west vent, one prize for each strength: a gear, a gear, and the cell
+            Gear(new Vector3(-4.2f, 6f, 95.6f));
+            Gear(new Vector3(-4.2f, 8.4f, 95.6f));
+            Cell(new Vector3(-4.2f, 11f, 95.6f));
+            Gear(new Vector3(1.8f, 9f, 95.4f));
+            Gear(new Vector3(-1f, 9.6f, 101.2f));
+            FurnaceAt(new Vector3(2.9f, 3f, 98.9f), 3f, 200f);
+            Pipe(world, new Vector3(1.4f, 3f + pipeY, 99.3f), new Vector3(0.05f, 3f + pipeY, 99.55f), pipeDry);
+            Pipe(world, new Vector3(2.4f, 3f + pipeY, 97.4f), new Vector3(2f, 3f + pipeY, 96.45f), pipeDry);
+            Pipe(world, new Vector3(1.5f, 3f + pipeY, 98.2f), new Vector3(-3.3f, 3f + pipeY, 96f), pipeDry);
+            Decor("pipe_cluster", new Vector3(2.8f, 3f, 92.4f), 1.7f, 20f);
+
+            //    Then the stack: two more vents, each on its own beat, up to the roof
+            Iron("F_Step1", new Vector3(-1f, 9f, 105.4f), new Vector3(4.5f, 1f, 4.5f));
+            Hint(new Vector3(-1f, 9f, 104.5f), 1.6f, "Each vent keeps its own time. Watch before you step.");
+            VentAt(new Vector3(-1f, 9f, 106f), 6f, 0.4f);
+            Cell(new Vector3(-1f, 14f, 106f));
             Iron("F_Step2", new Vector3(3.5f, 12f, 108f), new Vector3(4.5f, 1f, 4.5f));
             VentAt(new Vector3(4.2f, 12f, 109f), 6f, 0.7f);
-            FurnaceAt(new Vector3(-4.6f, 3f, 99.4f), 4f, 160f);
-            Decor("pipe_cluster", new Vector3(2.8f, 3f, 92.4f), 1.7f, 20f);
 
             // 10. Roof: clear the bugs to wake the bridge
             Island("F_Roof", new Vector3(4.5f, 16f, 116.5f), new Vector3(11f, 6f, 11f));
@@ -348,7 +592,7 @@ namespace TinkerTrek.EditorTools
             // 12. Mill: a cell on the sweeper, then crumbling slabs to the west
             Island("F_Mill", new Vector3(25f, 16f, 144.5f), new Vector3(11f, 6f, 11f));
             CheckpointAt(new Vector3(28.3f, 16f, 141.5f), 0f);
-            SweeperAt(new Vector3(25f, 16f, 144.5f), 3.3f, 85f, 2, 1.4f);
+            SweeperAt(new Vector3(25f, 16f, 144.5f), 3.3f, 100f, 2, 1.4f);
             Cell(new Vector3(25f, 18.4f, 144.5f));
             FurnaceAt(new Vector3(28.6f, 16f, 148.1f), 4f, 230f);
             for (int i = 0; i < 4; i++)
@@ -357,41 +601,62 @@ namespace TinkerTrek.EditorTools
                 Gear(new Vector3(17.7f - 3.5f * i, 16.9f, 144.5f));
             }
 
-            // 13. Switch room: three plates, five slabs; the second and third make the bridge whole
-            Island("F_Switch", new Vector3(0f, 16f, 144.5f), new Vector3(11f, 6f, 11f));
-            CheckpointAt(new Vector3(3.4f, 16f, 141.5f), 0f);
-            var board = new PhaseBlock[5];
-            for (int i = 0; i < 5; i++)
-                board[i] = Slab(new Vector3(0f, 16f, 152.25f + 4.5f * i), longSlab, violet, violetGhost, i == 0 || i == 3);
-            var flips = new[]
-            {
-                PlateAt(new Vector3(-2.9f, 16f, 145f), violet, new[] { board[0], board[1] }, none, 0f),
-                PlateAt(new Vector3(2.9f, 16f, 145f), violet, new[] { board[1], board[2], board[3] }, none, 0f),
-                PlateAt(new Vector3(0f, 16f, 142.1f), violet, new[] { board[3], board[4] }, none, 0f),
-            };
-            for (int i = 0; i < flips.Length; i++)
-            {
-                flips[i].flip = true;
-                flips[i].name = "FlipPlate" + (i + 1);
-            }
-            Hint(new Vector3(0f, 16f, 147.1f), 1.8f, "Each plate flips part of the bridge. Make all five solid.");
-            Decor("ingot_stack", new Vector3(-3.8f, 16f, 148.1f), 1.2f, 10f);
+            // 13. The pipe yard: nine plates, one boiler, two outlets. One outlet feeds a vent up to a cell, the
+            //     other wakes the bridge; the plate with three ends, turned right, feeds both at once.
+            Island("F_Pipes", new Vector3(-1.5f, 16f, 144.5f), new Vector3(14f, 6f, 12f));
+            CheckpointAt(new Vector3(4f, 16f, 146.8f), 270f);
+            FurnaceAt(new Vector3(-6.9f, 16f, 144.5f), 3.2f, 90f);
+            var pipeBridge = new PhaseBlock[3];
+            for (int i = 0; i < 3; i++)
+                pipeBridge[i] = Slab(new Vector3(-1.5f, 16f, 152.75f + 4.5f * i), longSlab, violet, violetGhost, false);
+            var ledgeVent = VentAt(new Vector3(3.7f, 16f, 142.3f), 6.5f, 0f);
+            Iron("F_PipeLedge", new Vector3(3.7f, 21f, 136.6f), new Vector3(5f, 1f, 5f));
+            Cell(new Vector3(3.7f, 22f, 136.6f));
+            Gear(new Vector3(3.7f, 20.4f, 141.1f));
+            Gear(new Vector3(3.7f, 22.2f, 139.8f));
+            var pipeYard = PipeGridAt(new Vector3(-3.7f, 16f, 142.3f), 3, 3,
+                new[] { Elbow, Elbow, Straight, Straight, Tee, Elbow, Elbow, Straight, Elbow },
+                new[] { 1, 2, 0, 0, 0, 3, 2, 1, 0 }, 3, PipeMath.West);
+            Pipe(world, new Vector3(-5.5f, 16f + pipeY, 144.5f), new Vector3(-4.8f, 16f + pipeY, 144.5f), pipeLive);
+            PipeOutlet(pipeYard, 2, PipeMath.East, ledgeVent, none, new Vector3(2.75f, 16f + pipeY, 142.3f));
+            PipeOutlet(pipeYard, 7, PipeMath.North, null, pipeBridge, new Vector3(-1.5f, 16f + pipeY, 149.9f));
+            Hint(new Vector3(3.2f, 16f, 145f), 2.2f, "Two outlets here: one feeds a vent, one wakes the bridge. A pipe with three ends can feed both.");
+            GearLine(new Vector3(-1.5f, 16.9f, 152.75f), new Vector3(0f, 0f, 4.5f), 3);
+            Decor("pipe_cluster", new Vector3(-6.4f, 16f, 148.3f), 1.8f, 120f);
+            Decor("chimney", new Vector3(-6.6f, 16f, 140.6f), 7f, 0f);
 
-            // 14. Crown: the last cell over a pool, one more vent, and the beacon
-            Island("F_Crown", new Vector3(0f, 16f, 179f), new Vector3(11f, 6f, 11f));
-            CheckpointAt(new Vector3(-3.4f, 16f, 176f), 0f);
-            MoltenAt(new Vector3(0f, 16f, 179f), 1.3f);
-            Cell(new Vector3(0f, 17.7f, 179f));
-            Bug(new Vector3(-3.4f, 16f, 181.5f), new Vector3(6.8f, 0f, 0f), true);
-            Bug(new Vector3(3.6f, 16f, 176.5f), new Vector3(0f, 0f, 5f), true);
-            VentAt(new Vector3(0f, 16f, 182.9f), 6f, 0.2f);
-            Iron("F_Top", new Vector3(0f, 20.5f, 188f), new Vector3(5f, 1f, 5f));
-            GearLine(new Vector3(0f, 21.6f, 191.5f), new Vector3(0f, 0f, 1.5f), 3);
-            Island("F_BeaconRock", new Vector3(0f, 20.5f, 199.5f), new Vector3(9f, 7f, 9f));
-            BeaconAt(new Vector3(0f, 20.5f, 201.5f));
-            Decor("chimney", new Vector3(3.2f, 20.5f, 202.1f), 8f, 0f);
-            Decor("chimney", new Vector3(-3.4f, 20.5f, 197.1f), 6f, 0f);
-            FurnaceAt(new Vector3(3.6f, 16f, 182.1f), 4f, 220f);
+            // 14. The shunting yard: three carts on one line with two short sidings. Red and blue must change ends past
+            //     yellow, and a cart only moves when the hero can stand behind it. So yellow and blue wait in the
+            //     sidings while red crosses; parking red instead leaves it with blue behind it, and no way out.
+            Island("F_Shunt", new Vector3(-1.5f, 16f, 170f), new Vector3(15f, 6f, 12f));
+            CheckpointAt(new Vector3(-6.4f, 16f, 165.7f), 0f);
+            var shuntBridge = new PhaseBlock[2];
+            for (int i = 0; i < 2; i++)
+                shuntBridge[i] = Slab(new Vector3(-1.5f, 16f, 178.25f + 4.5f * i), longSlab, cyan, cyanGhost, false);
+            CartYardAt(new Vector3(-5.5f, 16f, 168.2f), 5, 2, new[] { 0, 1, 2, 3, 4, 6, 7 }, new[] { 0, 2, 4 }, new[] { 4, 2, 0 },
+                new[] { new Color(1f, 0.25f, 0.2f), new Color(1f, 0.8f, 0.15f), new Color(0.25f, 0.5f, 1f) }, shuntBridge, new Vector3(4.2f, 16f, 165.7f));
+            Hint(new Vector3(-1.5f, 16f, 164.9f), 1.5f, "Walk into a cart to push it along its rails. You have to stand behind it.");
+            Hint(new Vector3(-1.5f, 16f, 166.9f), 1.5f, "Park each cart on the plate of its own colour. The red wheel sets them all back.");
+            Hint(new Vector3(4.2f, 16f, 165.7f), 1.7f, "Stuck? Spin (X or E) beside this wheel to send the carts back.");
+            Decor("chimney", new Vector3(3.9f, 16f, 173.9f), 7f, 0f);
+            Decor("ingot_stack", new Vector3(-7.3f, 16f, 173.8f), 1.2f, 10f);
+            GearLine(new Vector3(-1.5f, 16.9f, 178.25f), new Vector3(0f, 0f, 4.5f), 2);
+
+            // 15. Crown: the last cell over a pool, one more vent, and the beacon
+            Island("F_Crown", new Vector3(-1.5f, 16f, 190.5f), new Vector3(11f, 6f, 11f));
+            CheckpointAt(new Vector3(-4.9f, 16f, 187.5f), 0f);
+            MoltenAt(new Vector3(-1.5f, 16f, 190.5f), 1.3f);
+            Cell(new Vector3(-1.5f, 17.7f, 190.5f));
+            Bug(new Vector3(-4.9f, 16f, 193f), new Vector3(6.8f, 0f, 0f), true);
+            Bug(new Vector3(2.1f, 16f, 188f), new Vector3(0f, 0f, 5f), true);
+            VentAt(new Vector3(-1.5f, 16f, 194.4f), 6f, 0.2f);
+            Iron("F_Top", new Vector3(-1.5f, 20.5f, 199.5f), new Vector3(5f, 1f, 5f));
+            GearLine(new Vector3(-1.5f, 21.6f, 203f), new Vector3(0f, 0f, 1.5f), 3);
+            Island("F_BeaconRock", new Vector3(-1.5f, 20.5f, 211f), new Vector3(9f, 7f, 9f));
+            BeaconAt(new Vector3(-1.5f, 20.5f, 213f));
+            Decor("chimney", new Vector3(1.7f, 20.5f, 213.6f), 8f, 0f);
+            Decor("chimney", new Vector3(-4.9f, 20.5f, 208.6f), 6f, 0f);
+            FurnaceAt(new Vector3(2.1f, 16f, 193.6f), 4f, 220f);
         }
     }
 }

@@ -20,7 +20,8 @@ characters or levels.
 | Camera | Built; not judged by a person yet |
 | Hero | Meshy model, rigged; idle, run, jump (scrubbed by vertical speed) and a win celebration clip |
 | Level 1 "Scrapyard Skies" | 16 islands in 19 sections, 74 gears, 9 cells, 12 enemies, 4 moving platforms, 15 checkpoints. After the owner timed a run at 1:18 and rated the difficulty 5 of 10, a second half was added (arena that opens when its four bugs are gone, three flip plates over a five-slab bridge, five crumbling slabs into a 5.5 s timed bridge, a tower climb, four bells under a fast sweeper) and the earlier hazards were sped up. Before that: three puzzle sections added on 2026-12-24 (a timed bridge woken by a plate, three bells to ring in order beside a sweeper, red and blue platforms swapped by plates), 3 bounce pads, 4 crumbling slabs, a sweeper hazard and 3 breakable crates (2026-12-24 extension). The spring pads and the sweeper are Meshy models; the crumbling slabs and crates reuse earlier ones |
-| Automated tests | 7 Edit Mode + 51 Play Mode (14 of them for level 2), all passing |
+| Level 2 "Furnace Night" | A night foundry: 14 islands and 9 iron walkways in 15 sections, 58 gears, 8 cells, chosen on the title with left and right. Its own pieces are belts, steam vents, burners and slag. On 2026-12-24 its middle became puzzles the player has to work out: a dry vent fed by turning four pipe plates; a boiler room where three vents share one boiler, so shutting a valve makes the others blow harder, and one valve sits out of reach until another is shut; a pipe yard of nine plates where one branching pipe has to feed a vent and a bridge at once; a shunting yard where three carts are pushed along rails onto the plates of their own colour. Bells, an arena bridge and a timed bridge stay from before; the burners, the third belt and both sweepers were sped up |
+| Automated tests | 10 Edit Mode + 64 Play Mode (27 of them for level 2), all passing |
 | Windows build | Built, starts cleanly (headless smoke run) |
 | Browser build | Built (31 MB), own full-window page with title and controls while loading. Checked in Chrome on 2026-12-24: loads, starts, pause menu works with the keyboard, no console errors, 144 frames a second at 3841x1836 on the owner's PC |
 | Played by a person with a controller | Windows build: done by the owner, "feels really good so far". **Browser build with a controller: not done yet** |
@@ -111,6 +112,7 @@ moves (windmill blades, platform propellers and bug legs are static).
 - Edit Mode, 7 tests (`MoveMathTests`): dead zone, jump maths, gravity phases, acceleration times, hover curve, camera-relative input.
 - Play Mode, 29 tests: 14 on the motor in a bare arena (`MotorTests`), 15 on the generated level (`LevelTests`: title card, pickup counts, falling, a hit costing a heart, stomp, losing the last heart, spiked bug, pause, hints, gears healing, both pad jumps, crumbling slab, sweeper, crate, win condition).
 - Final runs (2026-12-24, finishing pass): Edit Mode 7 of 7. Play Mode 32 of 32, twice in a row, after the code review fixes (pause with a direction held, knock-back no longer a stomp, nothing fires while paused, volumes saved on closing the pause menu, wrapping hint lines).
+- Level 2 (2026-12-24, puzzle pass): 3 more Edit Mode tests on the pipe rules (`PipeMathTests`) and 27 Play Mode tests (`Level2Tests`). The puzzle tests press the real stick and buttons: spins on the plates until the vent blows and the hero rides it to the ledge; a search over every way to turn the plates that proves each pipe room starts dry, can be solved, and takes at least six spins; valves opened and shut by a spin; the high valve tried from a weak vent and from a jump (out of reach) and then from its own vent with another shut (reached); two open vents reaching neither the cell nor the step, one alone reaching both; a search for the shortest way to park the carts (12 pushes), then those pushes made one by one until the bridge wakes; a cart stopping at another cart and at the end of its rails; the wheel that sets the carts back. Run after the last change: Edit Mode 10 of 10, Play Mode 64 of 64, console clean.
 
 Earlier runs were not all green, and it is worth knowing why. After the PC crash the machine ran faster
 and three tests began failing: they counted frames while the respawn fade and hit-stop run on the wall
@@ -146,6 +148,7 @@ crate, above.
 - The pause menu with a controller (d-pad or stick, A, Start): tested through the input override and with the keyboard in Chrome, not with a real pad.
 - The camera in tight spaces; the level is open, so camera collision has had little to do.
 - Screenshots were taken through the camera in a headless Editor and are soft; they show layout and colour, not final sharpness.
+- Level 2 from start to beacon. Every piece and every puzzle solution is driven by a test, and each room was looked at in Play Mode pictures, but nobody has played the level through, so how hard the puzzles feel and how long a run takes are not known. Three guesses of mine to check by playing: whether the weak vents' quick bounce is pleasant, whether the reach to the high valve is fair, and whether the cart yard explains itself.
 
 ## Known gaps
 
@@ -154,19 +157,21 @@ crate, above.
 - Movement and camera were slowed on 2026-12-24 at the owner's request (run 6 to 5 m/s, longer acceleration and turn, slower jump arc with the same height and reach, gentler camera); not yet played by the owner. The new sections are covered by Play Mode tests for each piece and for both bounce-pad jumps, but nobody has played the whole route from start to beacon.
 - The length of a run has not been timed by a person: the target is about five minutes. The owner's run of the 15-section version took 1:18 and of the 19-section version 11 minutes (first play, published build).
 - Puzzle pieces: bells and coloured tiles are Meshy models (one white tile, tinted per colour); the floor plates reuse the sweeper hub model as a rim with a plain coloured disc; the dots over the bells are plain spheres.
-- One level. Saving covers the best time and the two volumes only; there is no level select or progress save because there is one level.
+- Two levels, both open from the title; level 2 is not locked behind level 1 and plays level 1's music. Saving covers the best time of each level and the two volumes only.
+- Level 2's puzzle pieces: the valve wheels and the carts are Meshy models; the pipes, the plates under them, the rails, the pressure lamps and the pole under the high valve are built from plain shapes.
+- The cart yard can be shunted into a corner (30 of its 210 reachable positions have no way out), which is why a wheel beside it sets the carts back.
 - The hearts on the HUD are plain red discs, not heart shapes.
-- HUD uses Unity's built-in font and plain round icons.
+- The HUD and title use the Fredoka font; the icons are plain round shapes.
 
 ## What would lift it next
 
 | # | What | How | Why |
 |---|---|---|---|
 | 1 | Listen to the sound set and music in play; redo any that do not fit | Unity AI (about 2 credits an effect, 27 a track) | Generated 2026-12-24, judged by measurement only |
-| 2 | A second level | Level builder | One level is about five minutes of play |
+| 2 | Music for level 2 | Unity AI (about 27 credits) | It plays level 1's loop |
 | 3 | Moving scenery: spinning windmill and propellers, walking bug legs | Split or rig the models | Nothing in the scenery moves |
 | 4 | Grass detail and better clouds | Meshy or shader work | The two plainest things left on screen |
-| 5 | A rounded display font | Any open-licence font | HUD and title card |
+| 5 | Pipe pieces as models | Meshy (three pieces, about 72 credits) | The pipes of level 2 are plain cylinders |
 
 ## Licences for a public release (checked 2026-12-24)
 
@@ -189,4 +194,4 @@ with a controller, Unity CLI updated to 1.4.0 and the AI plugin to 0.4.0-beta.1,
 
 ## Spend
 
-Meshy: 815 credits in total (1,500 to 685). First session 35; art 780 of the ceiling (raised by the owner from 500 to 1,000 on 2026-12-24): 32 concept images 288, 32 models 480, four clips 12 (the hover clip is the newest; jump and celebration are in the game, the first air clip was not used). Unity AI: 47 credits (1,000 to 953): 10 sound effects at 2 each, one music track 27. Nothing bought.
+Meshy: 863 credits in total (1,500 to 637). First session 35; art 828 of the ceiling (raised by the owner from 500 to 1,000 on 2026-12-24): 34 concept images 306, 34 models 510 (the valve wheel and the cart for level 2's puzzles are the last two, 48 credits), four clips 12 (the hover clip is the newest; jump and celebration are in the game, the first air clip was not used). Unity AI: 47 credits (1,000 to 953): 10 sound effects at 2 each, one music track 27. Nothing bought.

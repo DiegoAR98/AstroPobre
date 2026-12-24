@@ -1,0 +1,19 @@
+{
+  "resource": "text-to-image",
+  "task": {
+    "id": "01a2a98c-228a-71d6-aec9-b5e0e8d2f16e",
+    "type": "text-to-image",
+    "status": "SUCCEEDED",
+    "progress": 100,
+    "preceding_tasks": 0,
+    "created_at": 1798140863263,
+    "started_at": 1798140863268,
+    "finished_at": 1798140889059,
+    "expires_at": 1798400089059,
+    "consumed_credits": 9,
+    "ai_model": "gpt-image-2-5-flare",
+    "prompt": "a small sturdy foundry mine cart, nearly cube shaped: an open-topped square tub of riveted metal plates painted plain pale grey, on four small chunky dark iron wheels, heaped to the top with pale silver metal ingots. Stylized cartoon video game asset, chunky toy-like shapes, hand-painted look, saturated cheerful colours. Single object, centred, whole object visible, three-quarter view from slightly above, plain light grey background, soft even studio light, no cast shadow on the ground, no text."
+  },
+  "skipped": [],
+  "downloaded_at": "2026-12-24T19:40:06.520Z"
+}
