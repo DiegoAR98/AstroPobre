@@ -12,7 +12,7 @@ namespace TinkerTrek
         void Update()
         {
             var gm = GameManager.Instance;
-            if (gm == null) return;
+            if (gm == null || gm.Paused) return;
             var player = gm.player;
             Vector3 centre = transform.position + Vector3.up * 0.7f;
             if (!player.Spinning || Vector3.Distance(player.transform.position + Vector3.up * 0.5f, centre) > player.tuning.spinRadius + radius) return;

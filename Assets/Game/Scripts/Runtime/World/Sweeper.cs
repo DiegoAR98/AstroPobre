@@ -17,7 +17,7 @@ namespace TinkerTrek
         {
             rotor.Rotate(0f, speed * Time.deltaTime, 0f, Space.World);
             var gm = GameManager.Instance;
-            if (gm == null || !gm.Started || gm.Won || gm.player.Frozen) return;
+            if (gm == null || !gm.Started || gm.Won || gm.Paused || gm.player.Frozen) return;
 
             Vector3 d = gm.player.transform.position - transform.position;
             if (d.y > armTop || d.y < -1.2f) return;

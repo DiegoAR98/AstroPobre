@@ -77,7 +77,11 @@ namespace TinkerTrek
                 return;
             }
 
-            if (input.pauseDown) SetPaused(!Paused);
+            if (input.pauseDown)
+            {
+                SetPaused(!Paused);
+                lastNav = Nav(input); // a direction already held is not a menu press
+            }
             if (Paused)
             {
                 PauseMenu(input);
@@ -99,11 +103,16 @@ namespace TinkerTrek
             pauseIndex = 0;
             if (on) Sfx.SetHover(false);
             if (hud) hud.ShowPause(on, pauseIndex);
+            if (!on) PlayerPrefs.Save(); // a web page never quits, so the volumes are written here
         }
+
+        static Vector2Int Nav(InputFrame input) => new Vector2Int(
+            input.menu.x > 0.5f ? 1 : input.menu.x < -0.5f ? -1 : 0,
+            input.menu.y > 0.5f ? 1 : input.menu.y < -0.5f ? -1 : 0);
 
         void PauseMenu(InputFrame input)
         {
-            var nav = new Vector2Int(input.menu.x > 0.5f ? 1 : input.menu.x < -0.5f ? -1 : 0, input.menu.y > 0.5f ? 1 : input.menu.y < -0.5f ? -1 : 0);
+            var nav = Nav(input);
             if (nav.y != 0 && nav.y != lastNav.y) pauseIndex = (pauseIndex - nav.y + PauseItems) % PauseItems;
             if (nav.x != 0 && nav.x != lastNav.x)
             {
@@ -117,6 +126,7 @@ namespace TinkerTrek
             if (pauseIndex == 0) SetPaused(false);
             else if (pauseIndex == 1)
             {
+                PlayerPrefs.Save();
                 Time.timeScale = 1f;
                 SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
             }
@@ -205,7 +215,10 @@ namespace TinkerTrek
             respawning = false;
         }
 
-        public void HitStop(float seconds) => StartCoroutine(HitStopRoutine(seconds));
+        public void HitStop(float seconds)
+        {
+            if (!Paused) StartCoroutine(HitStopRoutine(seconds));
+        }
 
         IEnumerator HitStopRoutine(float seconds)
         {

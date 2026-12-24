@@ -24,6 +24,7 @@ namespace TinkerTrek
         public float HoverLeft01 => hoverUsed && !Hovering ? 0f : 1f - Mathf.Clamp01(hoverElapsed / tuning.hoverDuration);
         public Vector3 MoveInput { get; private set; } // world space, magnitude 0..1
         public bool Frozen { get; set; }
+        public bool Knocked { get; private set; }
 
         public event Action Jumped;
         public event Action<float> Landed;      // fall speed, positive
@@ -191,6 +192,7 @@ namespace TinkerTrek
                 spinPopUsed = false;
                 if (Hovering) EndHover();
                 AttachPlatform(hit);
+                Knocked = false;
                 if (!wasGrounded) Landed?.Invoke(fallSpeed);
             }
             else
@@ -230,7 +232,12 @@ namespace TinkerTrek
         }
 
         /// <summary>A small hop from taking a hit.</summary>
-        public void Knock() => Lift(5f);
+        /// <summary>The hop after a hit. Until the hero lands again it does not count as a stomp.</summary>
+        public void Knock()
+        {
+            Lift(5f);
+            Knocked = true;
+        }
 
         void Lift(float speed)
         {
@@ -246,6 +253,7 @@ namespace TinkerTrek
 
         public void Teleport(Vector3 position, Quaternion rotation)
         {
+            Knocked = false;
             cc.enabled = false;
             transform.SetPositionAndRotation(position, rotation);
             cc.enabled = true;

@@ -22,7 +22,7 @@ namespace TinkerTrek
                 if (glow) glow.intensity = Mathf.Lerp(glow.intensity, 14f + Mathf.Sin(Time.time * 5f) * 3f, 4f * Time.deltaTime);
                 return;
             }
-            if (!gm.Started) return;
+            if (!gm.Started || gm.Paused) return;
             if (Vector3.Distance(gm.player.transform.position, transform.position) < radius && gm.TryWin())
             {
                 lit = true;

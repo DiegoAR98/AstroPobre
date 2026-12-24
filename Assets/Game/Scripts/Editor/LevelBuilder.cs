@@ -433,6 +433,7 @@ namespace TinkerTrek.EditorTools
             for (int i = 0; i < 3; i++)
                 hud.hearts[i] = Icon(canvasGo.transform, knob, Color.white, new Vector2(1f, 1f), new Vector2(-70f - 70f * (2 - i), -70f), 54f);
             hud.tip = Label(canvasGo.transform, font, "", 40, TextAnchor.MiddleCenter, new Vector2(0.5f, 0f), new Vector2(0f, 110f), new Vector2(1700f, 70f), ink);
+            Wide(hud.tip, TextAnchor.LowerCenter);
             hud.hint = Label(canvasGo.transform, font, "", 40, TextAnchor.MiddleCenter, new Vector2(0.5f, 1f), new Vector2(0f, -80f), new Vector2(1100f, 70f), ink);
 
             // Hover meter, a ring under the centre of the screen
@@ -450,8 +451,8 @@ namespace TinkerTrek.EditorTools
             Label(hud.title.transform, font, "TINKER TREK", 150, TextAnchor.MiddleCenter, new Vector2(0.5f, 0.5f), new Vector2(0f, 150f), new Vector2(1600f, 200f), ink).color = new Color(1f, 0.8f, 0.35f);
             Label(hud.title.transform, font, "Find the power cells and light the beacon", 52, TextAnchor.MiddleCenter, new Vector2(0.5f, 0.5f), new Vector2(0f, 10f), new Vector2(1600f, 80f), ink);
             Label(hud.title.transform, font, "Press  A  or  Space  to start", 60, TextAnchor.MiddleCenter, new Vector2(0.5f, 0.5f), new Vector2(0f, -120f), new Vector2(1600f, 90f), ink);
-            Label(hud.title.transform, font, "Left stick: move      Right stick: camera      A: jump, press again in the air to hover      X: spin      Start: pause", 34, TextAnchor.MiddleCenter, new Vector2(0.5f, 0f), new Vector2(0f, 110f), new Vector2(1800f, 60f), ink);
-            Label(hud.title.transform, font, "Keyboard: WASD, Space, E, hold right mouse to look, Esc or P to pause", 30, TextAnchor.MiddleCenter, new Vector2(0.5f, 0f), new Vector2(0f, 60f), new Vector2(1800f, 50f), ink);
+            Wide(Label(hud.title.transform, font, "Left stick: move      Right stick: camera      A: jump, press again in the air to hover      X: spin      Start: pause", 34, TextAnchor.MiddleCenter, new Vector2(0.5f, 0f), new Vector2(0f, 110f), new Vector2(1800f, 60f), ink), TextAnchor.LowerCenter);
+            Wide(Label(hud.title.transform, font, "Keyboard: WASD, Space, E, hold right mouse to look, Esc or P to pause", 30, TextAnchor.MiddleCenter, new Vector2(0.5f, 0f), new Vector2(0f, 60f), new Vector2(1800f, 50f), ink), TextAnchor.UpperCenter);
 
             // Win card
             hud.win = Panel(canvasGo.transform, "Win", new Color(0.08f, 0.07f, 0.14f, 0.55f)).gameObject;
@@ -466,7 +467,7 @@ namespace TinkerTrek.EditorTools
             hud.pauseLines = new Text[4];
             for (int i = 0; i < 4; i++)
                 hud.pauseLines[i] = Label(hud.pause.transform, font, "", 60, TextAnchor.MiddleCenter, new Vector2(0.5f, 0.5f), new Vector2(0f, 90f - 95f * i), new Vector2(1600f, 90f), ink);
-            Label(hud.pause.transform, font, "Up / down: choose      Left / right: change      A or Space: select      Start, Esc or P: back", 32, TextAnchor.MiddleCenter, new Vector2(0.5f, 0f), new Vector2(0f, 90f), new Vector2(1800f, 60f), ink);
+            Wide(Label(hud.pause.transform, font, "Up / down: choose      Left / right: change      A or Space: select      Start, Esc or P: back", 32, TextAnchor.MiddleCenter, new Vector2(0.5f, 0f), new Vector2(0f, 90f), new Vector2(1800f, 60f), ink), TextAnchor.LowerCenter);
             hud.pause.SetActive(false);
             return hud;
         }
@@ -498,6 +499,20 @@ namespace TinkerTrek.EditorTools
             img.color = color;
             img.raycastTarget = false;
             return img;
+        }
+
+        /// <summary>Makes a line span the screen and wrap, so a narrow window does not cut it off.</summary>
+        static void Wide(Text t, TextAnchor align)
+        {
+            var rt = t.rectTransform;
+            float y = rt.anchoredPosition.y;
+            rt.anchorMin = new Vector2(0f, rt.anchorMin.y);
+            rt.anchorMax = new Vector2(1f, rt.anchorMax.y);
+            rt.sizeDelta = new Vector2(-120f, rt.sizeDelta.y);
+            rt.anchoredPosition = new Vector2(0f, y);
+            t.horizontalOverflow = HorizontalWrapMode.Wrap;
+            t.verticalOverflow = VerticalWrapMode.Overflow;
+            t.alignment = align;
         }
 
         static Text Label(Transform parent, Font font, string text, int size, TextAnchor align, Vector2 anchor, Vector2 pos, Vector2 box, Color shadow)

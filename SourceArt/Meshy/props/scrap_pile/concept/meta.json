@@ -10,16 +10,10 @@
     "started_at": 1798118966707,
     "finished_at": 1798118994817,
     "expires_at": 1798378194817,
-    "image_urls": [
-      "https://assets.meshy.ai/71b633b4-ef06-4055-bded-8f160a8fd982/uploads/image_01a2a83e-047a-7029-be80-3aa737305196_0.png?Expires=1798378194&Signature=WV50uhkflxT7dDc0Jws6fLFqSCHAoFRkbIlHss5Vh~G114gKTzO9SPZ54Y5q4LLUhIqaD5Uj9r0eCVZeCuzSa4TpRcMi7vY3pI0Jol6xFn9wGAlEcEuwS9S8sAGN2froYCv6Zq6hez5ht4gYFO2DxLzpYSivL6vQlofM6ZvhzJp2QT9JW7kWwgaz72gdByPPHtwRwfSW7RZJQ6rvN6LBntAebZY6G1cjfTrIsZNxQfMaMpd4BWBGuMT598J0dKElPyV-mO~wGBi7qfDN2rFQjr-yui34C~yZWHHhbV43BzKIN9sgTJIIPa9YlcNgko~3M-EBY5-AofSDRHfKHDCyIw__&Key-Pair-Id=K1VGYTHIYLM9UM"
-    ],
     "consumed_credits": 9,
     "ai_model": "gpt-image-2-5-flare",
     "prompt": "a heap of scrapyard junk: old brass gears, bent copper pipes, a rubber tyre, dented tin cans and a broken robot arm piled together. Stylized cartoon video game asset, chunky toy-like shapes, hand-painted look, saturated cheerful colours. Single object, centred, whole object visible, three-quarter view from slightly above, plain light grey background, soft even studio light, no cast shadow on the ground, no text."
   },
-  "saved_files": [
-    "C:\\Users\\diego\\Documents\\Development\\Unity_Games\\AstroPobre\\SourceArt\\Meshy\\props\\scrap_pile\\concept\\image_0.png"
-  ],
   "skipped": [],
   "downloaded_at": "2026-12-24T13:30:00.936Z"
 }

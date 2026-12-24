@@ -40,7 +40,7 @@ namespace TinkerTrek
             transform.position = next + Vector3.up * (Mathf.Abs(Mathf.Cos(beat)) * 0.05f);
 
             var player = gm.player;
-            if (!gm.Started || gm.Won || player.Frozen) return;
+            if (!gm.Started || gm.Won || gm.Paused || player.Frozen) return;
             Vector3 p = player.transform.position;
             Vector3 centre = transform.position + Vector3.up * radius;
             Vector3 flat = new Vector3(p.x - centre.x, 0f, p.z - centre.z);
@@ -52,7 +52,7 @@ namespace TinkerTrek
             }
             if (flat.magnitude < radius + 0.32f && p.y < centre.y + radius + 0.15f && p.y + 1f > transform.position.y)
             {
-                bool fromAbove = player.Velocity.y < -0.5f && p.y > centre.y - 0.1f;
+                bool fromAbove = !player.Knocked && player.Velocity.y < -0.5f && p.y > centre.y - 0.1f;
                 if (fromAbove && !spiked) Pop(gm, true);
                 else gm.Hurt();
             }

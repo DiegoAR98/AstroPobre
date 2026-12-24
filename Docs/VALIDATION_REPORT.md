@@ -20,7 +20,7 @@ characters or levels.
 | Camera | Built; not judged by a person yet |
 | Hero | Meshy model, rigged; idle, run, jump (scrubbed by vertical speed) and a win celebration clip |
 | Level 1 "Scrapyard Skies" | 8 islands in 11 sections, 53 gears, 5 cells, 7 enemies, 3 moving platforms, 7 checkpoints, 3 bounce pads, 4 crumbling slabs, a sweeper hazard and 3 breakable crates (2026-12-24 extension). The spring pads and the sweeper are Meshy models; the crumbling slabs and crates reuse earlier ones |
-| Automated tests | 7 Edit Mode + 29 Play Mode, all passing |
+| Automated tests | 7 Edit Mode + 32 Play Mode, all passing |
 | Windows build | Built, starts cleanly (headless smoke run) |
 | Browser build | Built (31 MB), own full-window page with title and controls while loading. Checked in Chrome on 2026-12-24: loads, starts, pause menu works with the keyboard, no console errors, 144 frames a second at 3841x1836 on the owner's PC |
 | Played by a person with a controller | Windows build: done by the owner, "feels really good so far". **Browser build with a controller: not done yet** |
@@ -110,7 +110,7 @@ moves (windmill blades, platform propellers and bug legs are static).
 
 - Edit Mode, 7 tests (`MoveMathTests`): dead zone, jump maths, gravity phases, acceleration times, hover curve, camera-relative input.
 - Play Mode, 29 tests: 14 on the motor in a bare arena (`MotorTests`), 15 on the generated level (`LevelTests`: title card, pickup counts, falling, a hit costing a heart, stomp, losing the last heart, spiked bug, pause, hints, gears healing, both pad jumps, crumbling slab, sweeper, crate, win condition).
-- Final runs (2026-12-24, finishing pass): Edit Mode 7 of 7. Play Mode 29 of 29, twice in a row.
+- Final runs (2026-12-24, finishing pass): Edit Mode 7 of 7. Play Mode 32 of 32, twice in a row, after the code review fixes (pause with a direction held, knock-back no longer a stomp, nothing fires while paused, volumes saved on closing the pause menu, wrapping hint lines).
 
 Earlier runs were not all green, and it is worth knowing why. After the PC crash the machine ran faster
 and three tests began failing: they counted frames while the respawn fade and hit-stop run on the wall

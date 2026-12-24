@@ -10,16 +10,10 @@
     "started_at": 1798118918113,
     "finished_at": 1798118944033,
     "expires_at": 1798378144033,
-    "image_urls": [
-      "https://assets.meshy.ai/71b633b4-ef06-4055-bded-8f160a8fd982/uploads/image_01a2a83d-46fd-77ab-8a76-ff5d26bace25_0.png?Expires=1798378144&Signature=LRUZdMnmo5ri7byNEliVpQMEww12iokls~qiolJH0BAg8ptWUfRfEy9s-I~k~1K6~fOwEIGdK-xTLDqzcuSkcpDwHR1yYYCZh0pE1bQseDojKHD49gsumdfVYDCsSjvaZ~vtzR-wQKvE0xvsgaWZ2WIV-tuJk08rzL7lH89UxKz2UVREdfYxqeHUsUiRSUkvFzlTM8d1-tGhZ1jY4N~2zPypYmqrhlB1FBTMXQnr1RY8sflf7derjUvQlxJMvUVE1jTfx28IS2IdB29-X0MZDHn1dd7fQxPCjPGLd29QJvMPWbg6~7Z6Q19LqG~eTBwuSdaLio-GnMSL6K4uxoyjqg__&Key-Pair-Id=K1VGYTHIYLM9UM"
-    ],
     "consumed_credits": 9,
     "ai_model": "gpt-image-2-5-flare",
     "prompt": "a small lighthouse beacon tower built of patched copper and teal tin plates with rivets, on a round stone base, with a big glass lamp dome and a little conical roof on top and a ladder on the side. Stylized cartoon video game asset, chunky toy-like shapes, hand-painted look, saturated cheerful colours. Single object, centred, whole object visible, three-quarter view from slightly above, plain light grey background, soft even studio light, no cast shadow on the ground, no text."
   },
-  "saved_files": [
-    "C:\\Users\\diego\\Documents\\Development\\Unity_Games\\AstroPobre\\SourceArt\\Meshy\\props\\beacon_tower\\concept\\image_0.png"
-  ],
   "skipped": [],
   "downloaded_at": "2026-12-24T13:29:19.488Z"
 }

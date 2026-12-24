@@ -26,7 +26,7 @@ namespace TinkerTrek
             if (cap != null) cap.localScale = new Vector3(capScale.x, capScale.y * (1f + stretch * squash), capScale.z);
 
             var player = gm.player;
-            if (player.Frozen || player.Velocity.y > 0.01f) return;
+            if (gm.Paused || player.Frozen || player.Velocity.y > 0.01f) return;
             Vector3 d = player.transform.position - transform.position;
             if (Mathf.Abs(d.y) > 0.3f || new Vector2(d.x, d.z).magnitude > radius) return;
             player.Launch(height);

@@ -10,16 +10,10 @@
     "started_at": 1798118911612,
     "finished_at": 1798118938388,
     "expires_at": 1798378138388,
-    "image_urls": [
-      "https://assets.meshy.ai/71b633b4-ef06-4055-bded-8f160a8fd982/uploads/image_01a2a83d-2d9b-75f4-a2cc-c49cf6c894c1_0.png?Expires=1798378138&Signature=CBFG3QZUeYCHQe5OA4TsQ1yrW9u94xfnxRBWf-LenJhR1sb0DMFhtOC-v8kjYePsyBuvytFG4KY1oMC~CAJkUwiEf3CMEa~ymTmRkB9yswKFDG4xskkSL5BfXCWfe-V5xCMP1kqBpteD3c5TJpfDwUAD92iXyk0JWkuqz2K0vME9I6jHg-cI0TDIRbdXWt70Y64TaPUMY5Vy1RLdqqrhfN1oTEsAy4ZasYbnDWzSA-mWkoA0edE3fO-~0PiLSq6w7Fkma7NNx09q-wzYEH1SAzn4dPQ1QdoL08h6SiRkBIbP3RbGg21ovQS-t3eEmi-mD2wRUkQBG2ut5CEh8vBz8A__&Key-Pair-Id=K1VGYTHIYLM9UM"
-    ],
     "consumed_credits": 9,
     "ai_model": "gpt-image-2-5-flare",
     "prompt": "a round leafy green bush with small pink flowers. Stylized cartoon video game asset, chunky toy-like shapes, hand-painted look, saturated cheerful colours. Single object, centred, whole object visible, three-quarter view from slightly above, plain light grey background, soft even studio light, no cast shadow on the ground, no text."
   },
-  "saved_files": [
-    "C:\\Users\\diego\\Documents\\Development\\Unity_Games\\AstroPobre\\SourceArt\\Meshy\\props\\bush\\concept\\image_0.png"
-  ],
   "skipped": [],
   "downloaded_at": "2026-12-24T13:29:08.324Z"
 }

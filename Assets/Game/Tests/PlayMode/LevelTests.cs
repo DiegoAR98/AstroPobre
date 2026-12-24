@@ -333,5 +333,64 @@ namespace TinkerTrek.Tests
             for (int i = 0; i < gm.gearsPerHeart; i++) gm.AddGear();
             Assert.AreEqual(gm.maxHearts, gm.Hearts);
         }
+
+        [UnityTest]
+        public IEnumerator TouchingABug_DoesNotPopIt_OnTheWayDown()
+        {
+            var gm = GameManager.Instance;
+            gm.Begin();
+            var bug = System.Array.Find(Object.FindObjectsByType<RustBug>(), b => !b.spiked);
+            bug.speed = 0f;
+            yield return null;
+            gm.player.Teleport(bug.transform.position + new Vector3(0.3f, 0f, 0f), Quaternion.identity);
+            for (int i = 0; i < 2000 && gm.Hearts == gm.maxHearts; i++) yield return null;
+            Assert.AreEqual(gm.maxHearts - 1, gm.Hearts);
+            for (int i = 0; i < 2000 && gm.player.Knocked; i++) yield return null;
+            Assert.IsFalse(gm.player.Knocked, "the hero landed");
+            Assert.IsTrue(bug != null, "the knock-back hop is not a stomp");
+        }
+
+        [UnityTest]
+        public IEnumerator Pause_WithADirectionHeld_StaysOnResume()
+        {
+            var gm = GameManager.Instance;
+            gm.Begin();
+            yield return Wait(0.2f);
+            frame.move = frame.menu = Vector2.down;
+            frame.pauseDown = true;
+            yield return null;
+            frame.pauseDown = false;
+            for (int i = 0; i < 5; i++) yield return null;
+            Assert.IsTrue(gm.Paused);
+            frame.jumpDown = true;
+            yield return null;
+            frame.jumpDown = false;
+            frame.move = frame.menu = Vector2.zero;
+            yield return null;
+            Assert.IsTrue(gm == GameManager.Instance, "the level was not restarted");
+            Assert.IsFalse(gm.Paused, "the first item, Resume, was still selected");
+        }
+
+        [UnityTest]
+        public IEnumerator Paused_APadDoesNotFire()
+        {
+            var gm = GameManager.Instance;
+            gm.Begin();
+            yield return Wait(0.2f);
+            var pad = Object.FindAnyObjectByType<BouncePad>();
+            int bounces = 0;
+            gm.player.Bounced += () => bounces++;
+            frame.pauseDown = true;
+            yield return null;
+            frame.pauseDown = false;
+            gm.player.Teleport(pad.transform.position, Quaternion.identity);
+            for (int i = 0; i < 10; i++) yield return null;
+            Assert.AreEqual(0, bounces, "nothing happens while paused");
+            frame.pauseDown = true;
+            yield return null;
+            frame.pauseDown = false;
+            for (int i = 0; i < 2000 && bounces == 0; i++) yield return null;
+            Assert.AreEqual(1, bounces, "and the pad throws the hero once after resuming");
+        }
     }
 }

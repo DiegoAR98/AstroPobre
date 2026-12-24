@@ -10,16 +10,10 @@
     "started_at": 1798118916473,
     "finished_at": 1798118944310,
     "expires_at": 1798378144310,
-    "image_urls": [
-      "https://assets.meshy.ai/71b633b4-ef06-4055-bded-8f160a8fd982/uploads/image_01a2a83d-4072-7660-9f5f-c19336c7f211_0.png?Expires=1798378144&Signature=hThZPKalKyfQBO8EHznadmoX0AXrjOcLTmswoRFqxlvUIDZE5QYD76Xu1jJDZ6VHN4icDZRxMPRsS2mqCeX0e18vGz1O1aHiJ6CrndpOgfiQaoofmIdwztoAL3Wr1djY9rtLBlS6w3X44ySX-I6DVUREIHI0dAMZ5AgaumVwy5EHAV38iMLcPrgbDFP82fRR6bB6Acsr1JeFrCqbxaaoy5Vx-IaAbSDsIhgyvVfwn3z0Bc8JiHrydJxuw0eby1CF1iNAmL9rQcDv8ZOYUl-TeEdN4hd8i~na0671fZfvD3Af12Fr~gjfmDLnsBNpNMMCGf3VPAAWSz3Ti6HjUzyUXw__&Key-Pair-Id=K1VGYTHIYLM9UM"
-    ],
     "consumed_credits": 9,
     "ai_model": "gpt-image-2-5-flare",
     "prompt": "a checkpoint lamp post: a short copper pole on a round riveted base, topped by a round glass lantern bulb inside a teal metal cage. Stylized cartoon video game asset, chunky toy-like shapes, hand-painted look, saturated cheerful colours. Single object, centred, whole object visible, three-quarter view from slightly above, plain light grey background, soft even studio light, no cast shadow on the ground, no text."
   },
-  "saved_files": [
-    "C:\\Users\\diego\\Documents\\Development\\Unity_Games\\AstroPobre\\SourceArt\\Meshy\\props\\checkpoint_lamp\\concept\\image_0.png"
-  ],
   "skipped": [],
   "downloaded_at": "2026-12-24T13:29:16.726Z"
 }

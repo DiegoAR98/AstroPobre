@@ -10,16 +10,10 @@
     "started_at": 1798119575982,
     "finished_at": 1798119602515,
     "expires_at": 1798378802515,
-    "image_urls": [
-      "https://assets.meshy.ai/71b633b4-ef06-4055-bded-8f160a8fd982/uploads/image_01a2a847-50af-74a9-ba4d-369d3932370a_0.png?Expires=1798378802&Signature=VyW0nD4rX5FWtaizaUpd5vHomCY2SL0Ryq-Cz~5TY47ZJLmJCWUENrJqdgtvRvMXeUwI1CeOLuaPotspGxrfFAxAIdlWGEkVZjG5xnPhj6D2oez-ynD7sZBNc6Mzdt1~so1TiWArXU7-Bxjygvfimv1At5hgp7f3v6HuEy5Nv4iEmps2KTvJLwEMLsHXrUn4LbvTq-jvP5qNGBnfXqJSEvMvhmU3KDZiBHkvoQKj2waDU6ZaztuSt~l4rqoZ1Lhig-H~U98-VROg76pA9cdX15zZ6hjHZSXYT68dPsaVV9NaZkj8HuSCz8XWWzIH4B4bw0CWuslWI2iblywUqRbltQ__&Key-Pair-Id=K1VGYTHIYLM9UM"
-    ],
     "consumed_credits": 9,
     "ai_model": "gpt-image-2-5-flare",
     "prompt": "a floating stepping-stone platform: a thick square slab of pale grey stone with a perfectly flat level top and slightly rounded corners, chiselled cracks, patches of green moss on the edges, and a short chunk of brown earth and small rocks hanging underneath. Stylized cartoon video game asset, chunky toy-like shapes, hand-painted look, saturated cheerful colours. Single object, centred, whole object visible, three-quarter view from slightly above, plain light grey background, soft even studio light, no cast shadow on the ground, no text."
   },
-  "saved_files": [
-    "C:\\Users\\diego\\Documents\\Development\\Unity_Games\\AstroPobre\\SourceArt\\Meshy\\props\\stone_slab\\concept\\image_0.png"
-  ],
   "skipped": [],
   "downloaded_at": "2026-12-24T13:40:05.966Z"
 }

@@ -10,16 +10,10 @@
     "started_at": 1798122632840,
     "finished_at": 1798122657123,
     "expires_at": 1798381857123,
-    "image_urls": [
-      "https://assets.meshy.ai/71b633b4-ef06-4055-bded-8f160a8fd982/uploads/image_01a2a875-f541-7140-a806-7af7cbb1da52_0.png?Expires=1798381857&Signature=R0uhJ4EjkRhK3IuH~qj0qSYdhLqi7MKWVW6eBB0~F0p~fL6Xrx3gMpLCmlbNKxcDN6ZVCvxfLOj1wk76KBHMS4pz2N~KC7ySDMby8OLtJgpXMLl5wduxiXrMklYjFPc3J~8-MDBls14DtcxNl9vdL5TDfZAJVzGo7GQ2eQAOiLOaZTZpHyIwJD2nalScrLwmATLnoR8Heo7H26eCjHNo2dximePRJPuOxkp23y-jHRxKjpzVeKYUt8NEx1IIpU-INTEWAZaTtQlAkyla2SqdKpkuWTPfOgu3bsCxkVYu3BdYsWHHdFGDCb-Eicm02OY0beXbN~R39HMh7w-1Yi7MIA__&Key-Pair-Id=K1VGYTHIYLM9UM"
-    ],
     "consumed_credits": 9,
     "ai_model": "gpt-image-2-5-flare",
     "prompt": "a round spring launch pad: a low wide dark steel disc base, a thick coiled copper spring on top of it, and a wide round teal rubber cushion pad with a lighter ring on its flat top. Stylized cartoon video game asset, chunky toy-like shapes, hand-painted look, saturated cheerful colours. Single object, centred, whole object visible, three-quarter view from slightly above, plain light grey background, soft even studio light, no cast shadow on the ground, no text."
   },
-  "saved_files": [
-    "C:\\Users\\diego\\Documents\\Development\\Unity_Games\\AstroPobre\\SourceArt\\Meshy\\props\\bounce_pad\\concept\\image_0.png"
-  ],
   "skipped": [],
   "downloaded_at": "2026-12-24T14:32:56.804Z"
 }
