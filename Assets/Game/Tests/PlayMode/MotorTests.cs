@@ -317,7 +317,7 @@ namespace TinkerTrek.Tests
             motor.cameraTransform = cam;
             frame.move = Vector2.up;
             yield return Wait(0.3f);
-            Assert.Greater(motor.Velocity.x, 5f, "stick up moves away from the camera, here +X");
+            Assert.Greater(motor.Velocity.x, motor.tuning.runSpeed * 0.9f, "stick up moves away from the camera, here +X");
             Assert.AreEqual(0f, motor.Velocity.z, 0.1f);
             Assert.AreEqual(90f, motor.transform.eulerAngles.y, 2f, "and the hero faces that way");
         }

@@ -16,13 +16,13 @@ namespace TinkerTrek
         public float pitch = 20f;
         public float yaw;
         public float minPitch = -10f, maxPitch = 60f;
-        public float yawSpeed = 180f, pitchSpeed = 110f;
-        public float stickRamp = 0.18f;
+        public float yawSpeed = 130f, pitchSpeed = 80f;
+        public float stickRamp = 0.25f;
         public float mouseSensitivity = 0.12f;
-        public float dampXZ = 0.15f, dampYGround = 0.25f, dampYAir = 0.5f;
+        public float dampXZ = 0.22f, dampYGround = 0.35f, dampYAir = 0.6f;
         public float deadZoneUp = 1.5f, deadZoneDown = 0.5f;
-        public float lookAhead = 1.2f, lookAheadTime = 0.6f;
-        public float recentreDelay = 1.0f, recentreSpeed = 50f;
+        public float lookAhead = 1.2f, lookAheadTime = 0.8f;
+        public float recentreDelay = 1.3f, recentreSpeed = 35f;
         public float collisionRadius = 0.25f, pullInTime = 0.05f, easeOutTime = 0.4f;
         public float speedPullBack = 0.5f;
         public LayerMask collisionMask = ~0;
