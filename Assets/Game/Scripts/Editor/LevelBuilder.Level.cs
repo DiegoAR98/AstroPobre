@@ -71,6 +71,16 @@ namespace TinkerTrek.EditorTools
             Tree(new Vector3(19.8f, 8.5f, 66.4f), 1f, leaf);
 
             // Scenery with no collision
+            Decor("bush", new Vector3(-5.6f, -0.1f, 0.6f), 1.1f, 20f);
+            Decor("bush", new Vector3(3f, -0.1f, 5.6f), 0.9f, 140f);
+            Decor("scrap_pile", new Vector3(5.3f, -0.05f, -0.8f), 1.3f, 200f);
+            Decor("bush", new Vector3(4.3f, 1.9f, 30.8f), 1f, 80f);
+            Decor("windmill", new Vector3(26.6f, 2f, 31.6f), 5.5f, 215f);
+            Decor("bush", new Vector3(20.6f, 1.9f, 25.6f), 0.9f, 10f);
+            Decor("scrap_pile", new Vector3(19.8f, 1.95f, 49.3f), 1.5f, 60f);
+            Decor("bush", new Vector3(27f, 1.9f, 44.5f), 1f, 300f);
+            Decor("scrap_pile", new Vector3(26.6f, 8.45f, 60.3f), 1.2f, 120f);
+            Decor("bush", new Vector3(20.2f, 8.4f, 63.4f), 1f, 45f);
             Cloud(new Vector3(-22f, -4f, 18f), 7f);
             Cloud(new Vector3(42f, 1f, 30f), 9f);
             Cloud(new Vector3(8f, -8f, 52f), 10f);
@@ -109,6 +119,7 @@ namespace TinkerTrek.EditorTools
             var root = new GameObject(name).transform;
             root.SetParent(world, false);
             root.position = top;
+            if (IslandModel(root, name, size)) return;
             Prim(PrimitiveType.Cube, "Grass", root, new Vector3(0f, -0.25f, 0f), new Vector3(size.x, 0.5f, size.z), grass, true).isStatic = true;
             Prim(PrimitiveType.Cube, "Earth", root, new Vector3(0f, -0.5f - size.y * 0.3f, 0f), new Vector3(size.x - 0.5f, size.y * 0.6f, size.z - 0.5f), earth, true).isStatic = true;
             Prim(PrimitiveType.Sphere, "Root", root, new Vector3(0f, -0.5f - size.y * 0.6f, 0f), new Vector3(size.x * 0.8f, size.y * 0.9f, size.z * 0.8f), stone, false).isStatic = true;
@@ -118,6 +129,7 @@ namespace TinkerTrek.EditorTools
         {
             var go = Prim(PrimitiveType.Cube, name, world, top + Vector3.down * (size.y * 0.5f), size, mat, true);
             go.isStatic = true;
+            if (mat == wood && Model("crate", name + "Model", world, top + Vector3.down * size.y, size) != null) Hide(go);
             if (mat == stone)
                 Prim(PrimitiveType.Sphere, "Under", go.transform, new Vector3(0f, -0.6f, 0f), new Vector3(0.85f, 1.4f, 0.85f), earth, false);
         }
@@ -125,7 +137,14 @@ namespace TinkerTrek.EditorTools
         static void Platform(Vector3 top, Vector3 size, Vector3 offset, float period, float phase)
         {
             var go = Prim(PrimitiveType.Cube, "MovingPlatform", world, top + Vector3.down * (size.y * 0.5f), size, platformMat, true);
-            Prim(PrimitiveType.Cube, "Trim", go.transform, new Vector3(0f, -0.6f, 0f), new Vector3(0.8f, 0.5f, 0.8f), dark, false);
+            // The model hangs from the walkable top; its parent is the stretched collider box, so undo that stretch
+            var model = Model("hover_platform", "Model", go.transform, new Vector3(0f, 0.5f, 0f), new Vector3(size.x, 0f, size.z), hang: true);
+            if (model != null)
+            {
+                model.localScale = new Vector3(1f / size.x, 1f / size.y, 1f / size.z);
+                Hide(go);
+            }
+            else Prim(PrimitiveType.Cube, "Trim", go.transform, new Vector3(0f, -0.6f, 0f), new Vector3(0.8f, 0.5f, 0.8f), dark, false);
             var mp = go.AddComponent<MovingPlatform>();
             mp.offset = offset;
             mp.period = period;
@@ -134,6 +153,16 @@ namespace TinkerTrek.EditorTools
 
         static void Tree(Vector3 at, float s, Material canopy)
         {
+            bool pine = canopy == leafB;
+            var model = Model(pine ? "tree_pine" : "tree_round", "Tree", world, at + Vector3.down * 0.05f, new Vector3(0f, (pine ? 4.6f : 3.9f) * s, 0f), at.x * 53f);
+            if (model != null)
+            {
+                var trunk = model.gameObject.AddComponent<CapsuleCollider>();
+                trunk.center = new Vector3(0f, 0.9f * s, 0f);
+                trunk.radius = 0.3f * s;
+                trunk.height = 1.8f * s;
+                return;
+            }
             var root = new GameObject("Tree").transform;
             root.SetParent(world, false);
             root.position = at;
@@ -144,6 +173,14 @@ namespace TinkerTrek.EditorTools
 
         static void Rock(Vector3 at, float s)
         {
+            var model = Model("rocks", "Rock", world, at + Vector3.down * 0.06f, new Vector3(1.9f * s, 0f, 0f), at.x * 37f);
+            if (model != null)
+            {
+                var col = model.gameObject.AddComponent<SphereCollider>();
+                col.center = new Vector3(0f, 0.3f * s, 0f);
+                col.radius = 0.65f * s;
+                return;
+            }
             var go = Prim(PrimitiveType.Sphere, "Rock", world, at + Vector3.up * (0.25f * s), new Vector3(1.2f, 0.8f, 1f) * s, stone, true);
             go.transform.rotation = Quaternion.Euler(8f, at.x * 37f, -6f);
         }
@@ -161,6 +198,11 @@ namespace TinkerTrek.EditorTools
 
         static void FarIsland(Vector3 at, float s)
         {
+            if (Model("island_base", "FarIsland", world, at, new Vector3(s, s * 0.8f, s), at.z * 31f, hang: true) != null)
+            {
+                Decor("tree_round", at + new Vector3(s * 0.1f, -0.03f * s, 0f), s * 0.5f, at.x * 17f);
+                return;
+            }
             var root = new GameObject("FarIsland").transform;
             root.SetParent(world, false);
             root.position = at;
@@ -175,12 +217,16 @@ namespace TinkerTrek.EditorTools
             var root = new GameObject("Gear").transform;
             root.SetParent(world, false);
             root.position = at;
-            var disc = Prim(PrimitiveType.Cylinder, "Disc", root, Vector3.zero, new Vector3(0.5f, 0.05f, 0.5f), gold, false);
-            disc.transform.localRotation = Quaternion.Euler(90f, 0f, 0f);
-            for (int i = 0; i < 4; i++)
+            var gearMat = PropMat("gear", 0.6f, 0.4f, new Color(1f, 0.75f, 0.3f) * 0.3f);
+            if (Model("gear", "Model", root, new Vector3(0f, -0.36f, 0f), new Vector3(0f, 0.72f, 0f), 0f, gearMat, upright: true) == null)
             {
-                var tooth = Prim(PrimitiveType.Cube, "Tooth", root, Vector3.zero, new Vector3(0.68f, 0.14f, 0.09f), gold, false);
-                tooth.transform.localRotation = Quaternion.Euler(0f, 0f, i * 45f);
+                var disc = Prim(PrimitiveType.Cylinder, "Disc", root, Vector3.zero, new Vector3(0.5f, 0.05f, 0.5f), gold, false);
+                disc.transform.localRotation = Quaternion.Euler(90f, 0f, 0f);
+                for (int i = 0; i < 4; i++)
+                {
+                    var tooth = Prim(PrimitiveType.Cube, "Tooth", root, Vector3.zero, new Vector3(0.68f, 0.14f, 0.09f), gold, false);
+                    tooth.transform.localRotation = Quaternion.Euler(0f, 0f, i * 45f);
+                }
             }
             var p = root.gameObject.AddComponent<Pickup>();
             p.burst = Burst(root, sparkMat, 8, 0.12f, 3f);
@@ -205,9 +251,13 @@ namespace TinkerTrek.EditorTools
             var root = new GameObject("PowerCell").transform;
             root.SetParent(world, false);
             root.position = at;
-            Prim(PrimitiveType.Capsule, "Core", root, Vector3.zero, new Vector3(0.42f, 0.42f, 0.42f), cellMat, false);
-            Prim(PrimitiveType.Cylinder, "CapTop", root, new Vector3(0f, 0.36f, 0f), new Vector3(0.36f, 0.06f, 0.36f), metal, false);
-            Prim(PrimitiveType.Cylinder, "CapBottom", root, new Vector3(0f, -0.36f, 0f), new Vector3(0.36f, 0.06f, 0.36f), metal, false);
+            var cellModelMat = PropMat("power_cell", 0.5f, 0.1f, new Color(0.5f, 1f, 1f) * 1.2f);
+            if (Model("power_cell", "Model", root, new Vector3(0f, -0.5f, 0f), new Vector3(0f, 1f, 0f), 0f, cellModelMat) == null)
+            {
+                Prim(PrimitiveType.Capsule, "Core", root, Vector3.zero, new Vector3(0.42f, 0.42f, 0.42f), cellMat, false);
+                Prim(PrimitiveType.Cylinder, "CapTop", root, new Vector3(0f, 0.36f, 0f), new Vector3(0.36f, 0.06f, 0.36f), metal, false);
+                Prim(PrimitiveType.Cylinder, "CapBottom", root, new Vector3(0f, -0.36f, 0f), new Vector3(0.36f, 0.06f, 0.36f), metal, false);
+            }
             var p = root.gameObject.AddComponent<Pickup>();
             p.isCell = true;
             p.collectRadius = 1f;
@@ -220,12 +270,15 @@ namespace TinkerTrek.EditorTools
             var root = new GameObject("RustBug").transform;
             root.SetParent(world, false);
             root.position = at;
-            Prim(PrimitiveType.Sphere, "Shell", root, new Vector3(0f, 0.38f, 0f), new Vector3(0.9f, 0.7f, 0.95f), bugMat, false);
-            Prim(PrimitiveType.Cylinder, "Bolt", root, new Vector3(0f, 0.76f, 0f), new Vector3(0.3f, 0.05f, 0.3f), metal, false);
-            Prim(PrimitiveType.Sphere, "EyeL", root, new Vector3(-0.17f, 0.42f, 0.4f), Vector3.one * 0.16f, bugEye, false);
-            Prim(PrimitiveType.Sphere, "EyeR", root, new Vector3(0.17f, 0.42f, 0.4f), Vector3.one * 0.16f, bugEye, false);
-            Prim(PrimitiveType.Sphere, "FootL", root, new Vector3(-0.3f, 0.08f, 0f), new Vector3(0.25f, 0.16f, 0.4f), dark, false);
-            Prim(PrimitiveType.Sphere, "FootR", root, new Vector3(0.3f, 0.08f, 0f), new Vector3(0.25f, 0.16f, 0.4f), dark, false);
+            if (Model("rust_bug", "Model", root, Vector3.zero, new Vector3(1.25f, 0f, 0f), 0f, PropMat("rust_bug", 0.3f, 0.2f)) == null)
+            {
+                Prim(PrimitiveType.Sphere, "Shell", root, new Vector3(0f, 0.38f, 0f), new Vector3(0.9f, 0.7f, 0.95f), bugMat, false);
+                Prim(PrimitiveType.Cylinder, "Bolt", root, new Vector3(0f, 0.76f, 0f), new Vector3(0.3f, 0.05f, 0.3f), metal, false);
+                Prim(PrimitiveType.Sphere, "EyeL", root, new Vector3(-0.17f, 0.42f, 0.4f), Vector3.one * 0.16f, bugEye, false);
+                Prim(PrimitiveType.Sphere, "EyeR", root, new Vector3(0.17f, 0.42f, 0.4f), Vector3.one * 0.16f, bugEye, false);
+                Prim(PrimitiveType.Sphere, "FootL", root, new Vector3(-0.3f, 0.08f, 0f), new Vector3(0.25f, 0.16f, 0.4f), dark, false);
+                Prim(PrimitiveType.Sphere, "FootR", root, new Vector3(0.3f, 0.08f, 0f), new Vector3(0.25f, 0.16f, 0.4f), dark, false);
+            }
             var bug = root.gameObject.AddComponent<RustBug>();
             bug.patrolOffset = patrol;
             bug.burst = Burst(root, dustMat, 14, 0.3f, 3.5f);
@@ -236,10 +289,19 @@ namespace TinkerTrek.EditorTools
             var root = new GameObject("Checkpoint").transform;
             root.SetParent(world, false);
             root.SetPositionAndRotation(at, Quaternion.Euler(0f, yaw, 0f));
-            Prim(PrimitiveType.Cylinder, "Base", root, new Vector3(0f, 0.08f, 0f), new Vector3(0.7f, 0.08f, 0.7f), dark, false);
-            Prim(PrimitiveType.Cylinder, "Post", root, new Vector3(0f, 0.9f, 0f), new Vector3(0.12f, 0.9f, 0.12f), metal, true);
-            var lamp = Prim(PrimitiveType.Sphere, "Lamp", root, new Vector3(0f, 1.95f, 0f), Vector3.one * 0.45f, lampOff, false);
+            var post = Prim(PrimitiveType.Cylinder, "Post", root, new Vector3(0f, 0.9f, 0f), new Vector3(0.12f, 0.9f, 0.12f), metal, true);
             var cp = root.gameObject.AddComponent<Checkpoint>();
+            // The whole lamp post lights up through its texture when the checkpoint is reached
+            var model = Model("checkpoint_lamp", "Model", root, Vector3.zero, new Vector3(0f, 2.3f, 0f), 0f, PropMat("checkpoint_lamp", 0.4f, 0.2f, Color.black));
+            if (model != null)
+            {
+                Hide(post);
+                cp.lamp = model.GetComponentInChildren<Renderer>();
+                cp.litColor = new Color(0.45f, 1f, 0.85f) * 1.6f;
+                return;
+            }
+            Prim(PrimitiveType.Cylinder, "Base", root, new Vector3(0f, 0.08f, 0f), new Vector3(0.7f, 0.08f, 0.7f), dark, false);
+            var lamp = Prim(PrimitiveType.Sphere, "Lamp", root, new Vector3(0f, 1.95f, 0f), Vector3.one * 0.45f, lampOff, false);
             cp.lamp = lamp.GetComponent<Renderer>();
         }
 
@@ -248,12 +310,25 @@ namespace TinkerTrek.EditorTools
             var root = new GameObject("Beacon").transform;
             root.SetParent(world, false);
             root.position = at;
-            Prim(PrimitiveType.Cylinder, "Base", root, new Vector3(0f, 0.3f, 0f), new Vector3(2.4f, 0.3f, 2.4f), stone, true);
-            Prim(PrimitiveType.Cylinder, "Tower", root, new Vector3(0f, 2.6f, 0f), new Vector3(1.1f, 2f, 1.1f), copper, true);
-            Prim(PrimitiveType.Cylinder, "Band", root, new Vector3(0f, 3.2f, 0f), new Vector3(1.2f, 0.12f, 1.2f), teal, false);
-            Prim(PrimitiveType.Cylinder, "Gallery", root, new Vector3(0f, 4.7f, 0f), new Vector3(1.7f, 0.1f, 1.7f), dark, false);
-            var lamp = Prim(PrimitiveType.Sphere, "Lamp", root, new Vector3(0f, 5.5f, 0f), Vector3.one * 1.3f, lampOff, false);
-            Prim(PrimitiveType.Cylinder, "Roof", root, new Vector3(0f, 6.35f, 0f), new Vector3(1.5f, 0.12f, 1.5f), teal, false);
+            var baseCol = Prim(PrimitiveType.Cylinder, "Base", root, new Vector3(0f, 0.3f, 0f), new Vector3(2.4f, 0.3f, 2.4f), stone, true);
+            var towerCol = Prim(PrimitiveType.Cylinder, "Tower", root, new Vector3(0f, 2.6f, 0f), new Vector3(1.1f, 2f, 1.1f), copper, true);
+            Renderer lampRenderer;
+            Color? lampEmission = null;
+            var model = Model("beacon_tower", "Model", root, Vector3.zero, new Vector3(0f, 7f, 0f), 180f, PropMat("beacon_tower", 0.35f, 0.2f, Color.black));
+            if (model != null)
+            {
+                Hide(baseCol);
+                Hide(towerCol);
+                lampRenderer = model.GetComponentInChildren<Renderer>();
+                lampEmission = new Color(1f, 0.8f, 0.45f) * 1.3f;
+            }
+            else
+            {
+                Prim(PrimitiveType.Cylinder, "Band", root, new Vector3(0f, 3.2f, 0f), new Vector3(1.2f, 0.12f, 1.2f), teal, false);
+                Prim(PrimitiveType.Cylinder, "Gallery", root, new Vector3(0f, 4.7f, 0f), new Vector3(1.7f, 0.1f, 1.7f), dark, false);
+                lampRenderer = Prim(PrimitiveType.Sphere, "Lamp", root, new Vector3(0f, 5.5f, 0f), Vector3.one * 1.3f, lampOff, false).GetComponent<Renderer>();
+                Prim(PrimitiveType.Cylinder, "Roof", root, new Vector3(0f, 6.35f, 0f), new Vector3(1.5f, 0.12f, 1.5f), teal, false);
+            }
 
             var lightGo = new GameObject("Glow");
             lightGo.transform.SetParent(root, false);
@@ -271,7 +346,8 @@ namespace TinkerTrek.EditorTools
 
             var beacon = root.gameObject.AddComponent<Beacon>();
             beacon.glow = glow;
-            beacon.lamp = lamp.GetComponent<Renderer>();
+            beacon.lamp = lampRenderer;
+            if (lampEmission.HasValue) beacon.lampEmission = lampEmission.Value;
             beacon.fireworks = fireworks;
         }
     }

@@ -1,0 +1,25 @@
+{
+  "resource": "text-to-image",
+  "task": {
+    "id": "01a2a83d-fe92-75da-848a-3136be010d41",
+    "type": "text-to-image",
+    "status": "SUCCEEDED",
+    "progress": 100,
+    "preceding_tasks": 0,
+    "created_at": 1798118965029,
+    "started_at": 1798118965040,
+    "finished_at": 1798118991140,
+    "expires_at": 1798378191140,
+    "image_urls": [
+      "https://assets.meshy.ai/71b633b4-ef06-4055-bded-8f160a8fd982/uploads/image_01a2a83d-fe92-75da-848a-3136be010d41_0.png?Expires=1798378191&Signature=GdeBMfQqjyS4z34ZapCE7MQmoKZw7TpV~lwrQjHUcnrOBO1-mNJLGX2mV15ZuFhIXk5X25LZcoAGSGq6Ayh90MXRJjymCvkDgRLgHE3UcfJosgB-1gBQNWMYInJ5RNjNWJT-reTD5lu1Js8qS-DJP5Jwna6H1-~MPZ0K0D34127TDiQxn-qHkupCkYiL667bFO~fZvPx-vuMslokSCBDx~UAUr1i7MmEG2i7dq0PkvhiqanTRj2ukYjmJt-8AIKYW2BTNIfy3z92lT53cDNZGcEOTUv5vXFRKZb670Dt2TKlSN~pf2L7SX-Xppbe6-KOiqevx6658BtsbTEjg1Mj~g__&Key-Pair-Id=K1VGYTHIYLM9UM"
+    ],
+    "consumed_credits": 9,
+    "ai_model": "gpt-image-2-5-flare",
+    "prompt": "a square hovering metal platform with rounded corners: a thick flat slab with a yellow and black hazard stripe rim, a flat top of riveted steel plate, and a small propeller engine underneath. Stylized cartoon video game asset, chunky toy-like shapes, hand-painted look, saturated cheerful colours. Single object, centred, whole object visible, three-quarter view from slightly above, plain light grey background, soft even studio light, no cast shadow on the ground, no text."
+  },
+  "saved_files": [
+    "C:\\Users\\diego\\Documents\\Development\\Unity_Games\\AstroPobre\\SourceArt\\Meshy\\props\\hover_platform\\concept\\image_0.png"
+  ],
+  "skipped": [],
+  "downloaded_at": "2026-12-24T13:29:58.057Z"
+}

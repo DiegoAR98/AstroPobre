@@ -1,0 +1,25 @@
+{
+  "resource": "text-to-image",
+  "task": {
+    "id": "01a2a83d-3389-7756-8f3a-b24e651529a5",
+    "type": "text-to-image",
+    "status": "SUCCEEDED",
+    "progress": 100,
+    "preceding_tasks": 0,
+    "created_at": 1798118913111,
+    "started_at": 1798118913123,
+    "finished_at": 1798118936006,
+    "expires_at": 1798378136006,
+    "image_urls": [
+      "https://assets.meshy.ai/71b633b4-ef06-4055-bded-8f160a8fd982/uploads/image_01a2a83d-3389-7756-8f3a-b24e651529a5_0.png?Expires=1798378136&Signature=VRbi6oL~yxA3Da7GJ-kz-T4tUFYptkIjH5lvxGUpxl48S~uehpSkO4HrrGCGEEaTSH713zaeS9Uzt-Nlm69JH-gJdHWS-T3nGrXXDsZLdhNhBlz-zTdrhz9nTRNcVZAOSgHq5u94NIc9fHyv1MFNtOp8NarVMFs5atAgs-syT7-diC86FeOkuh9dk3eJNig5ev2bOSenYxELoiG9PiNW7Rbv0Rcuo6kKQ7xueesyt6PRi2FnQ5aqJ1EY9zifHZ9RvYQXrryo2DDD1VoGGCbLNv0QeGhdzsj9HMouDbq-wpS9glJ7jfmwCw3RJPFapFBcywVKwT2Vjf4YjVK24qqAWQ__&Key-Pair-Id=K1VGYTHIYLM9UM"
+    ],
+    "consumed_credits": 9,
+    "ai_model": "gpt-image-2-5-flare",
+    "prompt": "a chunky golden brass cogwheel with eight rounded teeth and a round hole in the middle, thick like a coin, shiny, seen from the front. Stylized cartoon video game asset, chunky toy-like shapes, hand-painted look, saturated cheerful colours. Single object, centred, whole object visible, three-quarter view from slightly above, plain light grey background, soft even studio light, no cast shadow on the ground, no text."
+  },
+  "saved_files": [
+    "C:\\Users\\diego\\Documents\\Development\\Unity_Games\\AstroPobre\\SourceArt\\Meshy\\props\\gear\\concept\\image_0.png"
+  ],
+  "skipped": [],
+  "downloaded_at": "2026-12-24T13:29:11.199Z"
+}

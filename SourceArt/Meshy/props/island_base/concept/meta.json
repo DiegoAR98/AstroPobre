@@ -1,0 +1,25 @@
+{
+  "resource": "text-to-image",
+  "task": {
+    "id": "01a2a83d-133b-735a-a422-43a786f087c9",
+    "type": "text-to-image",
+    "status": "SUCCEEDED",
+    "progress": 100,
+    "preceding_tasks": 0,
+    "created_at": 1798118904945,
+    "started_at": 1798118904964,
+    "finished_at": 1798118932071,
+    "expires_at": 1798378132071,
+    "image_urls": [
+      "https://assets.meshy.ai/71b633b4-ef06-4055-bded-8f160a8fd982/uploads/image_01a2a83d-133b-735a-a422-43a786f087c9_0.png?Expires=1798378132&Signature=g4s7JzPvDqqC6-OqZ5UNMH8FVpWNJP3QKarREsIkcc6zhuGn9Fvo6j6xrMUBn6n6cws9582G2F~HeAEqDP5ysfC5JuWEampGhopYYsmsP6IF264vE617ln7WhnSxBBotK~w6HbqN0RfoA6jQ1R4G6VhrwxvEqyPlsECpbnvJYhsOLyW2niisYuaj04W0oQBsHdkF~WHbfJ7U73tFjJ5tJE3rR6Q7CRSqK2vTjRnHLaJQlSwut2IY0r5LfymQdl~zqTYKYH5ZOXEIMoKVyvGOB12Tda5eo4wQKwGVpD-ENqpwF74KV3vtOZLmQru0Up0OzPspLjuuP6oNSCyZOLlnWw__&Key-Pair-Id=K1VGYTHIYLM9UM"
+    ],
+    "consumed_credits": 9,
+    "ai_model": "gpt-image-2-5-flare",
+    "prompt": "the underside of a floating sky island seen from the side: a wide upside-down cone of chunky brown earth and big grey boulders tapering down to a blunt point, a few hanging roots and one rusty pipe sticking out, perfectly flat level top with a thin rim of green grass. Stylized cartoon video game asset, chunky toy-like shapes, hand-painted look, saturated cheerful colours. Single object, centred, whole object visible, three-quarter view from slightly above, plain light grey background, soft even studio light, no cast shadow on the ground, no text."
+  },
+  "saved_files": [
+    "C:\\Users\\diego\\Documents\\Development\\Unity_Games\\AstroPobre\\SourceArt\\Meshy\\props\\island_base\\concept\\image_0.png"
+  ],
+  "skipped": [],
+  "downloaded_at": "2026-12-24T13:28:57.430Z"
+}

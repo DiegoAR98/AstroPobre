@@ -118,3 +118,5 @@ InitTestScene*.unity*
 # Burst leaves this behind after a web build
 /Data/
 /SourceArt/**/*.glb
+
+/SourceArt/Meshy/props/*/model/

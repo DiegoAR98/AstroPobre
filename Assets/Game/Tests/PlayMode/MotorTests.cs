@@ -21,10 +21,10 @@ namespace TinkerTrek.Tests
         public IEnumerator SetUp()
         {
             // A level left loaded by an earlier test would share this space and the input
-            var level = SceneManager.GetSceneByName("Level01");
-            if (level.isLoaded) yield return SceneManager.UnloadSceneAsync(level);
             scene = SceneManager.CreateScene("MotorArena" + Time.frameCount);
             SceneManager.SetActiveScene(scene);
+            var level = SceneManager.GetSceneByName("Level01");
+            if (level.isLoaded) yield return SceneManager.UnloadSceneAsync(level);
             Time.captureDeltaTime = Dt;
             frame = default;
             PlayerInput.Override = () => frame;

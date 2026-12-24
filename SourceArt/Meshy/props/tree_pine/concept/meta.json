@@ -1,0 +1,25 @@
+{
+  "resource": "text-to-image",
+  "task": {
+    "id": "01a2a83d-2082-770a-a660-a962965e0ec9",
+    "type": "text-to-image",
+    "status": "SUCCEEDED",
+    "progress": 100,
+    "preceding_tasks": 0,
+    "created_at": 1798118908280,
+    "started_at": 1798118908293,
+    "finished_at": 1798118933454,
+    "expires_at": 1798378133454,
+    "image_urls": [
+      "https://assets.meshy.ai/71b633b4-ef06-4055-bded-8f160a8fd982/uploads/image_01a2a83d-2082-770a-a660-a962965e0ec9_0.png?Expires=1798378133&Signature=e~HWDRx3dPS-kjZRNdHtJ8jlW-IRrFu8e1Odjus9Ii7CWkSvLbMf-MhwuCNtXA6Q4G9v8mUKoBmu8UyygMdF5Ye97wdXJVyG1acv6smwMG5PKrM1eiZPo5kUPkADsDwWE49srNa8O2WyU26AZjsd9NsVzLTurLRyDn96IBCyG3ezZpiiAydWRjxzDZq7rrnrdAEwncQPD4bdQsGDr7KyCoPqba~RwhcOk9Gp-RNF9i029tBcIiYdDQ4PmSi~AIv6GQyuYfMQrAnrsAe8b-J199yZLwujRMNMhsxJeGz~PWOZyaqbCziyBHhTneGgTddlvLNLdTp76IHdlx4CEup9nA__&Key-Pair-Id=K1VGYTHIYLM9UM"
+    ],
+    "consumed_credits": 9,
+    "ai_model": "gpt-image-2-5-flare",
+    "prompt": "a tall conifer tree made of four stacked rounded teal-green cone tiers on a short brown trunk. Stylized cartoon video game asset, chunky toy-like shapes, hand-painted look, saturated cheerful colours. Single object, centred, whole object visible, three-quarter view from slightly above, plain light grey background, soft even studio light, no cast shadow on the ground, no text."
+  },
+  "saved_files": [
+    "C:\\Users\\diego\\Documents\\Development\\Unity_Games\\AstroPobre\\SourceArt\\Meshy\\props\\tree_pine\\concept\\image_0.png"
+  ],
+  "skipped": [],
+  "downloaded_at": "2026-12-24T13:29:02.904Z"
+}

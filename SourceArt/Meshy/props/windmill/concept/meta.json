@@ -1,0 +1,25 @@
+{
+  "resource": "text-to-image",
+  "task": {
+    "id": "01a2a83e-0aa1-743d-8178-98ac84d41aa4",
+    "type": "text-to-image",
+    "status": "SUCCEEDED",
+    "progress": 100,
+    "preceding_tasks": 0,
+    "created_at": 1798118968168,
+    "started_at": 1798118968182,
+    "finished_at": 1798118994019,
+    "expires_at": 1798378194019,
+    "image_urls": [
+      "https://assets.meshy.ai/71b633b4-ef06-4055-bded-8f160a8fd982/uploads/image_01a2a83e-0aa1-743d-8178-98ac84d41aa4_0.png?Expires=1798378194&Signature=UNwgOQVOoFVcbmIt~voQLuUE8Kxta6MrKZedbdr6e5w9jCjCNXx2aQlastRi1B5dQWvqGNWlU1vdFGZAeuu0nGh0ukPK-whRsKspIItuvY532XdwnzDLoRpjcloNTJ9gfMua6d-yLisrPLCjqGn4GSz-0awylgXFnhGRSNeZIbp-gtT5RUSN0mEfLiH4ZwRTCysRHxNIW8w8JuA8koRj9emUe5NuSBD~BNST6~eW4PDluCseQ6f9ThO7qIPCm2AMAdCFEX4EemTCuyzSBGYb8ALW04-b5sdRE-lHTaZ-t7~aFvrV91Fkkz3d8QW7vee9BJGyV445V2BUQfPf-9aR5A__&Key-Pair-Id=K1VGYTHIYLM9UM"
+    ],
+    "consumed_credits": 9,
+    "ai_model": "gpt-image-2-5-flare",
+    "prompt": "a makeshift windmill tower built from scrap: a wooden pole with braces, four patched tin blades of different colours on a copper hub, a small tin roof. Stylized cartoon video game asset, chunky toy-like shapes, hand-painted look, saturated cheerful colours. Single object, centred, whole object visible, three-quarter view from slightly above, plain light grey background, soft even studio light, no cast shadow on the ground, no text."
+  },
+  "saved_files": [
+    "C:\\Users\\diego\\Documents\\Development\\Unity_Games\\AstroPobre\\SourceArt\\Meshy\\props\\windmill\\concept\\image_0.png"
+  ],
+  "skipped": [],
+  "downloaded_at": "2026-12-24T13:30:04.221Z"
+}

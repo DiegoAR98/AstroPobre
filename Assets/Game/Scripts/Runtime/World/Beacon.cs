@@ -8,6 +8,7 @@ namespace TinkerTrek
         public float radius = 2.2f;
         public Light glow;
         public Renderer lamp;
+        public Color lampEmission = new Color(1f, 0.75f, 0.3f) * 8f;
         public ParticleSystem fireworks;
 
         bool lit;
@@ -29,7 +30,7 @@ namespace TinkerTrek
                 if (lamp != null)
                 {
                     var block = new MaterialPropertyBlock();
-                    block.SetColor("_EmissionColor", new Color(1f, 0.75f, 0.3f) * 8f);
+                    block.SetColor("_EmissionColor", lampEmission);
                     lamp.SetPropertyBlock(block);
                 }
             }

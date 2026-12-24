@@ -18,7 +18,7 @@ namespace TinkerTrek.EditorTools
         public const string ScenePath = "Assets/Game/Scenes/Level01.unity";
         const string Gen = "Assets/Game/Generated";
 
-        static Material grass, earth, stone, wood, leaf, leafB, copper, teal, lensMat, dark, gold, cellMat, bugMat, bugEye, cloud, metal, lampOff, dustMat, sparkMat, platformMat;
+        static Material grass, earth, stone, wood, leaf, leafB, copper, teal, lensMat, dark, gold, cellMat, bugMat, bugEye, cloud, metal, lampOff, dustMat, sparkMat, platformMat, grassTop;
         static Transform world;
         static int gearCount;
 
@@ -86,6 +86,8 @@ namespace TinkerTrek.EditorTools
 
             grass.SetTexture("_BaseMap", Mottle("Grass", 11, 0.16f));
             grass.SetTextureScale("_BaseMap", new Vector2(5f, 5f));
+            grassTop = Lit("GrassTop", new Color(0.36f, 0.72f, 0.33f), 0.15f);
+            grassTop.SetTexture("_BaseMap", grass.GetTexture("_BaseMap"));
             earth.SetTexture("_BaseMap", Mottle("Earth", 23, 0.22f));
             earth.SetTextureScale("_BaseMap", new Vector2(3f, 2f));
             stone.SetTexture("_BaseMap", Mottle("Stone", 37, 0.14f));

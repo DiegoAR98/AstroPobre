@@ -18,3 +18,28 @@ teal trim and rivets, dome head with a single large amber glass lens, a small th
 on a stalk, mitten clamp hands, big rounded teal boots, plain grey background, A-pose.
 
 Model: 12,148 triangles, one 2k base colour texture. Imported files live in `Assets/Game/Art/Hero/`.
+
+## Scenery, pickups and enemy (2026-12-24)
+
+14 models in one style, each from a concept image (text-to-image, `gpt-image-2-5-flare`, 9 credits) turned
+into a model (image-to-3d, smart topology on `meshy-t2`, texture `meshy-n1`, 15 credits): 336 credits.
+Prompts are in `props/prompts.tsv`, concept images in `props/<name>/concept/`. The downloaded model
+folders (`props/<name>/model/`) are not committed; the FBX and a reduced texture are in
+`Assets/Game/Art/Props`. Fetch the originals again with `meshy image-to-3d get <model task> -o <dir> --all-assets`.
+
+| Name | Concept image task | Model task |
+|---|---|---|
+| `island_base` | `01a2a83d-133b-735a-a422-43a786f087c9` | `01a2a83e-cd5f-71e7-af5a-fdbd23484305` |
+| `tree_round` | `01a2a83d-19ed-7290-ae4e-ea92096c4348` | `01a2a83e-d7e8-739d-be5a-c13f6533fd55` |
+| `tree_pine` | `01a2a83d-2082-770a-a660-a962965e0ec9` | `01a2a83e-e33a-7209-9fb4-6228ab760420` |
+| `rocks` | `01a2a83d-276b-73f0-8dd1-0b82aa9e464d` | `01a2a83e-ebce-7078-a8e0-b842e46c94d8` |
+| `bush` | `01a2a83d-2d9b-75f4-a2cc-c49cf6c894c1` | `01a2a83e-f52a-745e-83d6-800f82994ccf` |
+| `gear` | `01a2a83d-3389-7756-8f3a-b24e651529a5` | `01a2a83e-fee9-723e-9b4d-813019e33acc` |
+| `power_cell` | `01a2a83d-39cb-71f2-b964-ea0467560883` | `01a2a83f-0809-70a5-b921-356c109d1f50` |
+| `checkpoint_lamp` | `01a2a83d-4072-7660-9f5f-c19336c7f211` | `01a2a83f-11ea-706d-a99a-a8e0bc4e0427` |
+| `beacon_tower` | `01a2a83d-46fd-77ab-8a76-ff5d26bace25` | `01a2a83f-1a80-7259-9ef7-8a8c6225d381` |
+| `rust_bug` | `01a2a83d-4d4e-7763-a292-889501010407` | `01a2a83f-238e-73fa-b414-9efc95997bcf` |
+| `crate` | `01a2a83d-f8aa-70c4-9610-c454cb3b6d92` | `01a2a83f-2d0a-75d4-89de-0037c0989d38` |
+| `hover_platform` | `01a2a83d-fe92-75da-848a-3136be010d41` | `01a2a83f-37d9-75a2-8482-7afd4b7b98f1` |
+| `scrap_pile` | `01a2a83e-047a-7029-be80-3aa737305196` | `01a2a83f-40fe-7059-bdc9-43542f82239a` |
+| `windmill` | `01a2a83e-0aa1-743d-8178-98ac84d41aa4` | `01a2a83f-4a00-726e-a9c6-88b2112c827a` |

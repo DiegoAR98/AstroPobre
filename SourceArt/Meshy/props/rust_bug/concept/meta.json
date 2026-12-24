@@ -1,0 +1,25 @@
+{
+  "resource": "text-to-image",
+  "task": {
+    "id": "01a2a83d-4d4e-7763-a292-889501010407",
+    "type": "text-to-image",
+    "status": "SUCCEEDED",
+    "progress": 100,
+    "preceding_tasks": 0,
+    "created_at": 1798118919757,
+    "started_at": 1798118919772,
+    "finished_at": 1798118946210,
+    "expires_at": 1798378146210,
+    "image_urls": [
+      "https://assets.meshy.ai/71b633b4-ef06-4055-bded-8f160a8fd982/uploads/image_01a2a83d-4d4e-7763-a292-889501010407_0.png?Expires=1798378146&Signature=liwQOkcM5RTJqQNdafqb5yTljAagquP67j5ATReo9sGbU~usGjlSOXDSy8Lgfck6kaBc1xgMNQYqexmm1919910FalHDNGCqCpoZbz2mH-ADWXfNYe9il3oGEKjhhbs80klKfzAGW2~UiXBMvNwcFSt8B7QmF5blJBcVQNBD4u2cNHY5yYq2dJybSVNjuQRIurEzCduRWPJAOp0EZEUB9OGiqmjESXHe3Ma5FKSKw3HifPABY4-Uu2EWqVyh8J5ZWWKC7jyKIEAp0voEmio1i0Na1fCR9GHlopCOqi0aEV5nWCGj8jhc2TGyrNo1TvqB3gNCe7BnaPgxRdFTPP5~QA__&Key-Pair-Id=K1VGYTHIYLM9UM"
+    ],
+    "consumed_credits": 9,
+    "ai_model": "gpt-image-2-5-flare",
+    "prompt": "a round beetle robot enemy: a dome shell of rust-red patched metal with rivets, two angry yellow lamp eyes, six stubby metal legs, one small antenna, grumpy but cute. Stylized cartoon video game asset, chunky toy-like shapes, hand-painted look, saturated cheerful colours. Single object, centred, whole object visible, three-quarter view from slightly above, plain light grey background, soft even studio light, no cast shadow on the ground, no text."
+  },
+  "saved_files": [
+    "C:\\Users\\diego\\Documents\\Development\\Unity_Games\\AstroPobre\\SourceArt\\Meshy\\props\\rust_bug\\concept\\image_0.png"
+  ],
+  "skipped": [],
+  "downloaded_at": "2026-12-24T13:29:22.221Z"
+}
