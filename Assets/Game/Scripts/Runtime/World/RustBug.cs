@@ -13,11 +13,18 @@ namespace TinkerTrek
         public float radius = 0.45f;
         public bool spiked;
         public ParticleSystem burst;
+        public Transform[] legs = new Transform[0]; // hips, in pairs from front to back: left, right
 
         Vector3 origin;
+        Quaternion[] legRest;
         bool dead;
 
-        void Start() => origin = transform.position;
+        void Start()
+        {
+            origin = transform.position;
+            legRest = new Quaternion[legs.Length];
+            for (int i = 0; i < legs.Length; i++) legRest[i] = legs[i].localRotation;
+        }
 
         void Update()
         {
@@ -38,6 +45,10 @@ namespace TinkerTrek
             float beat = Time.time * 9f + origin.x;
             transform.rotation = Quaternion.Euler(0f, transform.eulerAngles.y, Mathf.Sin(beat) * 7f);
             transform.position = next + Vector3.up * (Mathf.Abs(Mathf.Cos(beat)) * 0.05f);
+            // Legs step in two groups of three, like an insect; a parked bug stands still
+            float stride = speed > 0f && len > 0.01f ? 30f : 0f;
+            for (int i = 0; i < legs.Length; i++)
+                legs[i].localRotation = Quaternion.Euler(Mathf.Sin(beat + ((i / 2 + i) % 2) * Mathf.PI) * stride, 0f, 0f) * legRest[i];
 
             var player = gm.player;
             if (!gm.Started || gm.Won || gm.Paused || player.Frozen) return;

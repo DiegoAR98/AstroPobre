@@ -1,0 +1,19 @@
+{
+  "resource": "text-to-image",
+  "task": {
+    "id": "01a2a91b-a18d-76b3-99cb-6c381cf36b79",
+    "type": "text-to-image",
+    "status": "SUCCEEDED",
+    "progress": 100,
+    "preceding_tasks": 0,
+    "created_at": 1798133490306,
+    "started_at": 1798133490315,
+    "finished_at": 1798133516577,
+    "expires_at": 1798392716577,
+    "consumed_credits": 9,
+    "ai_model": "gpt-image-2-5-flare",
+    "prompt": "the body of a round beetle robot enemy with no legs at all, floating: a dome shell of steel-blue patched metal with rivets, covered with seven short thick bright red cone spikes pointing up and outwards, a flat dark metal underside, two angry yellow lamp eyes at the front, grumpy but cute, no legs, no feet, no wheels. Stylized cartoon video game asset, chunky toy-like shapes, hand-painted look, saturated cheerful colours. Single object, centred, whole object visible, three-quarter view from slightly above, plain light grey background, soft even studio light, no cast shadow on the ground, no text."
+  },
+  "skipped": [],
+  "downloaded_at": "2026-12-24T17:32:31.424Z"
+}

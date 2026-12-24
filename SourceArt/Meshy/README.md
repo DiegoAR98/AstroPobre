@@ -52,12 +52,17 @@ folders (`props/<name>/model/`) are not committed; the FBX and a reduced texture
 | `phase_slab` | `01a2a904-e06c-742e-b169-f9a6888a591d` | `01a2a905-c7f8-7503-8b9c-cfb54fc37bff` |
 | `windmill_tower` | `01a2a914-0c7b-752f-8dd5-a1b28c49fe80` | `01a2a915-2698-730d-8df0-ade663730b67` |
 | `windmill_rotor` | `01a2a914-1522-7663-9444-c493564efbd4` | `01a2a915-315f-737a-9066-a1eacedb4589` |
+| `bug_body` | `01a2a91b-99b5-704f-8f75-1a85e35afcc4` | `01a2a91d-31a1-7402-a252-0da9bd05e626` |
+| `bug_body_spiked` | `01a2a91b-a18d-76b3-99cb-6c381cf36b79` | `01a2a91d-3da2-70c9-9a24-d43e5a712c49` |
+| `bug_leg` | `01a2a91b-a8ea-77b8-8a13-289c615d1333` | `01a2a91d-4986-71a6-9510-3eb59f84ce7c` |
 
 The spring pad and the two sweeper parts (72 credits) were added with the finishing pass; the bell and the white
 puzzle tile (48 credits) after the owner's first play of the published game. The tile is white on purpose:
 the builder tints it red, blue, yellow, green or violet through the material. The windmill tower and rotor
 (48 credits) replace the one-piece `windmill` so that the rotor can turn; the rotor concept used a straight
-front view instead of the three-quarter view in STYLE.
+front view instead of the three-quarter view in STYLE. The bug is built from parts (72 credits): a body
+without legs, a spiked body, and one leg used six times and moved by `RustBug`, because Meshy rigs only
+humanoids. The one-piece `rust_bug` stays as the fallback.
 
 Every concept prompt is the subject from `props/prompts.tsv`, then this style line:
 "Stylized cartoon video game asset, chunky toy-like shapes, hand-painted look, saturated cheerful colours.

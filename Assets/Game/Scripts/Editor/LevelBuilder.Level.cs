@@ -704,9 +704,28 @@ namespace TinkerTrek.EditorTools
             var root = new GameObject("RustBug").transform;
             root.SetParent(world, false);
             root.position = at;
+            // Built from parts so that the legs can step: a body, and one leg model used six times
+            string bodyKey = spiked ? "bug_body_spiked" : "bug_body";
+            var legs = new Transform[6];
+            bool parts = PropPrefab(bodyKey) != null && PropPrefab("bug_leg") != null;
+            if (parts)
+            {
+                Model(bodyKey, "Model", root, new Vector3(0f, 0.2f, 0f), new Vector3(spiked ? 1.3f : 1.1f, 0f, 0f), 0f, PropMat(bodyKey, 0.3f, 0.2f));
+                var legMat = PropMat("bug_leg", 0.3f, 0.3f);
+                for (int i = 0; i < 6; i++)
+                {
+                    float side = i % 2 == 0 ? -1f : 1f;
+                    var hip = new GameObject("Leg" + i).transform;
+                    hip.SetParent(root, false);
+                    hip.localPosition = new Vector3(side * 0.36f, 0.36f, (1 - i / 2) * 0.3f);
+                    hip.localRotation = Quaternion.Euler(0f, 0f, side * 22f);
+                    Model("bug_leg", "Model", hip, Vector3.zero, new Vector3(0f, 0.4f, 0f), 0f, legMat, true);
+                    legs[i] = hip;
+                }
+            }
             var shell = PropMat("rust_bug", 0.3f, 0.2f, null, spiked ? "Spiked" : "");
             if (spiked) shell.SetColor("_BaseColor", new Color(0.55f, 0.75f, 1f));
-            if (Model("rust_bug", "Model", root, Vector3.zero, new Vector3(1.25f, 0f, 0f), 0f, shell) == null)
+            if (!parts && Model("rust_bug", "Model", root, Vector3.zero, new Vector3(1.25f, 0f, 0f), 0f, shell) == null)
             {
                 Prim(PrimitiveType.Sphere, "Shell", root, new Vector3(0f, 0.38f, 0f), new Vector3(0.9f, 0.7f, 0.95f), bugMat, false);
                 Prim(PrimitiveType.Cylinder, "Bolt", root, new Vector3(0f, 0.76f, 0f), new Vector3(0.3f, 0.05f, 0.3f), metal, false);
@@ -715,7 +734,7 @@ namespace TinkerTrek.EditorTools
                 Prim(PrimitiveType.Sphere, "FootL", root, new Vector3(-0.3f, 0.08f, 0f), new Vector3(0.25f, 0.16f, 0.4f), dark, false);
                 Prim(PrimitiveType.Sphere, "FootR", root, new Vector3(0.3f, 0.08f, 0f), new Vector3(0.25f, 0.16f, 0.4f), dark, false);
             }
-            if (spiked)
+            if (spiked && !parts)
             {
                 var hazard = Lit("Hazard", new Color(0.9f, 0.25f, 0.15f), 0.4f, 0.3f, new Color(1f, 0.25f, 0.1f) * 1.2f);
                 for (int i = 0; i < 5; i++)
@@ -728,6 +747,7 @@ namespace TinkerTrek.EditorTools
             }
             var bug = root.gameObject.AddComponent<RustBug>();
             bug.spiked = spiked;
+            if (parts) bug.legs = legs;
             bug.patrolOffset = patrol;
             bug.burst = Burst(root, dustMat, 14, 0.3f, 3.5f);
             return bug;
