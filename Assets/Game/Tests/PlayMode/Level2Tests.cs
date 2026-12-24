@@ -217,6 +217,51 @@ namespace TinkerTrek.Tests
             Assert.Greater(gm.player.transform.position.y, 20f);
         }
 
+        float lowest;
+        int ran;
+
+        /// <summary>Holds the stick until <paramref name="there"/> is true of the hero's place, counting the frames and the lowest point.</summary>
+        IEnumerator Run(GameManager gm, Vector2 stick, System.Func<Vector3, bool> there)
+        {
+            frame.move = stick;
+            lowest = float.MaxValue;
+            for (ran = 0; ran < 900 && !there(gm.player.transform.position); ran++)
+            {
+                lowest = Mathf.Min(lowest, gm.player.transform.position.y);
+                yield return null;
+            }
+            frame.move = Vector2.zero;
+            yield return null;
+        }
+
+        [UnityTest]
+        public IEnumerator Gantry_TimedBridge_LastsForARunStartedHalfASecondLate()
+        {
+            var plate = System.Array.Find(Object.FindObjectsByType<Plate>(), p => p.holdSeconds > 0f);
+            var gm = Started(plate.transform.position + Vector3.up * 0.1f);
+            for (int i = 0; i < 600 && !plate.on[0].solid; i++) yield return null;
+            Assert.IsTrue(plate.on[0].solid, "the plate wakes the bridge");
+            float far = plate.on[plate.on.Length - 1].GetComponent<Collider>().bounds.max.z + 1f;
+            yield return Wait(0.5f);
+            yield return Run(gm, Vector2.up, p => p.z > far);
+            Assert.Greater(gm.player.transform.position.z, far, "over the bridge");
+            Assert.IsTrue(gm.player.Grounded);
+            Assert.Greater(lowest, 15.8f, "and never under it");
+            Assert.Less(0.5f + ran / 60f, plate.holdSeconds, "before its time is up");
+        }
+
+        [UnityTest]
+        public IEnumerator Mill_CrumblingSlabs_CarryARunToThePipeYard()
+        {
+            var gm = Started(new Vector3(20.3f, 16.1f, 147.5f));
+            gm.cam.yaw = 270f; // west: the camera follows the hero, so only a run straight away from it stays straight
+            gm.cam.SnapTo();
+            yield return Run(gm, Vector2.up, p => p.x < 4.5f);
+            Assert.Less(gm.player.transform.position.x, 4.5f, "on the pipe yard's island");
+            Assert.IsTrue(gm.player.Grounded);
+            Assert.Greater(lowest, 15.5f, "without a fall on the way"); // a run dips 0.15 m over each gap
+        }
+
         [UnityTest]
         public IEnumerator BeltAgainstTheHero_CanStillBeWalked()
         {

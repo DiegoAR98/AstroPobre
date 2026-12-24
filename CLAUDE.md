@@ -37,6 +37,10 @@ Durable notes live in the Obsidian vault page `AstroPobre.md`.
   `<name>_BaseColor.png`), placed by `LevelBuilder.Props.cs`: `Model(key, ..., fit)` sizes a model to a
   bounding box, `IslandModel` turns the Meshy island into a flat-topped mesh that is also the collider.
   A missing file falls back to the old primitive. Colliders stay simple shapes; the model is only the look.
+- Materials are written by the builder the way the Editor itself would save them, or the Editor changes them when it
+  next loads the file and a test run leaves them modified: a see-through material goes through `Ghost()`
+  (`_SrcBlend` One with `_ALPHAPREMULTIPLY_ON`); a glowing one needs `globalIlluminationFlags = RealtimeEmissive`
+  next to `_EMISSION`, or the glow is switched off on the next load (the belt arrows do both, with plain alpha blending).
 - Sound effects and the music loop are Unity AI files in `Assets/Game/Audio/Resources/Audio` (`sfx_<name>.wav`,
   `music_level.mp3`), loaded by `Sfx.cs`; a missing effect falls back to a synthesised one. Originals with prompts and
   job ids are in `UnityCliGeneratedAssets/Generations`; the copies in `Assets` are gained to about -20 LUFS.
@@ -62,6 +66,7 @@ Durable notes live in the Obsidian vault page `AstroPobre.md`.
 - Tests drive the game through `PlayerInput.Override` at a fixed 60 frames a second
   (`Time.captureDeltaTime`). Fades and hit-stop run on the wall clock, so a test waits on the event
   (hero back, enemy gone), never on a number of frames.
+  The camera turns to follow the hero: a test that runs in a straight line sets `cam.yaw` along the run and holds the stick up.
 
 ## Rules
 

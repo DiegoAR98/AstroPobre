@@ -56,7 +56,13 @@ namespace TinkerTrek.EditorTools
             arrowMat = Ghost("BeltArrows", new Color(1f, 0.8f, 0.25f));
             arrowMat.color = new Color(1f, 0.8f, 0.25f, 0.9f);
             arrowMat.SetTexture("_BaseMap", AssetDatabase.LoadAssetAtPath<Texture2D>(path));
+            // Plain alpha blending: the glow then shows on the arrows only, not on the clear strip between them
+            arrowMat.SetFloat("_BlendModePreserveSpecular", 0f);
+            arrowMat.SetFloat("_SrcBlend", (float)UnityEngine.Rendering.BlendMode.SrcAlpha);
+            arrowMat.DisableKeyword("_ALPHAPREMULTIPLY_ON");
             arrowMat.EnableKeyword("_EMISSION");
+            // Without this flag the Editor takes the glow off again the next time it loads the material
+            arrowMat.globalIlluminationFlags = MaterialGlobalIlluminationFlags.RealtimeEmissive;
             arrowMat.SetColor("_EmissionColor", new Color(1f, 0.7f, 0.15f) * 1.2f);
             EditorUtility.SetDirty(arrowMat);
         }

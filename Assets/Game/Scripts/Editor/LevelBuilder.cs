@@ -49,6 +49,13 @@ namespace TinkerTrek.EditorTools
             PlayerSettings.WebGL.compressionFormat = WebGLCompressionFormat.Gzip;
             PlayerSettings.WebGL.decompressionFallback = true;
             PlayerSettings.WebGL.template = "PROJECT:TinkerTrek"; // Assets/WebGLTemplates/TinkerTrek: full window, title and controls while loading
+            // The Editor copies a material's base colour into its old _Color slot when it next loads it. Done here,
+            // the files are saved as the Editor wants them and none shows as changed after a test run.
+            foreach (string guid in AssetDatabase.FindAssets("t:Material", new[] { Gen }))
+            {
+                var m = AssetDatabase.LoadAssetAtPath<Material>(AssetDatabase.GUIDToAssetPath(guid));
+                if (m.HasProperty("_Color") && m.HasProperty("_BaseColor")) m.SetColor("_Color", m.GetColor("_BaseColor"));
+            }
             AssetDatabase.SaveAssets();
         }
 

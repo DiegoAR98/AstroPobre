@@ -466,10 +466,14 @@ namespace TinkerTrek.EditorTools
             var m = Lit(name, color, 0.2f);
             m.SetFloat("_Surface", 1f);
             m.SetFloat("_Blend", 0f);
-            m.SetFloat("_SrcBlend", (float)UnityEngine.Rendering.BlendMode.SrcAlpha);
+            // The Lit shader multiplies a see-through colour by its alpha itself, so the blend adds it whole: this is
+            // how the Editor writes such a material. Written as SrcAlpha, the Editor changed it in memory when it
+            // loaded the file and wanted to save it again after every test run.
+            m.SetFloat("_SrcBlend", (float)UnityEngine.Rendering.BlendMode.One);
             m.SetFloat("_DstBlend", (float)UnityEngine.Rendering.BlendMode.OneMinusSrcAlpha);
             m.SetFloat("_ZWrite", 0f);
             m.EnableKeyword("_SURFACE_TYPE_TRANSPARENT");
+            m.EnableKeyword("_ALPHAPREMULTIPLY_ON");
             m.SetOverrideTag("RenderType", "Transparent");
             m.renderQueue = (int)UnityEngine.Rendering.RenderQueue.Transparent;
             return m;
