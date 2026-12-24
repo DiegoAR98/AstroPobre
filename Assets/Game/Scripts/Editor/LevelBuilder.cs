@@ -20,7 +20,7 @@ namespace TinkerTrek.EditorTools
 
         static Material grass, earth, stone, wood, leaf, leafB, copper, teal, lensMat, dark, gold, cellMat, bugMat, bugEye, cloud, metal, lampOff, dustMat, sparkMat, platformMat, grassTop;
         static Transform world;
-        static int gearCount;
+        static int gearCount, cellCount;
 
         [MenuItem("Tinker Trek/Build Level")]
         public static void Build()
@@ -35,7 +35,7 @@ namespace TinkerTrek.EditorTools
 
             var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
             world = new GameObject("World").transform;
-            gearCount = 0;
+            gearCount = cellCount = 0;
 
             Lighting();
             var hero = Hero(new Vector3(0f, 0.05f, -3f));
@@ -49,6 +49,7 @@ namespace TinkerTrek.EditorTools
             gm.cam = cam;
             gm.hud = hud;
             gm.GearsTotal = gearCount;
+            gm.cellsNeeded = cellCount;
             hero.GetComponent<PlayerVisuals>().cam = cam;
 
             EditorSceneManager.SaveScene(scene, ScenePath);

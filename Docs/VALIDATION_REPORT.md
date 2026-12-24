@@ -18,7 +18,7 @@ characters or levels.
 | Movement (run, jump, hover, spin, stomp, moving platforms) | Built, tuned from research, measured by tests |
 | Camera | Built; not judged by a person yet |
 | Hero | Meshy model, rigged, idle and run clips, in the game |
-| Level 1 "Scrapyard Skies" | 5 islands, 23 gears, 3 cells, 4 enemies, 2 moving platforms, 4 checkpoints, all in Meshy art |
+| Level 1 "Scrapyard Skies" | 8 islands in 11 sections, 53 gears, 5 cells, 7 enemies, 3 moving platforms, 7 checkpoints, 3 bounce pads, 4 crumbling slabs, a sweeper hazard and 3 breakable crates (2026-12-24 extension). The new pieces are primitives, not Meshy models |
 | Automated tests | 7 Edit Mode + 19 Play Mode, all passing, Play Mode five runs in a row |
 | Windows build | Built, starts cleanly (headless smoke run) |
 | Browser build | Built (28 MB with the new art), runs in Chrome, keyboard play checked. Frame rate was 144 before the art pass and has not been re-measured since |
@@ -149,6 +149,7 @@ crate, above.
 
 - Animation: idle and run are real clips; the air pose is the run clip held mid-stride, and hover, spin and landing have no clips of their own (they use squash, lean and rotation). The propeller on the model does not spin. The enemy slides without moving its legs.
 - Sound (2026-12-24): 10 effects and one 60 s music loop generated with Unity AI (ElevenLabs Sound Effects V3 and Music v2.5), style "toy robot, metallic" and "funky junkyard band", chosen by the owner. Effects are loudness-matched copies (about -20 LUFS) in `Assets/Game/Audio/Resources/Audio`; originals, prompts and job ids are in `UnityCliGeneratedAssets/Generations`. The hover whirr loops while hovering. Checked by measurement (length, clipping, loudness) and in Play Mode; only the jump pilot was listened to by the owner, the rest has not been judged by ear. The music file ends with 0.19 s of silence, so the loop point may be audible.
+- Movement and camera were slowed on 2026-12-24 at the owner's request (run 6 to 5 m/s, longer acceleration and turn, slower jump arc with the same height and reach, gentler camera); not yet played by the owner. The new sections are covered by Play Mode tests for each piece and for both bounce-pad jumps, but nobody has played the whole route from start to beacon.
 - One level, one enemy type, no health (any hit returns you to the last checkpoint), no saving.
 - HUD uses Unity's built-in font and plain round icons.
 

@@ -12,7 +12,10 @@ Durable notes live in the Obsidian vault page `AstroPobre.md`.
   writes the materials, lighting, post-processing, islands, pickups, enemies, hero, camera, HUD and
   `Assets/Game/Scenes/Level01.unity`. Change the builder and run it again; never hand-edit the scene.
 - Layout lives in `LevelBuilder.Level.cs`. Reach to design gaps with: a full jump clears about 4 m, a jump
-  plus hover about 9 m, a jump climbs 2.2 m.
+  plus hover about 9 m, a jump climbs 2.2 m. Islands have rounded corners: keep things 1.5 m inside the box.
+- Challenge pieces (`Runtime/World`): `BouncePad` (`Pad`), `CrumblePlatform` (`Crumble`), `Sweeper` (`SweeperAt`),
+  `Breakable` (`BreakCrate`), next to bugs, moving platforms and checkpoints. Each new idea gets its own section
+  with a checkpoint before it. The builder counts gears and cells; every cell is needed at the beacon.
 - Movement numbers are all in `MoveTuning.cs`; rules with no scene access are in `MoveMath.cs`;
   `PlayerMotor.cs` is the kinematic motor; `PlayerVisuals.cs` only reads the motor (squash, lean, dust, sound).
 - The hero model, rig and clips come from Meshy (`Assets/Game/Art/Hero`, sources and task ids in

@@ -63,13 +63,14 @@ namespace TinkerTrek.Tests
         }
 
         [UnityTest]
-        public IEnumerator Level_HasThreeCells_AndCountsItsGears()
+        public IEnumerator Level_HasFiveCells_AndCountsItsGears()
         {
             var gm = GameManager.Instance;
             int gears = 0, cells = 0;
-            foreach (var p in Object.FindObjectsByType<Pickup>())
+            foreach (var p in Object.FindObjectsByType<Pickup>(FindObjectsInactive.Include))
                 if (p.isCell) cells++; else gears++;
-            Assert.AreEqual(3, cells);
+            Assert.AreEqual(5, cells);
+            Assert.AreEqual(gm.cellsNeeded, cells);
             Assert.AreEqual(gm.GearsTotal, gears);
             Assert.Greater(gears, 15);
             yield return null;
@@ -138,11 +139,109 @@ namespace TinkerTrek.Tests
                 gm.player.Teleport(p.transform.position + Vector3.down * 0.4f, Quaternion.identity);
                 yield return Wait(0.15f);
             }
-            Assert.AreEqual(3, gm.Cells);
+            Assert.AreEqual(gm.cellsNeeded, gm.Cells);
 
             gm.player.Teleport(atBeacon, Quaternion.identity);
             yield return Wait(0.5f);
             Assert.IsTrue(gm.Won);
+        }
+
+        static T Nearest<T>(Vector3 to) where T : Component
+        {
+            T best = null;
+            foreach (var c in Object.FindObjectsByType<T>())
+                if (best == null || Vector3.Distance(c.transform.position, to) < Vector3.Distance(best.transform.position, to)) best = c;
+            return best;
+        }
+
+        /// <summary>Stands the hero on a pad with the stick held towards <paramref name="yaw"/> and returns where they come down.</summary>
+        IEnumerator RidePad(GameManager gm, BouncePad pad, float yaw)
+        {
+            gm.cam.yaw = yaw;
+            gm.player.Teleport(pad.transform.position + Vector3.up * 0.3f, Quaternion.identity);
+            frame.move = Vector2.up;
+            frame.jumpHeld = true;
+            yield return Wait(0.3f);
+            for (int i = 0; i < 600 && !gm.player.Grounded; i++) yield return null;
+            frame = default;
+        }
+
+        [UnityTest]
+        public IEnumerator FirstPad_ThrowsTheHeroUpOntoTheSpringsIsland_WithoutTheHover()
+        {
+            var gm = GameManager.Instance;
+            gm.Begin();
+            yield return RidePad(gm, Nearest<BouncePad>(new Vector3(13.2f, 8.5f, 63f)), -90f);
+            Assert.AreEqual(13f, gm.player.transform.position.y, 0.3f, "landed on the island above");
+            Assert.Less(gm.player.transform.position.x, 11.5f);
+        }
+
+        [UnityTest]
+        public IEnumerator LastPad_ThrowsTheHeroUpOntoTheSummit_WithoutTheHover()
+        {
+            var gm = GameManager.Instance;
+            gm.Begin();
+            yield return RidePad(gm, Nearest<BouncePad>(new Vector3(6.5f, 15.5f, 109.2f)), 0f);
+            Assert.AreEqual(20f, gm.player.transform.position.y, 0.3f, "landed on the summit");
+        }
+
+        [UnityTest]
+        public IEnumerator CrumbleSlab_DropsTheHero_AndComesBack()
+        {
+            var gm = GameManager.Instance;
+            gm.Begin();
+            var slab = Nearest<CrumblePlatform>(new Vector3(6.5f, 13f, 70.2f));
+            Vector3 home = slab.transform.position;
+            gm.player.Teleport(home + Vector3.up * 0.1f, Quaternion.identity);
+            yield return Wait(0.5f);
+            Assert.IsTrue(gm.player.Grounded, "it holds at first");
+            yield return Wait(1f);
+            Assert.IsFalse(gm.player.Grounded, "then it drops away");
+            Assert.Less(slab.transform.position.y, home.y - 0.2f);
+            yield return Wait(slab.respawn + 0.5f);
+            Assert.Less(Vector3.Distance(slab.transform.position, home), 0.1f, "and returns");
+        }
+
+        [UnityTest]
+        public IEnumerator Sweeper_HurtsOnTheGround_ButNotOnItsHub()
+        {
+            var gm = GameManager.Instance;
+            gm.Begin();
+            var sw = Object.FindAnyObjectByType<Sweeper>();
+            Vector3 start = gm.player.transform.position;
+
+            gm.player.Teleport(sw.transform.position + Vector3.up * 1.5f, Quaternion.identity);
+            yield return Wait(360f / sw.speed / sw.arms + 0.5f);
+            Assert.Less(Vector3.Distance(gm.player.transform.position, sw.transform.position + Vector3.up * 1.4f), 0.5f, "safe on the hub");
+
+            gm.player.Teleport(sw.transform.position + new Vector3(3f, 0.1f, 0f), Quaternion.identity);
+            yield return WaitBackAt(gm, start);
+            Assert.Less(Vector3.Distance(gm.player.transform.position, start), 1.5f, "an arm sends the hero back");
+        }
+
+        [UnityTest]
+        public IEnumerator Spin_SmashesACrate_AndLetsItsGearsOut()
+        {
+            var gm = GameManager.Instance;
+            gm.Begin();
+            var crate = Object.FindAnyObjectByType<Breakable>();
+            var inside = crate.contents.GetComponentsInChildren<Pickup>(true);
+            Assert.AreEqual(3, inside.Length);
+            var sweeper = Object.FindAnyObjectByType<Sweeper>();
+            sweeper.enabled = false; // the hero stands inside its reach here
+            Vector3 inward = sweeper.transform.position - crate.transform.position;
+            gm.player.Teleport(crate.transform.position + inward.normalized * 1.4f + Vector3.up * 0.1f, Quaternion.identity);
+            yield return Wait(0.2f);
+            Assert.IsTrue(crate != null, "standing next to it does nothing");
+            frame.spinDown = true;
+            yield return null;
+            frame.spinDown = false;
+            for (int i = 0; i < 2000 && crate != null; i++) yield return null;
+            Assert.IsTrue(crate == null);
+            // Hit-stop slows the game on the wall clock, so wait for the gears, not for a time
+            for (int i = 0; i < 3000 && System.Array.Exists(inside, g => g != null); i++) yield return null;
+            Assert.GreaterOrEqual(gm.Gears, 3);
+            foreach (var gear in inside) Assert.IsTrue(gear == null, "its gears were let out and picked up");
         }
     }
 }

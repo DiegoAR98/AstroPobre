@@ -61,14 +61,66 @@ namespace TinkerTrek.EditorTools
             Gear(new Vector3(28f, 5.9f, 53.5f));
             Platform(new Vector3(23.5f, 5f, 55.5f), new Vector3(3f, 0.5f, 3f), new Vector3(0f, 3.5f, 0f), 6f, 0.25f);
 
-            // 7. Beacon rock, with the last cell on a perch that needs the hover
-            Island("BeaconRock", new Vector3(23.5f, 8.5f, 63f), new Vector3(10f, 7f, 10f));
+            // 7. Lookout, with a cell on a perch that needs the hover
+            Island("Lookout", new Vector3(23.5f, 8.5f, 63f), new Vector3(10f, 7f, 10f));
             CheckpointAt(new Vector3(20.6f, 8.5f, 59.6f), 0f);
             Block("Perch", new Vector3(34.5f, 8.5f, 63f), new Vector3(3f, 1f, 3f), stone);
             Cell(new Vector3(34.5f, 9.5f, 63f));
             GearLine(new Vector3(29.6f, 9.8f, 63f), new Vector3(1.5f, 0f, 0f), 3);
-            BeaconAt(new Vector3(23.5f, 8.5f, 66f));
             Tree(new Vector3(19.8f, 8.5f, 66.4f), 1f, leaf);
+
+            // 8. Spring garden: the first bounce pad throws the hero up to the next island
+            Block("PadStone", new Vector3(14.5f, 8.5f, 63f), new Vector3(5f, 1f, 3f), stone);
+            Pad(new Vector3(13.2f, 8.5f, 63f), 6.5f);
+            Gear(new Vector3(13.2f, 10.8f, 63f));
+            Gear(new Vector3(12.9f, 12.6f, 63f));
+            Gear(new Vector3(12.2f, 14.3f, 63f));
+            Island("Springs", new Vector3(6.5f, 13f, 63f), new Vector3(9f, 6f, 9f));
+            CheckpointAt(new Vector3(9.3f, 13f, 60.4f), 0f);
+            Bug(new Vector3(4f, 13f, 60.8f), new Vector3(3.5f, 0f, 0f));
+            Pad(new Vector3(3.8f, 13f, 65f), 5f);
+            GearLine(new Vector3(3.8f, 15.5f, 65f), new Vector3(0f, 1.2f, 0f), 3);
+            Tree(new Vector3(9.6f, 13f, 65.8f), 0.9f, leafB);
+
+            // 9. Crumble bridge: slabs that drop away, with a cell on a safe stone off to the side
+            Crumble(new Vector3(6.5f, 13f, 70.2f));
+            Crumble(new Vector3(8f, 13f, 73.8f));
+            Crumble(new Vector3(6.5f, 13f, 77.4f));
+            Crumble(new Vector3(5f, 13f, 81f));
+            Gear(new Vector3(6.5f, 14f, 70.2f));
+            Gear(new Vector3(8f, 14f, 73.8f));
+            Gear(new Vector3(6.5f, 14f, 77.4f));
+            Gear(new Vector3(5f, 14f, 81f));
+            Block("CellStone", new Vector3(12.6f, 13f, 75.6f), new Vector3(2.6f, 1f, 2.6f), stone);
+            Cell(new Vector3(12.6f, 14f, 75.6f));
+
+            // 10. Foundry: jump the sweeper's arms, smash the crates, and take the cell off the hub
+            Island("Foundry", new Vector3(6.5f, 13f, 89.5f), new Vector3(13f, 6f, 13f));
+            CheckpointAt(new Vector3(2.6f, 13f, 84.6f), 0f);
+            SweeperAt(new Vector3(6.5f, 13f, 89.5f), 4.6f, 55f, 2, 1.4f);
+            Cell(new Vector3(6.5f, 15.4f, 89.5f));
+            for (int i = 0; i < 6; i++)
+            {
+                float a = i * 60f * Mathf.Deg2Rad;
+                Gear(new Vector3(6.5f + Mathf.Sin(a) * 3.2f, 13.7f, 89.5f + Mathf.Cos(a) * 3.2f));
+            }
+            BreakCrate(new Vector3(2.8f, 13f, 93.2f), 3);
+            BreakCrate(new Vector3(10.2f, 13f, 93.2f), 3);
+            BreakCrate(new Vector3(10.2f, 13f, 85.8f), 3);
+
+            // 11. The ascent: a rising ferry, one more spring, and the beacon on the summit
+            Platform(new Vector3(6.5f, 13f, 98.2f), new Vector3(3f, 0.5f, 3f), new Vector3(0f, 2.5f, 7f), 7f, 0f);
+            GearLine(new Vector3(6.5f, 14.6f, 100f), new Vector3(0f, 0.8f, 2.2f), 3);
+            Block("PadStone2", new Vector3(6.5f, 15.5f, 109.2f), new Vector3(3f, 1f, 3f), stone);
+            Pad(new Vector3(6.5f, 15.5f, 109.2f), 6.5f);
+            Gear(new Vector3(6.5f, 18.5f, 109.6f));
+            Gear(new Vector3(6.5f, 20.6f, 110.4f));
+            Island("Summit", new Vector3(6.5f, 20f, 117.5f), new Vector3(11f, 7f, 11f));
+            CheckpointAt(new Vector3(3.4f, 20f, 113.6f), 0f);
+            Bug(new Vector3(4f, 20f, 116.5f), new Vector3(5f, 0f, 0f));
+            Bug(new Vector3(9f, 20f, 118.5f), new Vector3(-5f, 0f, 0f));
+            BeaconAt(new Vector3(6.5f, 20f, 120.6f));
+            Tree(new Vector3(10.4f, 20f, 114f), 1.1f, leaf);
 
             // Scenery with no collision
             Decor("bush", new Vector3(-5.6f, -0.1f, 0.6f), 1.1f, 20f);
@@ -81,6 +133,17 @@ namespace TinkerTrek.EditorTools
             Decor("bush", new Vector3(27f, 1.9f, 44.5f), 1f, 300f);
             Decor("scrap_pile", new Vector3(26.6f, 8.45f, 60.3f), 1.2f, 120f);
             Decor("bush", new Vector3(20.2f, 8.4f, 63.4f), 1f, 45f);
+            Decor("bush", new Vector3(3f, 12.9f, 59.6f), 1f, 70f);
+            Decor("scrap_pile", new Vector3(1.6f, 12.95f, 86f), 1.4f, 30f);
+            Decor("windmill", new Vector3(1.4f, 13f, 91.5f), 5f, 90f);
+            Decor("bush", new Vector3(10.6f, 19.9f, 121f), 1f, 200f);
+            Decor("scrap_pile", new Vector3(2.4f, 19.95f, 120.4f), 1.3f, 310f);
+            Cloud(new Vector3(-18f, 8f, 84f), 9f);
+            Cloud(new Vector3(30f, 14f, 100f), 10f);
+            Cloud(new Vector3(-10f, 22f, 132f), 11f);
+            Cloud(new Vector3(26f, 6f, 120f), 8f);
+            FarIsland(new Vector3(-22f, 10f, 104f), 7f);
+            FarIsland(new Vector3(30f, 20f, 138f), 8f);
             Cloud(new Vector3(-22f, -4f, 18f), 7f);
             Cloud(new Vector3(42f, 1f, 30f), 9f);
             Cloud(new Vector3(8f, -8f, 52f), 10f);
@@ -152,6 +215,82 @@ namespace TinkerTrek.EditorTools
             mp.phase = phase;
         }
 
+        /// <summary>A spring pad lying on the ground at <paramref name="ground"/>.</summary>
+        static void Pad(Vector3 ground, float height)
+        {
+            var root = new GameObject("BouncePad").transform;
+            root.SetParent(world, false);
+            root.position = ground + Vector3.up * 0.16f;
+            var padMat = Lit("Pad", new Color(0.2f, 0.85f, 0.8f), 0.5f, 0f, new Color(0.2f, 0.9f, 0.8f) * 1.5f);
+            Prim(PrimitiveType.Cylinder, "Base", root, new Vector3(0f, -0.08f, 0f), new Vector3(2f, 0.08f, 2f), dark, true);
+            var cap = Prim(PrimitiveType.Cylinder, "Cap", root, new Vector3(0f, 0.01f, 0f), new Vector3(1.6f, 0.03f, 1.6f), padMat, false);
+            var pad = root.gameObject.AddComponent<BouncePad>();
+            pad.height = height;
+            pad.cap = cap.transform;
+        }
+
+        /// <summary>A slab that drops away shortly after it is stood on.</summary>
+        static void Crumble(Vector3 top)
+        {
+            var size = new Vector3(2.6f, 0.6f, 2.6f);
+            var root = new GameObject("Crumble").transform;
+            root.SetParent(world, false);
+            root.position = top;
+            var box = Prim(PrimitiveType.Cube, "Body", root, Vector3.down * (size.y * 0.5f), size, earth, true);
+            var mat = PropMat("stone_slab", 0.1f, 0f, null, "Crumble");
+            mat.SetColor("_BaseColor", new Color(1f, 0.6f, 0.42f));
+            if (Model("stone_slab", "Model", root, Vector3.zero, new Vector3(size.x * 1.06f, 0f, size.z * 1.06f), 0f, mat, hang: true) != null) Hide(box);
+            var c = root.gameObject.AddComponent<CrumblePlatform>();
+            c.half = new Vector2(size.x, size.z) * 0.5f;
+        }
+
+        /// <summary>A hub the hero can stand on, with arms sweeping round it just above the ground.</summary>
+        static void SweeperAt(Vector3 at, float length, float speed, int arms, float hubHeight)
+        {
+            var root = new GameObject("Sweeper").transform;
+            root.SetParent(world, false);
+            root.position = at;
+            var hazard = Lit("Hazard", new Color(0.9f, 0.25f, 0.15f), 0.4f, 0.3f, new Color(1f, 0.25f, 0.1f) * 1.2f);
+            Prim(PrimitiveType.Cylinder, "Hub", root, new Vector3(0f, hubHeight * 0.5f, 0f), new Vector3(1.8f, hubHeight * 0.5f, 1.8f), metal, true);
+            var rotor = new GameObject("Rotor").transform;
+            rotor.SetParent(root, false);
+            rotor.localPosition = new Vector3(0f, 0.45f, 0f);
+            for (int i = 0; i < arms; i++)
+            {
+                var rot = Quaternion.Euler(0f, i * 360f / arms, 0f);
+                var arm = Prim(PrimitiveType.Cube, "Arm", rotor, rot * Vector3.forward * (length * 0.5f), new Vector3(0.4f, 0.3f, length), hazard, false);
+                arm.transform.localRotation = rot;
+            }
+            var sw = root.gameObject.AddComponent<Sweeper>();
+            sw.rotor = rotor;
+            sw.arms = arms;
+            sw.length = length;
+            sw.speed = speed;
+        }
+
+        /// <summary>A crate a spin smashes open; the gears inside count towards the level total.</summary>
+        static void BreakCrate(Vector3 at, int gears)
+        {
+            var size = Vector3.one * 1.4f;
+            var root = new GameObject("BreakCrate").transform;
+            root.SetParent(world, false);
+            root.position = at;
+            var box = Prim(PrimitiveType.Cube, "Body", root, Vector3.up * (size.y * 0.5f), size, wood, true);
+            var mat = PropMat("crate", 0.15f, 0f, new Color(1f, 0.8f, 0.4f) * 0.3f, "Break");
+            if (Model("crate", "Model", root, Vector3.zero, size, 0f, mat) != null) Hide(box);
+            var contents = new GameObject("Contents").transform;
+            contents.SetParent(root, false);
+            for (int i = 0; i < gears; i++)
+            {
+                float a = i * Mathf.PI * 2f / gears;
+                Gear(at + new Vector3(Mathf.Sin(a) * 0.5f, 0.7f, Mathf.Cos(a) * 0.5f)).SetParent(contents, true);
+            }
+            contents.gameObject.SetActive(false);
+            var b = root.gameObject.AddComponent<Breakable>();
+            b.contents = contents.gameObject;
+            b.burst = Burst(root, dustMat, 14, 0.3f, 3.5f);
+        }
+
         static void Tree(Vector3 at, float s, Material canopy)
         {
             bool pine = canopy == leafB;
@@ -212,7 +351,7 @@ namespace TinkerTrek.EditorTools
             Prim(PrimitiveType.Sphere, "Canopy", root, new Vector3(s * 0.15f, s * 0.35f, 0f), Vector3.one * (s * 0.45f), leaf, false);
         }
 
-        static void Gear(Vector3 at)
+        static Transform Gear(Vector3 at)
         {
             gearCount++;
             var root = new GameObject("Gear").transform;
@@ -231,6 +370,7 @@ namespace TinkerTrek.EditorTools
             }
             var p = root.gameObject.AddComponent<Pickup>();
             p.burst = Burst(root, sparkMat, 8, 0.12f, 3f);
+            return root;
         }
 
         static void GearLine(Vector3 from, Vector3 step, int count)
@@ -249,6 +389,7 @@ namespace TinkerTrek.EditorTools
 
         static void Cell(Vector3 at)
         {
+            cellCount++;
             var root = new GameObject("PowerCell").transform;
             root.SetParent(world, false);
             root.position = at;

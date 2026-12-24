@@ -229,6 +229,13 @@ namespace TinkerTrek
             Bounced?.Invoke();
         }
 
+        /// <summary>Thrown upward to about <paramref name="height"/> metres, as off a bounce pad.</summary>
+        public void Launch(float height)
+        {
+            Bounce();
+            vy = Mathf.Sqrt(2f * tuning.Gravity * height);
+        }
+
         public void Teleport(Vector3 position, Quaternion rotation)
         {
             cc.enabled = false;
