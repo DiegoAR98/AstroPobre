@@ -1,0 +1,19 @@
+{
+  "resource": "text-to-image",
+  "task": {
+    "id": "01a2ab9b-0d51-7176-966e-223169cd8980",
+    "type": "text-to-image",
+    "status": "SUCCEEDED",
+    "progress": 100,
+    "preceding_tasks": 0,
+    "created_at": 1798175395369,
+    "started_at": 1798175395378,
+    "finished_at": 1798175420536,
+    "expires_at": 1798434620536,
+    "consumed_credits": 9,
+    "ai_model": "gpt-image-2-5-flare",
+    "prompt": "one short straight piece of narrow mine cart railway track lying flat: two steel rails on four chunky wooden sleepers with big round bolts. Stylized cartoon video game asset, chunky toy-like shapes, hand-painted look, saturated cheerful colours. Single object, centred, whole object visible, three-quarter view from slightly above, plain light grey background, soft even studio light, no cast shadow on the ground, no text."
+  },
+  "skipped": [],
+  "downloaded_at": "2026-12-25T05:11:31.919Z"
+}

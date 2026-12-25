@@ -1,0 +1,19 @@
+{
+  "resource": "text-to-image",
+  "task": {
+    "id": "01a2ab9b-38e7-7358-9048-45a22d6750f2",
+    "type": "text-to-image",
+    "status": "SUCCEEDED",
+    "progress": 100,
+    "preceding_tasks": 0,
+    "created_at": 1798175406531,
+    "started_at": 1798175406538,
+    "finished_at": 1798175432296,
+    "expires_at": 1798434632296,
+    "consumed_credits": 9,
+    "ai_model": "gpt-image-2-5-flare",
+    "prompt": "a red warning beacon lamp under a round wire cage, on a short iron base painted with black and yellow hazard stripes. Stylized cartoon video game asset, chunky toy-like shapes, hand-painted look, saturated cheerful colours. Single object, centred, whole object visible, three-quarter view from slightly above, plain light grey background, soft even studio light, no cast shadow on the ground, no text."
+  },
+  "skipped": [],
+  "downloaded_at": "2026-12-25T05:11:49.978Z"
+}

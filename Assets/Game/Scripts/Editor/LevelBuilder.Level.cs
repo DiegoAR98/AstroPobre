@@ -658,6 +658,13 @@ namespace TinkerTrek.EditorTools
 
         static void Cloud(Vector3 at, float s)
         {
+            var model = Model("cloud", "Cloud", world, at + Vector3.down * 0.25f * s, new Vector3(1.9f * s, 0f, 0f), at.x * 37f + at.z * 11f,
+                PropMat("cloud", 0f, 0f, new Color(0.5f, 0.48f, 0.5f)));
+            if (model != null)
+            {
+                foreach (var r in model.GetComponentsInChildren<Renderer>()) r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+                return;
+            }
             var root = new GameObject("Cloud").transform;
             root.SetParent(world, false);
             root.position = at;

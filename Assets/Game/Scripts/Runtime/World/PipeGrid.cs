@@ -75,6 +75,8 @@ namespace TinkerTrek
         public int sourceCell, sourceSide;
         public Outlet[] outlets = new Outlet[0];
         public Material liveMat, dryMat;
+        // Pipes that are models: each model has its own painted texture, so its own dry and live material, in the same order
+        public Material[] dryMats = new Material[0], liveMats = new Material[0];
 
         Renderer[][] pipes;
         bool wasSpinning;
@@ -108,6 +110,14 @@ namespace TinkerTrek
             wasSpinning = spin;
         }
 
+        /// <summary>Paints a pipe as live or dry, with the material that carries its own texture.</summary>
+        void Paint(Renderer r, bool live)
+        {
+            int k = System.Array.IndexOf(dryMats, r.sharedMaterial);
+            if (k < 0) k = System.Array.IndexOf(liveMats, r.sharedMaterial);
+            r.sharedMaterial = k >= 0 ? (live ? liveMats[k] : dryMats[k]) : live ? liveMat : dryMat;
+        }
+
         public bool Locked(int cell) => cell < locked.Length && locked[cell];
         public int Partner(int cell) => cell < link.Length ? link[cell] : -1;
 
@@ -131,7 +141,7 @@ namespace TinkerTrek
             for (int i = 0; i < shape.Length; i++) masks[i] = PipeMath.Turn(shape[i], turns[i]);
             bool[] live = PipeMath.Flow(width, depth, masks, sourceCell, sourceSide);
             for (int i = 0; i < pipes.Length; i++)
-                foreach (var r in pipes[i]) r.sharedMaterial = live[i] ? liveMat : dryMat;
+                foreach (var r in pipes[i]) Paint(r, live[i]);
 
             bool leaking = false;
             foreach (var o in outlets) leaking |= o.drain && live[o.cell] && (masks[o.cell] & o.side) != 0;
@@ -147,7 +157,7 @@ namespace TinkerTrek
                 {
                     Sfx.Play(Sfx.Hurt, 0.5f);
                     o.Live = now;
-                    foreach (var r in o.run) r.sharedMaterial = liveMat;
+                    foreach (var r in o.run) Paint(r, true);
                     continue;
                 }
                 if (announce && now && !o.Live)
@@ -159,7 +169,7 @@ namespace TinkerTrek
                 if (o.vent != null) o.vent.open = now;
                 foreach (var b in o.opens)
                     if (b.solid != now) b.Set(now);
-                foreach (var r in o.run) r.sharedMaterial = now ? liveMat : dryMat;
+                foreach (var r in o.run) Paint(r, now);
             }
         }
     }

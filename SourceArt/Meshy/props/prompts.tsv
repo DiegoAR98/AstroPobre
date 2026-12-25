@@ -32,3 +32,20 @@ ingot_stack	a neat stack of six glowing orange-hot metal ingots on a small dark 
 pipe_cluster	a cluster of bent copper and dark iron pipes with one red valve wheel and one round pressure gauge, bolted to a small square base plate
 valve	a valve on a stand: one short thick vertical dark iron pipe on a small round bolted base plate, and on top of the pipe a big bright red hand wheel with four spokes lying flat and horizontal like a steering wheel, perfectly symmetric, nothing else
 ingot_cart	a small sturdy foundry mine cart, nearly cube shaped: an open-topped square tub of riveted metal plates painted plain pale grey, on four small chunky dark iron wheels, heaped to the top with pale silver metal ingots
+heart	a chunky heart-shaped lamp of glossy red glass set in a thick riveted copper frame, with one small brass bolt at its lower point, seen straight from the front
+cloud	one puffy cartoon cloud made of six soft round blobs pressed together, flat underneath, cream white on top with soft lavender-blue shading on its underside
+pipe_straight	one short straight section of chunky steam pipe lying flat on the ground, plain light grey painted metal, a wide bolted flange ring at each of its two ends and one riveted band round its middle
+pipe_elbow	one chunky steam pipe elbow lying flat on the ground, plain light grey painted metal: a single smooth 90 degree quarter-circle bend with a wide bolted flange ring at each of its two ends
+pipe_tee	one chunky steam pipe T-junction lying flat on the ground, plain light grey painted metal: a straight run with a third branch leaving its middle at a right angle, a wide bolted flange ring at each of the three ends
+pipe_cross	one chunky steam pipe four-way cross junction lying flat on the ground, plain light grey painted metal: four short arms at right angles, a wide bolted flange ring at each of the four ends and a round riveted hub in the middle
+rail_track	one short straight piece of narrow mine cart railway track lying flat: two steel rails on four chunky wooden sleepers with big round bolts
+mirror	a round polished silver mirror in a thick brass frame, standing upright on a short round brass turntable base with a small copper handle
+beam_lamp	a squat brass searchlight lantern: a riveted copper drum lying on its side on a short iron stand, one big round glass lens glowing warm white on its front, a small chimney cap on top
+beam_crystal	one big faceted crystal shard of plain frosted white glass standing upright, held in a three-clawed brass stand on a round riveted base
+prism	a clear glass triangular prism lying in a brass cradle on top of a short round riveted brass pedestal
+alarm_lamp	a red warning beacon lamp under a round wire cage, on a short iron base painted with black and yellow hazard stripes
+tesla_coil	a tesla coil: a short column tightly wound with copper wire on a riveted dark iron base, a shiny metal doughnut ring on top and two small glass insulators
+storm_lantern	a tall slightly crooked dark iron lamp post with a curled arm, from which hangs a glass storm lantern glowing warm yellow
+crystal_cluster	a cluster of five chunky glowing crystals, teal and violet, growing out of a lump of dark slate rock
+weather_vane	a tall copper lightning rod on a round stone base, with a weather vane arrow, a small cup anemometer and a blue glass insulator ball
+storm_tree	a gnarled leafless tree with a thick twisted dark purple trunk and three stubby branches, a small glowing teal glass lantern hanging from each branch

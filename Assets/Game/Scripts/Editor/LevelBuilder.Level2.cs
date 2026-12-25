@@ -217,9 +217,93 @@ namespace TinkerTrek.EditorTools
         }
 
         /// <summary>A pipe between two points in the space of <paramref name="parent"/>, with a flange at its far end.</summary>
+        /// <summary>The model of a pipe piece as a dry or a live pipe. The models are grey so that these two colours can paint them.</summary>
+        static Material PipeMat(string key, bool live)
+        {
+            var m = live ? Lit("Pipe_" + key + "Live", new Color(1f, 0.45f, 0.18f), 0.6f, 0.3f, new Color(1f, 0.24f, 0.03f) * 0.55f)
+                         : Lit("Pipe_" + key + "Dry", new Color(0.78f, 0.47f, 0.28f), 0.6f, 0.7f);
+            var tex = AssetDatabase.LoadAssetAtPath<Texture2D>(PropDir + "/" + key + "_BaseColor.png");
+            m.SetTexture("_BaseMap", tex);
+            if (live) m.SetTexture("_EmissionMap", tex);
+            EditorUtility.SetDirty(m);
+            return m;
+        }
+
+        static readonly string[] PipeModels = { "pipe_straight", "pipe_elbow", "pipe_cross" };
+
+        /// <summary>
+        /// One pipe model: turned by <paramref name="turn"/>, stretched by <paramref name="scale"/> along the parent's axes, and
+        /// placed so that the point <paramref name="anchor"/> of the turned model lies at <paramref name="at"/>. Null when the model is missing.
+        /// </summary>
+        static Renderer PipePiece(Transform parent, string key, Quaternion turn, Vector3 scale, Vector3 anchor, Vector3 at, bool live = false)
+        {
+            var prefab = PropPrefab(key);
+            if (prefab == null) return null;
+            var holder = new GameObject("Pipe").transform;
+            holder.SetParent(parent, false);
+            holder.localScale = scale;
+            holder.localPosition = at - Vector3.Scale(anchor, scale);
+            var inst = (GameObject)PrefabUtility.InstantiatePrefab(prefab);
+            inst.transform.SetParent(holder, false);
+            inst.transform.localRotation = turn * inst.transform.localRotation;
+            inst.transform.localPosition = turn * inst.transform.localPosition;
+            var r = inst.GetComponentInChildren<Renderer>();
+            r.sharedMaterial = PipeMat(key, live);
+            r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            return r;
+        }
+
+        // The pipe models as Meshy made them: the straight one runs along x, 1 long and 0.575 across its flanges.
+        // The elbow lies in the xy plane, its ends face -x and -y, and their centre lines cross at (0.167, 0.239).
+        // The cross lies in the xy plane, 1 by 0.98, and 0.41 thick.
+        const float PipeAcross = 0.83f, PipeTall = 0.74f;
+
+        /// <summary>
+        /// The pipes of one plate from the models, for openings given as a mask: half of each round pipe lies below the plate.
+        /// False when a model is missing or the mask is none of straight, elbow, tee and cross.
+        /// </summary>
+        static bool PipePlate(Transform plate, int mask, float pitch)
+        {
+            foreach (string key in PipeModels)
+                if (PropPrefab(key) == null) return false;
+            float h = pitch * 0.5f;
+            var axis = Vector3.up * 0.06f;
+            for (int q = 0; q < 4; q++)
+            {
+                int shape = mask == PipeMath.Turn(5, q) ? 5 : mask == PipeMath.Turn(3, q) ? 3 : mask == PipeMath.Turn(7, q) ? 7 : mask == 15 ? 15 : 0;
+                if (shape == 0) continue;
+                var turned = new GameObject("Pipes").transform;
+                turned.SetParent(plate, false);
+                turned.localRotation = Quaternion.Euler(0f, q * 90f, 0f);
+                if (shape == 5 || shape == 7) // north to south
+                    PipePiece(turned, "pipe_straight", Quaternion.Euler(0f, 90f, 0f), new Vector3(PipeAcross / 0.58f, PipeTall / 0.57f, pitch), Vector3.zero, axis);
+                if (shape == 7) // and a branch to the east
+                    PipePiece(turned, "pipe_straight", Quaternion.identity, new Vector3(h, PipeTall / 0.57f, PipeAcross / 0.58f), Vector3.zero, axis + Vector3.right * h * 0.5f);
+                if (shape == 3) // north and east: the model's -y end to the north, its -x end to the east
+                    PipePiece(turned, "pipe_elbow", Quaternion.LookRotation(Vector3.down, Vector3.back), new Vector3(h / 0.667f, PipeTall / 0.648f, h / 0.739f), new Vector3(-0.167f, 0f, -0.239f), axis);
+                if (shape == 15)
+                    PipePiece(turned, "pipe_cross", Quaternion.Euler(90f, 0f, 0f), new Vector3(pitch, PipeTall / 0.41f, pitch / 0.98f), Vector3.zero, axis);
+                return true;
+            }
+            return false;
+        }
+
         static Renderer[] Pipe(Transform parent, Vector3 from, Vector3 to, Material mat)
         {
             Vector3 d = to - from;
+            if (PropPrefab("pipe_straight") != null)
+            {
+                // Flanged lengths of about a metre each, end to end
+                int n = Mathf.Max(1, Mathf.RoundToInt(d.magnitude / 1.2f));
+                var run = new Renderer[n];
+                var along = new GameObject("PipeRun").transform;
+                along.SetParent(parent, false);
+                along.localPosition = from;
+                along.localRotation = Quaternion.FromToRotation(Vector3.right, d.normalized);
+                for (int k = 0; k < n; k++)
+                    run[k] = PipePiece(along, "pipe_straight", Quaternion.identity, new Vector3(d.magnitude / n, 0.5f / 0.57f, 0.5f / 0.58f), Vector3.zero, Vector3.right * (d.magnitude * (k + 0.5f) / n), mat == pipeLive);
+                return run;
+            }
             var turn = Quaternion.FromToRotation(Vector3.up, d.normalized);
             var pipe = Prim(PrimitiveType.Cylinder, "Pipe", parent, (from + to) * 0.5f, new Vector3(0.26f, d.magnitude * 0.5f, 0.26f), mat, false);
             var flange = Prim(PrimitiveType.Cylinder, "Flange", parent, to - d.normalized * 0.05f, new Vector3(0.44f, 0.05f, 0.44f), mat, false);
@@ -256,6 +340,11 @@ namespace TinkerTrek.EditorTools
             grid.sourceSide = sourceSide;
             grid.liveMat = pipeLive;
             grid.dryMat = pipeDry;
+            if (PropPrefab(PipeModels[0]) != null && PropPrefab(PipeModels[1]) != null && PropPrefab(PipeModels[2]) != null)
+            {
+                grid.dryMats = System.Array.ConvertAll(PipeModels, k => PipeMat(k, false));
+                grid.liveMats = System.Array.ConvertAll(PipeModels, k => PipeMat(k, true));
+            }
             grid.plates = new Transform[shape.Length];
             if (rusted.Length > 0)
             {
@@ -294,7 +383,7 @@ namespace TinkerTrek.EditorTools
                 plate.localPosition = at;
                 plate.localRotation = Quaternion.Euler(0f, turns[i] * 90f, 0f);
                 grid.plates[i] = plate;
-                if (shape[i] == 0) continue;
+                if (shape[i] == 0 || PipePlate(plate, shape[i], pitch)) continue;
                 Prim(PrimitiveType.Sphere, "Hub", plate, Vector3.up * lift, Vector3.one * 0.44f, pipeDry, false);
                 for (int side = 0; side < 4; side++)
                     if ((shape[i] & (1 << side)) != 0)
@@ -415,6 +504,17 @@ namespace TinkerTrek.EditorTools
             Vector3 side = alongX ? Vector3.forward : Vector3.right;
             float length = back + front;
             Vector3 mid = at + axis * ((front - back) * 0.5f);
+            if (PropPrefab("rail_track") != null)
+            {
+                // Lengths of track of about a metre, end to end
+                int n = Mathf.Max(1, Mathf.RoundToInt(length / 1.1f));
+                for (int k = 0; k < n; k++)
+                {
+                    var piece = Model("rail_track", "Track", parent, at + axis * (-back + length * (k + 0.5f) / n), new Vector3(1.25f, 0.13f, length / n), alongX ? 90f : 0f);
+                    foreach (var r in piece.GetComponentsInChildren<Renderer>()) r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+                }
+                return;
+            }
             foreach (float s in new[] { -0.45f, 0.45f })
                 Prim(PrimitiveType.Cube, "Rail", parent, mid + side * s + Vector3.up * 0.05f, alongX ? new Vector3(length, 0.08f, 0.08f) : new Vector3(0.08f, 0.08f, length), metal, false)
                     .GetComponent<Renderer>().shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;

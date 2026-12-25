@@ -1,0 +1,19 @@
+{
+  "resource": "text-to-image",
+  "task": {
+    "id": "01a2ab9a-e66c-7560-a433-2a841d60bb1b",
+    "type": "text-to-image",
+    "status": "SUCCEEDED",
+    "progress": 100,
+    "preceding_tasks": 0,
+    "created_at": 1798175385405,
+    "started_at": 1798175385414,
+    "finished_at": 1798175410173,
+    "expires_at": 1798434610173,
+    "consumed_credits": 9,
+    "ai_model": "gpt-image-2-5-flare",
+    "prompt": "one short straight section of chunky steam pipe lying flat on the ground, plain light grey painted metal, a wide bolted flange ring at each of its two ends and one riveted band round its middle. Stylized cartoon video game asset, chunky toy-like shapes, hand-painted look, saturated cheerful colours. Single object, centred, whole object visible, three-quarter view from slightly above, plain light grey background, soft even studio light, no cast shadow on the ground, no text."
+  },
+  "skipped": [],
+  "downloaded_at": "2026-12-25T05:11:14.019Z"
+}

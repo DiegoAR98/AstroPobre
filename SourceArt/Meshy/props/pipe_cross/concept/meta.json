@@ -1,0 +1,19 @@
+{
+  "resource": "text-to-image",
+  "task": {
+    "id": "01a2ab9b-0340-7280-bf0c-0f192082a662",
+    "type": "text-to-image",
+    "status": "SUCCEEDED",
+    "progress": 100,
+    "preceding_tasks": 0,
+    "created_at": 1798175393060,
+    "started_at": 1798175393069,
+    "finished_at": 1798175419106,
+    "expires_at": 1798434619106,
+    "consumed_credits": 9,
+    "ai_model": "gpt-image-2-5-flare",
+    "prompt": "one chunky steam pipe four-way cross junction lying flat on the ground, plain light grey painted metal: four short arms at right angles, a wide bolted flange ring at each of the four ends and a round riveted hub in the middle. Stylized cartoon video game asset, chunky toy-like shapes, hand-painted look, saturated cheerful colours. Single object, centred, whole object visible, three-quarter view from slightly above, plain light grey background, soft even studio light, no cast shadow on the ground, no text."
+  },
+  "skipped": [],
+  "downloaded_at": "2026-12-25T05:11:27.438Z"
+}

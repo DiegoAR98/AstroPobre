@@ -509,27 +509,35 @@ namespace TinkerTrek.EditorTools
             var hud = canvasGo.AddComponent<Hud>();
             var font = AssetDatabase.LoadAssetAtPath<Font>("Assets/Game/Fonts/Fredoka-SemiBold.ttf");
             if (font == null) font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
-            var knob = AssetDatabase.GetBuiltinExtraResource<Sprite>("UI/Skin/Knob.psd");
             Color ink = new Color(0.12f, 0.1f, 0.16f, 0.6f);
 
             // Counters, top left
-            Icon(canvasGo.transform, GearSprite(), new Color(1f, 0.8f, 0.25f), new Vector2(0f, 1f), new Vector2(70f, -70f), 60f);
-            hud.gears = Label(canvasGo.transform, font, "0 / 0", 48, TextAnchor.MiddleLeft, new Vector2(0f, 1f), new Vector2(110f, -70f), new Vector2(360f, 70f), ink);
-            Icon(canvasGo.transform, CellSprite(), new Color(0.3f, 0.95f, 0.9f), new Vector2(0f, 1f), new Vector2(70f, -145f), 60f);
-            hud.cells = Label(canvasGo.transform, font, "0 / 3", 48, TextAnchor.MiddleLeft, new Vector2(0f, 1f), new Vector2(110f, -145f), new Vector2(360f, 70f), ink);
+            // Each counter's icon is a picture of the thing itself; a flat shape stands in when its model is missing
+            Sprite gearIcon = ModelIcon("gear", "Gear", new Vector3(-72f, 0f, 14f)), cellIcon = ModelIcon("power_cell", "Cell", new Vector3(0f, 200f, 12f)), heartIcon = ModelIcon("heart", "Heart", new Vector3(0f, 180f, 0f));
+            hud.gearIcon = Icon(canvasGo.transform, gearIcon != null ? gearIcon : GearSprite(), gearIcon != null ? Color.white : new Color(1f, 0.8f, 0.25f), new Vector2(0f, 1f), new Vector2(72f, -72f), 84f).rectTransform;
+            hud.gears = Label(canvasGo.transform, font, "0 / 0", 48, TextAnchor.MiddleLeft, new Vector2(0f, 1f), new Vector2(124f, -72f), new Vector2(360f, 70f), ink);
+            hud.cellIcon = Icon(canvasGo.transform, cellIcon != null ? cellIcon : CellSprite(), cellIcon != null ? Color.white : new Color(0.3f, 0.95f, 0.9f), new Vector2(0f, 1f), new Vector2(72f, -158f), 84f).rectTransform;
+            hud.cells = Label(canvasGo.transform, font, "0 / 3", 48, TextAnchor.MiddleLeft, new Vector2(0f, 1f), new Vector2(124f, -158f), new Vector2(360f, 70f), ink);
             hud.hearts = new Image[3];
             for (int i = 0; i < 3; i++)
-                hud.hearts[i] = Icon(canvasGo.transform, HeartSprite(), Color.white, new Vector2(1f, 1f), new Vector2(-70f - 74f * (2 - i), -70f), 64f);
+                hud.hearts[i] = Icon(canvasGo.transform, heartIcon != null ? heartIcon : HeartSprite(), Color.white, new Vector2(1f, 1f), new Vector2(-76f - 88f * (2 - i), -76f), 92f);
+            hud.heartFull = heartIcon != null ? Color.white : new Color(1f, 0.32f, 0.3f);
             hud.tip = Label(canvasGo.transform, font, "", 40, TextAnchor.MiddleCenter, new Vector2(0.5f, 0f), new Vector2(0f, 110f), new Vector2(1700f, 70f), ink);
             Wide(hud.tip, TextAnchor.LowerCenter);
             hud.hint = Label(canvasGo.transform, font, "", 40, TextAnchor.MiddleCenter, new Vector2(0.5f, 1f), new Vector2(0f, -80f), new Vector2(1100f, 70f), ink);
 
-            // Hover meter, a ring under the centre of the screen
-            var bar = Icon(canvasGo.transform, knob, new Color(1f, 0.85f, 0.4f, 0.9f), new Vector2(0.5f, 0.5f), new Vector2(110f, 60f), 46f);
+            // Hover gauge: a ring beside the hero that empties as the propeller tires, with the propeller in its middle
+            var gauge = Icon(canvasGo.transform, RingBackSprite(), new Color(IconInk.r, IconInk.g, IconInk.b, 0.78f), new Vector2(0.5f, 0.5f), new Vector2(110f, 60f), 78f);
+            gauge.name = "HoverGauge";
+            var bar = Icon(gauge.transform, RingSprite(), new Color(1f, 0.85f, 0.4f), new Vector2(0.5f, 0.5f), Vector2.zero, 78f);
             bar.type = Image.Type.Filled;
             bar.fillMethod = Image.FillMethod.Radial360;
             bar.fillOrigin = (int)Image.Origin360.Top;
+            bar.fillClockwise = false;
             hud.hoverBar = bar;
+            hud.hoverRoot = gauge.rectTransform;
+            hud.hoverProp = Icon(gauge.transform, PropellerSprite(), Color.white, new Vector2(0.5f, 0.5f), Vector2.zero, 46f).rectTransform;
+            gauge.gameObject.SetActive(false);
 
             // Fade for respawns
             hud.fade = Panel(canvasGo.transform, "Fade", new Color(0.05f, 0.04f, 0.08f, 0f));

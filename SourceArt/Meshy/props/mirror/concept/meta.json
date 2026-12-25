@@ -1,0 +1,19 @@
+{
+  "resource": "text-to-image",
+  "task": {
+    "id": "01a2ab9b-16c0-7087-941c-43f64e4aa955",
+    "type": "text-to-image",
+    "status": "SUCCEEDED",
+    "progress": 100,
+    "preceding_tasks": 0,
+    "created_at": 1798175397783,
+    "started_at": 1798175397793,
+    "finished_at": 1798175423641,
+    "expires_at": 1798434623641,
+    "consumed_credits": 9,
+    "ai_model": "gpt-image-2-5-flare",
+    "prompt": "a round polished silver mirror in a thick brass frame, standing upright on a short round brass turntable base with a small copper handle. Stylized cartoon video game asset, chunky toy-like shapes, hand-painted look, saturated cheerful colours. Single object, centred, whole object visible, three-quarter view from slightly above, plain light grey background, soft even studio light, no cast shadow on the ground, no text."
+  },
+  "skipped": [],
+  "downloaded_at": "2026-12-25T05:11:36.495Z"
+}

@@ -1,0 +1,19 @@
+{
+  "resource": "text-to-image",
+  "task": {
+    "id": "01a2ab9a-d487-72ff-bec8-c49ff1b6791c",
+    "type": "text-to-image",
+    "status": "SUCCEEDED",
+    "progress": 100,
+    "preceding_tasks": 0,
+    "created_at": 1798175380868,
+    "started_at": 1798175380881,
+    "finished_at": 1798175406521,
+    "expires_at": 1798434606521,
+    "consumed_credits": 9,
+    "ai_model": "gpt-image-2-5-flare",
+    "prompt": "a chunky heart-shaped lamp of glossy red glass set in a thick riveted copper frame, with one small brass bolt at its lower point, seen straight from the front. Stylized cartoon video game asset, chunky toy-like shapes, hand-painted look, saturated cheerful colours. Single object, centred, whole object visible, straight front view, plain light grey background, soft even studio light, no cast shadow on the ground, no text."
+  },
+  "skipped": [],
+  "downloaded_at": "2026-12-25T05:11:06.913Z"
+}

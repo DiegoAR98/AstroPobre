@@ -12,7 +12,10 @@ namespace TinkerTrek
         public Text winDetail, levelLine, winNext;
         public Image fade;
         public Image hoverBar;
+        public RectTransform hoverRoot, hoverProp; // the gauge follows the hero on screen; its propeller turns while he hovers
+        public RectTransform gearIcon, cellIcon;   // each jumps when its count goes up
         public Image[] hearts;
+        public Color heartFull = Color.white;
         public Text tip;
         public GameObject pause;
         public Text[] pauseLines;
@@ -22,6 +25,11 @@ namespace TinkerTrek
         int shownHearts = -1;
 
         int shownGears = -1, shownCells = -1;
+        float gearPunch, cellPunch, heartPunch;
+        int punchedHeart;
+        Camera view;
+
+        static readonly Color HoverFull = new Color(1f, 0.85f, 0.4f), HoverLow = new Color(1f, 0.38f, 0.25f);
 
         void Update()
         {
@@ -29,26 +37,58 @@ namespace TinkerTrek
             if (gm == null) return;
             if (gm.Gears != shownGears)
             {
+                if (shownGears >= 0 && gm.Gears > shownGears) gearPunch = 1f;
                 shownGears = gm.Gears;
                 gears.text = shownGears + " / " + gm.GearsTotal;
             }
             if (gm.Cells != shownCells)
             {
+                if (shownCells >= 0 && gm.Cells > shownCells) cellPunch = 1f;
                 shownCells = gm.Cells;
                 cells.text = shownCells + " / " + gm.cellsNeeded;
                 hint.text = shownCells >= gm.cellsNeeded ? "Take the power cells to the beacon!" : "";
             }
             if (gm.Hearts != shownHearts && hearts != null)
             {
+                if (shownHearts >= 0)
+                {
+                    // The heart that was lost, or the one won back, jumps
+                    punchedHeart = Mathf.Clamp(Mathf.Min(gm.Hearts, shownHearts), 0, hearts.Length - 1);
+                    heartPunch = 1f;
+                }
                 shownHearts = gm.Hearts;
                 for (int i = 0; i < hearts.Length; i++)
-                    hearts[i].color = i < shownHearts ? new Color(1f, 0.32f, 0.3f) : new Color(0.1f, 0.08f, 0.14f, 0.45f);
+                    hearts[i].color = i < shownHearts ? heartFull : new Color(0.16f, 0.13f, 0.22f, 0.7f);
             }
-            if (hoverBar != null)
+
+            float dt = Time.unscaledDeltaTime;
+            Punch(gearIcon, ref gearPunch, dt);
+            Punch(cellIcon, ref cellPunch, dt);
+            if (hearts != null && hearts.Length > 0) Punch(hearts[punchedHeart].rectTransform, ref heartPunch, dt);
+
+            if (hoverBar != null && hoverRoot != null)
             {
-                hoverBar.fillAmount = gm.player.HoverLeft01;
-                hoverBar.enabled = !gm.player.Grounded;
+                bool show = !gm.player.Grounded && gm.Started;
+                if (hoverRoot.gameObject.activeSelf != show) hoverRoot.gameObject.SetActive(show);
+                if (!show) return;
+                float left = gm.player.HoverLeft01;
+                hoverBar.fillAmount = left;
+                hoverBar.color = Color.Lerp(HoverLow, HoverFull, Mathf.InverseLerp(0.15f, 0.45f, left));
+                if (hoverProp != null && gm.player.Hovering) hoverProp.Rotate(0f, 0f, -900f * dt);
+                if (view == null) view = Camera.main;
+                if (view == null) return;
+                Vector3 at = view.WorldToScreenPoint(gm.player.transform.position + Vector3.up * 1.1f);
+                if (at.z > 0f && RectTransformUtility.ScreenPointToLocalPointInRectangle((RectTransform)transform, at, null, out Vector2 local))
+                    hoverRoot.anchoredPosition = local + new Vector2(105f, 25f);
             }
+        }
+
+        /// <summary>A quick swell that settles back: the counter that just changed catches the eye.</summary>
+        static void Punch(RectTransform icon, ref float punch, float dt)
+        {
+            if (icon == null || punch <= 0f) return;
+            punch = Mathf.Max(0f, punch - dt / 0.28f);
+            icon.localScale = Vector3.one * (1f + 0.45f * punch * punch);
         }
 
         public void ShowTitle(bool on)

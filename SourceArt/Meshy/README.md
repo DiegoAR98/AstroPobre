@@ -64,6 +64,23 @@ folders (`props/<name>/model/`) are not committed; the FBX and a reduced texture
 | `pipe_cluster` | `01a2a930-58e8-7635-af82-576dd88a93b9` | `01a2a932-dd06-74a9-8400-86289597e4a0` |
 | `valve` | `01a2a98c-1c32-71c4-9d94-72e17312cdc1` | `01a2a991-8031-7610-9bff-f43871d7f012` |
 | `ingot_cart` | `01a2a98c-228a-71d6-aec9-b5e0e8d2f16e` | `01a2a991-8a0e-7261-aee0-b4a15dfa8268` |
+| `heart` | `01a2ab9a-d487-72ff-bec8-c49ff1b6791c` | `01a2ab9d-bef2-7634-ac2e-0e1251cd5a95` |
+| `cloud` | `01a2ab9a-dd88-755a-95f5-619b088bbb98` | `01a2ab9d-cc5f-7484-9ce1-c4629297f3bc` |
+| `pipe_straight` | `01a2ab9a-e66c-7560-a433-2a841d60bb1b` | `01a2ab9d-db37-717a-b1c3-0602cf112ac1` |
+| `pipe_elbow` | `01a2ab9a-efec-726c-a6d2-5a359d70a554` | `01a2ab9d-e7e0-7546-925b-b1c45ee95e9d` |
+| `pipe_tee` | `01a2ab9a-f987-71f0-9308-dd2223c5827f` | `01a2ab9d-f54b-764b-91a5-213e8fe153e3` |
+| `pipe_cross` | `01a2ab9b-0340-7280-bf0c-0f192082a662` | `01a2ab9e-0233-76a3-8aa2-e8aebcfc0dd0` |
+| `rail_track` | `01a2ab9b-0d51-7176-966e-223169cd8980` | `01a2ab9e-0ec6-756b-b17e-245877c75fed` |
+| `mirror` | `01a2ab9b-16c0-7087-941c-43f64e4aa955` | `01a2ab9e-1d33-765f-8208-d200f5465e0b` |
+| `beam_lamp` | `01a2ab9b-1db6-713c-849b-89385eb3ff2b` | `01a2ab9e-2bd2-706a-9012-cd1e36c6ec76` |
+| `beam_crystal` | `01a2ab9b-261f-7177-ae90-2f978788e695` | `01a2ab9e-38f0-713d-b643-f795c47fcc18` |
+| `prism` | `01a2ab9d-4675-720f-a44e-7239f93ab8bb` | `01a2aba0-f025-724f-a9f2-a106ecebf512` |
+| `alarm_lamp` | `01a2ab9b-38e7-7358-9048-45a22d6750f2` | `01a2ab9e-4559-760f-aa00-9e8d00880dc4` |
+| `tesla_coil` | `01a2ab9b-4206-7396-9218-d218e213486f` | `01a2ab9e-5013-75b3-9b19-facff401fd86` |
+| `storm_lantern` | `01a2ab9b-4b50-75db-9eca-69f7965c09bd` | `01a2ab9e-5edb-75b1-ab7b-1b19b45c7e7f` |
+| `crystal_cluster` | `01a2ab9b-54b7-77d5-9e80-02fcae191def` | `01a2ab9e-6b05-75c5-800d-e02e7f00e8b4` |
+| `weather_vane` | `01a2ab9b-5e6d-71fd-ae40-a2db91c4c3d4` | `01a2ab9e-77dd-75e0-95c6-eb31ae5f4c69` |
+| `storm_tree` | `01a2ab9d-5283-701d-888b-0a8c9ffc0d25` | `01a2aba0-fce5-7419-9888-dc2f03cf0e69` |
 
 The spring pad and the two sweeper parts (72 credits) were added with the finishing pass; the bell and the white
 puzzle tile (48 credits) after the owner's first play of the published game. The tile is white on purpose:
@@ -75,6 +92,17 @@ humanoids. The one-piece `rust_bug` stays as the fallback. Seven more (168 credi
 pieces of level 2, Furnace Night. The valve wheel and the ingot cart (48 credits) came with its puzzles:
 the cart is plain grey on purpose, and its texture in `Assets` is made fully grey (512 px, contrast
 stretched) so that the builder can paint one model red, yellow and blue through the material.
+
+Seventeen more (408 credits, 2026-12-25) came when the owner opened the whole Meshy balance for polish. Seven finish
+levels 1 to 3: the heart lamp (the HUD's heart is a render of it, and its concept is a straight front view), the cloud,
+four pipe pieces and a length of rail track. The pipe pieces are light grey on purpose and their textures in `Assets`
+are made fully grey, so that the builder paints one model as a dry copper pipe and as a live glowing one. The builder
+places them by measured numbers (`PipePlate`): the straight piece runs along x; the elbow lies in the xy plane with its
+ends facing -x and -y and their centre lines crossing at (0.167, 0.239); the cross lies in the xy plane. A tee is built
+from two straight pieces, because the tee model's branch is not the length of its run; `pipe_tee` is not placed anywhere.
+Ten are the look and the puzzle pieces of level 4 (mirror, lamp, crystal, prism, alarm lamp, tesla coil, storm lantern,
+crystal cluster, weather vane, storm tree). Pipes, rail and cloud were made at a lower triangle target (1,500 and 1,200)
+because they are placed many times.
 
 Every concept prompt is the subject from `props/prompts.tsv`, then this style line:
 "Stylized cartoon video game asset, chunky toy-like shapes, hand-painted look, saturated cheerful colours.

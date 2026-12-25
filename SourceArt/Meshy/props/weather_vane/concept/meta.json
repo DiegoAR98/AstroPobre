@@ -1,0 +1,19 @@
+{
+  "resource": "text-to-image",
+  "task": {
+    "id": "01a2ab9b-5e6d-71fd-ae40-a2db91c4c3d4",
+    "type": "text-to-image",
+    "status": "SUCCEEDED",
+    "progress": 100,
+    "preceding_tasks": 0,
+    "created_at": 1798175416165,
+    "started_at": 1798175416171,
+    "finished_at": 1798175445417,
+    "expires_at": 1798434645417,
+    "consumed_credits": 9,
+    "ai_model": "gpt-image-2-5-flare",
+    "prompt": "a tall copper lightning rod on a round stone base, with a weather vane arrow, a small cup anemometer and a blue glass insulator ball. Stylized cartoon video game asset, chunky toy-like shapes, hand-painted look, saturated cheerful colours. Single object, centred, whole object visible, three-quarter view from slightly above, plain light grey background, soft even studio light, no cast shadow on the ground, no text."
+  },
+  "skipped": [],
+  "downloaded_at": "2026-12-25T05:12:09.384Z"
+}
