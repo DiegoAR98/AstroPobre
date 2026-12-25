@@ -195,7 +195,9 @@ namespace TinkerTrek.EditorTools
             ValveAt(new Vector3(40f, 11.4f, 95f), ventD);
             Hint(new Vector3(27f, 8.4f, 102.6f), 1.6f, "This wheel shuts the east vent.");
             Hint(new Vector3(38.4f, 11.4f, 95f), 1.6f, "This wheel shuts the south vent.");
-            Cell(new Vector3(22.6f, 14f, 93f));
+            // The cell draws itself in from 2.2 m, and two vents open throw the hero's middle to 13.5 (14.1 with a spin):
+            // only the west vent alone, which throws to 17, brings it within reach
+            Cell(new Vector3(22.6f, 16.6f, 93f));
             Gear(new Vector3(22.6f, 9f, 93f));
             Gear(new Vector3(29f, 12.5f, 89.6f));
             Gear(new Vector3(29f, 15f, 89.6f));
