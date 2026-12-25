@@ -34,6 +34,7 @@ namespace TinkerTrek
         static readonly int SpinId = Animator.StringToHash("Spin");
         static readonly int AirTId = Animator.StringToHash("AirT");
         static readonly int WinId = Animator.StringToHash("Win");
+        static readonly int HitId = Animator.StringToHash("Hit");
 
         // Where the jump clip shows the rise, the apex and the way down (share of its length)
         const float AirRise = 0.30f, AirApex = 0.44f, AirFall = 0.52f;
@@ -137,6 +138,7 @@ namespace TinkerTrek
                     : Mathf.Lerp(AirApex, AirFall, Mathf.Clamp01(-v.y / 12f));
                 animator.SetFloat(AirTId, airT, 0.05f, dt);
                 animator.SetBool(WinId, gm != null && gm.Won);
+                animator.SetBool(HitId, motor.Knocked);
             }
 
             if (rig.footL != null) StepCycle(dt, speed, speed01, v.y);

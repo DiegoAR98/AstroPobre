@@ -55,7 +55,8 @@ namespace TinkerTrek.EditorTools
             AnimationClip jump = File.Exists(HeroDir + "/Hero_Jump.fbx") ? ConfigureModel(HeroDir + "/Hero_Jump.fbx", false) : null;
             AnimationClip win = File.Exists(HeroDir + "/Hero_Win.fbx") ? ConfigureModel(HeroDir + "/Hero_Win.fbx", true) : null;
             AnimationClip hover = File.Exists(HeroDir + "/Hero_Hover.fbx") ? ConfigureModel(HeroDir + "/Hero_Hover.fbx", true) : null;
-            animator.runtimeAnimatorController = HeroController(idle, run, jump, win, hover);
+            AnimationClip hit = File.Exists(HeroDir + "/Hero_Hit.fbx") ? ConfigureModel(HeroDir + "/Hero_Hit.fbx", false) : null;
+            animator.runtimeAnimatorController = HeroController(idle, run, jump, win, hover, hit);
             animator.applyRootMotion = false;
             animator.cullingMode = AnimatorCullingMode.AlwaysAnimate;
 
@@ -105,7 +106,7 @@ namespace TinkerTrek.EditorTools
             return null;
         }
 
-        static AnimatorController HeroController(AnimationClip idle, AnimationClip run, AnimationClip jump, AnimationClip win, AnimationClip hover)
+        static AnimatorController HeroController(AnimationClip idle, AnimationClip run, AnimationClip jump, AnimationClip win, AnimationClip hover, AnimationClip hit)
         {
             string path = Gen + "/Hero.controller";
             AssetDatabase.DeleteAsset(path);
@@ -117,6 +118,7 @@ namespace TinkerTrek.EditorTools
             ctrl.AddParameter("Spin", AnimatorControllerParameterType.Bool);
             ctrl.AddParameter("AirT", AnimatorControllerParameterType.Float);
             ctrl.AddParameter("Win", AnimatorControllerParameterType.Bool);
+            ctrl.AddParameter("Hit", AnimatorControllerParameterType.Bool);
             ctrl.parameters[2].defaultBool = true;
 
             var sm = ctrl.layers[0].stateMachine;
@@ -182,6 +184,21 @@ namespace TinkerTrek.EditorTools
                 hoverLand.hasExitTime = false;
                 hoverLand.duration = 0.07f;
                 hoverLand.AddCondition(AnimatorConditionMode.If, 0f, "Grounded");
+            }
+            if (hit != null)
+            {
+                // Knocked up by a hit: the flinch plays until the hero lands
+                var flinch = sm.AddState("Hit");
+                flinch.motion = hit;
+                var toHit = sm.AddAnyStateTransition(flinch);
+                toHit.hasExitTime = false;
+                toHit.duration = 0.05f;
+                toHit.canTransitionToSelf = false;
+                toHit.AddCondition(AnimatorConditionMode.If, 0f, "Hit");
+                var fromHit = flinch.AddTransition(air);
+                fromHit.hasExitTime = false;
+                fromHit.duration = 0.12f;
+                fromHit.AddCondition(AnimatorConditionMode.IfNot, 0f, "Hit");
             }
             EditorUtility.SetDirty(ctrl);
             return ctrl;

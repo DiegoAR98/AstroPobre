@@ -9,9 +9,9 @@ Durable notes live in the Obsidian vault page `AstroPobre.md`.
 ## How the project is built
 
 - **The levels are generated from code.** Menu `Tinker Trek > Build Level` (`Assets/Game/Scripts/Editor/LevelBuilder*.cs`)
-  writes the materials, lighting, post-processing, islands, pickups, enemies, hero, camera, HUD and the three scenes:
-  `Level01.unity` (Scrapyard Skies, day), `Level02.unity` (Furnace Night) and `Level03.unity` (Frostpipe Heights, dawn
-  on frosted rock). Each level is harder than the one before. The title chooses the level with
+  writes the materials, lighting, post-processing, islands, pickups, enemies, hero, camera, HUD and the four scenes:
+  `Level01.unity` (Scrapyard Skies, day), `Level02.unity` (Furnace Night), `Level03.unity` (Frostpipe Heights, dawn
+  on frosted rock) and `Level04.unity` (Stormlight Spire, a storm at dusk). Each level is harder than the one before. The title chooses the level with
   left and right; a win goes on to the next level (`GameManager.SkipTitle`). Change the builder and run it again; never hand-edit the scene.
 - Layout lives in `LevelBuilder.Level.cs` (level 1) and `LevelBuilder.Level2.cs` (level 2, with its own pieces:
   `Conveyor` (`ConveyorAt`), `SteamVent` (`VentAt`), `FlameJet` (`FlameRow`), `HurtZone` (`MoltenAt`), iron walkways (`Iron`),
@@ -23,6 +23,14 @@ Durable notes live in the Obsidian vault page `AstroPobre.md`.
   and a cracked pipe (`PipeDrain`): while steam reaches it no other outlet has pressure. Its boiler feeds four vents
   with two valves up on ledges, and its cart yard has four carts. Design a pipe yard or cart yard with a solver first:
   the tests solve each one by search (`SteamLevelTests.Solution`, `ShuntSolution`) and fail if it cannot be solved.
+  Level 4 (`LevelBuilder.Level4.cs`) has its own puzzles. A light yard (`BeamGrid`, rules in `BeamMath`, built by
+  `BeamGridAt` from rows drawn as the solver prints them: `/` and `\` mirrors, `p` and `q` prisms, `C` crystal, `A` alarm
+  lamp): a spin turns the nearest mirror, a prism splits the beam, rusted mirrors never turn, twins turn together, and
+  an alarm lamp struck by the beam shuts the yard; `BeamGoal` names what all crystals lit wake (a bridge, or a lift
+  through `MovingPlatform.running`). Chimes (`ChimeRing`, `ChimeRingAt`): a strike flips a chime and every chime wired
+  to it. Arcs between coils (`ArcRow`: a `FlameJet` with a `bolt`) cross a walkway a metre up, so a jump clears them.
+  `Level4Tests` solves every yard and ring by search and fails if a yard has no answer or more than one. Put an alarm
+  lamp on a square the beam reaches in many settings: one it can never reach is no rule at all.
   Reach to design gaps with: a full jump clears about 4 m, a jump plus hover about 9 m, a jump climbs 2.2 m; a vent
   throws to its `height` above the vent, and the hover with the spin's pop adds about 0.6 m to any of these.
   The longest flight there is (the spin's pop on the way down from the jump, then the hover) is 12 m, and an island's
@@ -45,6 +53,10 @@ Durable notes live in the Obsidian vault page `AstroPobre.md`.
   A missing file falls back to the old primitive. Colliders stay simple shapes; the model is only the look.
 - A flat coloured face (a plate's cap, a cart's plate, a twin's frame) gets the riveted panel texture (`Panel`, `Panelled`),
   not a plain colour, and a new piece reuses a model from `Art/Props` before it uses a primitive.
+- Pipes are models: `PipePlate` builds a plate from the straight, elbow and cross pieces (a tee is two straights), `Pipe`
+  lays flanged lengths, and `PipeGrid` swaps each renderer between its `dryMats` and `liveMats`.
+- HUD icons are pictures of the game's own models (`LevelBuilder.Icons.cs`: `ModelIcon` renders one with an outline into
+  `Generated/T_Icon<name>.png`). A picture is made once: delete the file to draw it again.
 - Materials are written by the builder the way the Editor itself would save them, or the Editor changes them when it
   next loads the file and a test run leaves them modified: a see-through material goes through `Ghost()`
   (`_SrcBlend` One with `_ALPHAPREMULTIPLY_ON`); a glowing one needs `globalIlluminationFlags = RealtimeEmissive`
