@@ -475,7 +475,8 @@ namespace TinkerTrek.Tests
 
             var pushes = ShuntSolution(yard);
             Assert.IsNotNull(pushes, "the carts can be parked by pushing alone");
-            Assert.GreaterOrEqual(pushes.Count, 20, "and not in a few pushes");
+            Assert.That(pushes.Count, Is.InRange(16, 20), "in about eighteen pushes: enough to need a plan, and not a chore");
+            Assert.Less(DeadEnds(yard), 0.05f, "and few of its settings are dead ends that only the wheel gets out of");
             foreach (var p in pushes)
             {
                 int before = yard.cartCell[p.x];

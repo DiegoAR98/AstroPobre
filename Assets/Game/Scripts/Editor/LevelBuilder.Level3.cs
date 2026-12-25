@@ -234,16 +234,21 @@ namespace TinkerTrek.EditorTools
             GearLine(new Vector3(-6f, high + 0.9f, 103f), new Vector3(0f, 0f, 5f), 3);
             Decor("pipe_cluster", new Vector3(-11f, high, 88f), 1.8f, 130f);
 
-            // 9. The long yard: four carts to turn end for end on one line with three short sidings
+            // 9. The long yard: four carts to turn end for end on one line, with a loop of three squares beside it.
+            //    The loop holds three carts while the fourth runs the length of the line, and they come down from it
+            //    in any order, so the plan is who runs first. Three sidings apart from each other made the same job
+            //    28 pushes with a dead end in every sixth setting; the loop makes it 18, and the only dead end is
+            //    four carts in a square.
             Island("H_Yard", new Vector3(-6f, high, 124f), new Vector3(17f, 6f, 17f));
             CheckpointAt(new Vector3(-12f, high, 118.2f), 0f);
             var yardBridge = new PhaseBlock[3];
             for (int i = 0; i < 3; i++)
                 yardBridge[i] = Slab(new Vector3(-6f, high, 135f + 5f * i), bridgeZ, cyan, cyanGhost, false);
-            CartYardAt(new Vector3(-10f, high, 121.5f), 5, 3, new[] { 5, 6, 7, 8, 9, 2, 11, 13 }, new[] { 5, 6, 8, 9 }, new[] { 9, 8, 6, 5 },
+            var longYard = CartYardAt(new Vector3(-10f, high, 121.5f), 5, 3, new[] { 5, 6, 7, 8, 9, 11, 12, 13 }, new[] { 5, 6, 8, 9 }, new[] { 9, 8, 6, 5 },
                 new[] { new Color(1f, 0.25f, 0.2f), new Color(1f, 0.8f, 0.15f), new Color(0.25f, 0.5f, 1f), new Color(0.3f, 0.85f, 0.4f) },
                 yardBridge, new Vector3(0.6f, high, 119f));
-            Hint(new Vector3(-6f, high, 118.6f), 1.8f, "Four carts now, and three short sidings. Each cart to the plate of its own colour.");
+            Stuck(longYard, "The loop holds three carts. Which cart has furthest to go? Let it run first, while the others wait up there.");
+            Hint(new Vector3(-6f, high, 118.6f), 1.8f, "Four carts now, and a loop beside the line to pass them in. Each cart to the plate of its own colour.");
             Hint(new Vector3(0.6f, high, 119f), 1.7f, "Stuck? Spin (X or E) beside this wheel to send the carts back.");
             Bug(new Vector3(-12f, high, 129.6f), new Vector3(11f, 0f, 0f), true).speed = 2.2f;
             Cell(new Vector3(-12.4f, high + 1f, 130.4f));

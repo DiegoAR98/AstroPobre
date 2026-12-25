@@ -159,32 +159,47 @@ namespace TinkerTrek.Tests
             yield return Wait(0.05f);
         }
 
+        /// <summary>A setting of a yard as one number: the square of each cart.</summary>
+        static int Code(CartYard y, int[] carts)
+        {
+            int k = 0;
+            for (int i = carts.Length - 1; i >= 0; i--) k = k * y.width * y.depth + carts[i];
+            return k;
+        }
+
         /// <summary>
-        /// The fewest pushes (cart, x step, z step) that park every cart, by the rules of the yard: a cart rolls one
-        /// square onto free rail, and only if no cart stands on the square behind it, where the hero has to be.
+        /// The pushes (cart, x step, z step) open in a setting, each with the setting it leads to, by the rules of
+        /// the yard: a cart rolls one square onto free rail, and only if no cart stands on the square behind it,
+        /// where the hero has to be.
         /// </summary>
+        static IEnumerable<KeyValuePair<Vector3Int, int[]>> Pushes(CartYard y, int[] s)
+        {
+            bool Cart(int x, int z) => x >= 0 && z >= 0 && x < y.width && z < y.depth && System.Array.IndexOf(s, z * y.width + x) >= 0;
+            for (int i = 0; i < s.Length; i++)
+                foreach (var d in new[] { new Vector2Int(1, 0), new Vector2Int(-1, 0), new Vector2Int(0, 1), new Vector2Int(0, -1) })
+                {
+                    int x = s[i] % y.width, z = s[i] / y.width, tx = x + d.x, tz = z + d.y;
+                    if (tx < 0 || tz < 0 || tx >= y.width || tz >= y.depth || !y.rail[tz * y.width + tx]) continue;
+                    if (Cart(tx, tz) || Cart(x - d.x, z - d.y)) continue;
+                    var next = (int[])s.Clone();
+                    next[i] = tz * y.width + tx;
+                    yield return new KeyValuePair<Vector3Int, int[]>(new Vector3Int(i, d.x, d.y), next);
+                }
+        }
+
+        /// <summary>The fewest pushes (cart, x step, z step) that park every cart; null when there is no way.</summary>
         protected static List<Vector3Int> ShuntSolution(CartYard y)
         {
-            int squares = y.width * y.depth, n = y.cartCell.Length;
-            int Code(int[] c)
-            {
-                int k = 0;
-                for (int i = n - 1; i >= 0; i--) k = k * squares + c[i];
-                return k;
-            }
-            bool Cart(int[] c, int x, int z) => x >= 0 && z >= 0 && x < y.width && z < y.depth && System.Array.IndexOf(c, z * y.width + x) >= 0;
-
             var from = new Dictionary<int, KeyValuePair<int, Vector3Int>>();
             var todo = new Queue<int[]>();
             var start = (int[])y.cartCell.Clone();
-            int goal = Code(y.homeCell);
-            from[Code(start)] = new KeyValuePair<int, Vector3Int>(-1, default);
+            int goal = Code(y, y.homeCell);
+            from[Code(y, start)] = new KeyValuePair<int, Vector3Int>(-1, default);
             todo.Enqueue(start);
-            var steps = new[] { new Vector2Int(1, 0), new Vector2Int(-1, 0), new Vector2Int(0, 1), new Vector2Int(0, -1) };
             while (todo.Count > 0)
             {
                 int[] s = todo.Dequeue();
-                int code = Code(s);
+                int code = Code(y, s);
                 if (code == goal)
                 {
                     var pushes = new List<Vector3Int>();
@@ -192,20 +207,48 @@ namespace TinkerTrek.Tests
                     pushes.Reverse();
                     return pushes;
                 }
-                for (int i = 0; i < n; i++)
-                    foreach (var d in steps)
-                    {
-                        int x = s[i] % y.width, z = s[i] / y.width, tx = x + d.x, tz = z + d.y;
-                        if (tx < 0 || tz < 0 || tx >= y.width || tz >= y.depth || !y.rail[tz * y.width + tx]) continue;
-                        if (Cart(s, tx, tz) || Cart(s, x - d.x, z - d.y)) continue;
-                        var next = (int[])s.Clone();
-                        next[i] = tz * y.width + tx;
-                        if (from.ContainsKey(Code(next))) continue;
-                        from[Code(next)] = new KeyValuePair<int, Vector3Int>(code, new Vector3Int(i, d.x, d.y));
-                        todo.Enqueue(next);
-                    }
+                foreach (var push in Pushes(y, s))
+                {
+                    if (from.ContainsKey(Code(y, push.Value))) continue;
+                    from[Code(y, push.Value)] = new KeyValuePair<int, Vector3Int>(code, push.Key);
+                    todo.Enqueue(push.Value);
+                }
             }
             return null;
+        }
+
+        /// <summary>
+        /// Of the settings of a yard that pushing can bring about, the share with no way left to park every cart:
+        /// from those only the wheel helps.
+        /// </summary>
+        protected static float DeadEnds(CartYard y)
+        {
+            // Every setting there is, and for each the settings one push leads to it from
+            var cameFrom = new Dictionary<int, List<int>>();
+            var todo = new Queue<int[]>();
+            var start = (int[])y.cartCell.Clone();
+            cameFrom[Code(y, start)] = new List<int>();
+            todo.Enqueue(start);
+            while (todo.Count > 0)
+            {
+                int[] s = todo.Dequeue();
+                foreach (var push in Pushes(y, s))
+                {
+                    if (!cameFrom.TryGetValue(Code(y, push.Value), out var before))
+                    {
+                        cameFrom[Code(y, push.Value)] = before = new List<int>();
+                        todo.Enqueue(push.Value);
+                    }
+                    before.Add(Code(y, s));
+                }
+            }
+            // Back from the parked yard: whatever that reaches still has a way
+            var alive = new HashSet<int> { Code(y, y.homeCell) };
+            var back = new Queue<int>(alive);
+            while (back.Count > 0)
+                foreach (int before in cameFrom[back.Dequeue()])
+                    if (alive.Add(before)) back.Enqueue(before);
+            return 1f - alive.Count / (float)cameFrom.Count;
         }
 
         /// <summary>Walks into a cart from behind until it starts to roll, or for a second if it will not, then waits for it to stop.</summary>
