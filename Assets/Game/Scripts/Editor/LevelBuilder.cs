@@ -570,15 +570,18 @@ namespace TinkerTrek.EditorTools
             Wide(Label(hud.pause.transform, font, "Up / down: choose      Left / right: change      A or Space: select      Start, Esc or P: back", 32, TextAnchor.MiddleCenter, new Vector2(0.5f, 0f), new Vector2(0f, 90f), new Vector2(1800f, 60f), ink), TextAnchor.LowerCenter);
 
             // The playtest log: a page that covers the pause card, with a column for each thing it counts.
-            // The columns keep within 700 of the middle, so a window as narrow as 4:3 shows them all.
+            // The columns keep within 700 of the middle of their table, which the HUD shrinks to fit a narrower window.
             hud.log = Panel(hud.pause.transform, "Log", new Color(0.08f, 0.07f, 0.14f, 1f)).gameObject;
-            Label(hud.log.transform, font, "PUZZLE LOG", 80, TextAnchor.MiddleCenter, new Vector2(0.5f, 0.5f), new Vector2(0f, 350f), new Vector2(1600f, 110f), ink).color = new Color(1f, 0.8f, 0.35f);
-            hud.logTitle = Label(hud.log.transform, font, "", 46, TextAnchor.MiddleCenter, new Vector2(0.5f, 0.5f), new Vector2(0f, 262f), new Vector2(1600f, 70f), ink);
+            hud.logTable = (RectTransform)new GameObject("Table", typeof(RectTransform)).transform;
+            hud.logTable.SetParent(hud.log.transform, false);
+            hud.logTable.sizeDelta = new Vector2(Hud.LogWidth, 1080f);
+            Label(hud.logTable, font, "PUZZLE LOG", 80, TextAnchor.MiddleCenter, new Vector2(0.5f, 0.5f), new Vector2(0f, 350f), new Vector2(1400f, 110f), ink).color = new Color(1f, 0.8f, 0.35f);
+            hud.logTitle = Label(hud.logTable, font, "", 46, TextAnchor.MiddleCenter, new Vector2(0.5f, 0.5f), new Vector2(0f, 262f), new Vector2(1400f, 70f), ink);
             float[] columnX = { -640f, 40f, 230f, 420f, 600f };
             hud.logColumns = new Text[columnX.Length];
             for (int c = 0; c < columnX.Length; c++)
             {
-                var column = Label(hud.log.transform, font, "", 42, c == 0 ? TextAnchor.MiddleLeft : TextAnchor.MiddleCenter, new Vector2(0.5f, 0.5f), new Vector2(columnX[c], -40f), new Vector2(c == 0 ? 580f : 200f, 520f), ink);
+                var column = Label(hud.logTable, font, "", 42, c == 0 ? TextAnchor.MiddleLeft : TextAnchor.MiddleCenter, new Vector2(0.5f, 0.5f), new Vector2(columnX[c], -40f), new Vector2(c == 0 ? 580f : 200f, 520f), ink);
                 column.alignment = c == 0 ? TextAnchor.UpperLeft : TextAnchor.UpperCenter;
                 column.supportRichText = true;
                 column.verticalOverflow = VerticalWrapMode.Overflow;

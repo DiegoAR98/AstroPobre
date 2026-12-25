@@ -550,6 +550,10 @@ namespace TinkerTrek.Tests
             yield return Wait(1.2f);
             rust.Turn(0);
             rust.Turn(1);
+            // A window narrower than the table of the log: the page is 1000 wide
+            var scaler = gm.hud.log.GetComponentInParent<Canvas>().rootCanvas.GetComponent<UnityEngine.UI.CanvasScaler>();
+            scaler.uiScaleMode = UnityEngine.UI.CanvasScaler.ScaleMode.ConstantPixelSize;
+            scaler.scaleFactor = Screen.width / 1000f;
             yield return null;
 
             yield return OpenLog(gm);
@@ -560,6 +564,17 @@ namespace TinkerTrek.Tests
             Assert.AreEqual("2", LogColumn(gm, 2)[1], "and the plates turned there");
             Assert.AreEqual("0", LogColumn(gm, 2)[2], "nothing yet at the yard after it");
             string kept = PlayLog.Now();
+
+            // The whole table is on the page, however narrow the window
+            var page = (RectTransform)gm.hud.log.transform;
+            Assert.Less(page.rect.width, Hud.LogWidth, "the page is narrower than the table was laid out for");
+            var corners = new Vector3[4];
+            foreach (var column in gm.hud.logColumns)
+            {
+                column.rectTransform.GetWorldCorners(corners);
+                foreach (var corner in corners)
+                    Assert.IsTrue(page.rect.Contains(page.InverseTransformPoint(corner)), "a column of the log reaches past the page, which is " + page.rect.width + " wide");
+            }
 
             // Right turns to the log of the next level and left comes back; the button goes back to the menu
             yield return MenuSide(1);

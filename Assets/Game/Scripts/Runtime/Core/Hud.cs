@@ -20,6 +20,8 @@ namespace TinkerTrek
         public GameObject pause;
         public Text[] pauseLines;
         public GameObject log;      // the playtest log, a page over the pause card
+        public RectTransform logTable;
+        public const float LogWidth = 1440f; // the width the table of the log is laid out for
         public Text logTitle;
         public Text[] logColumns;   // puzzle, time, moves, resets, hint
 
@@ -141,6 +143,8 @@ namespace TinkerTrek
         {
             log.SetActive(text != null);
             if (text == null) return;
+            // The table is laid out for a window of 4:3 and wider: in a narrower one it shrinks to fit
+            logTable.localScale = Vector3.one * Mathf.Min(1f, ((RectTransform)log.transform).rect.width / LogWidth);
             string[] lines = text.Split('\n');
             logTitle.text = "<   " + (text.Length > 0 ? lines[0] : "Level " + level) + "   >";
             var columns = new System.Text.StringBuilder[logColumns.Length];
