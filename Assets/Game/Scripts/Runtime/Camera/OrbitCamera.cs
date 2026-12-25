@@ -30,6 +30,7 @@ namespace TinkerTrek
         public LayerMask collisionMask = ~0;
         public float lookoutTime = 0.9f;        // to rise over a board, and to come back down from it
         public float farthest = 26f;            // a lookout or a glance never stands further back than this
+        public float headroom = 2.8f;           // a hero higher than this over a board takes the lookout up with them: a full jump does not
         public float glanceIn = 0.45f, glanceHold = 1f, glanceOut = 0.6f, glancePitch = 38f;
 
         Vector3 pivot, pivotVel, ahead, aheadVel;
@@ -178,6 +179,9 @@ namespace TinkerTrek
                 float fit = distance;
                 for (int i = 0; i < 4; i++)
                     fit = Mathf.Max(fit, Need(middle, shown.Focus + new Vector3(i % 2 == 0 ? -shown.half.x : shown.half.x, 0f, i < 2 ? -shown.half.y : shown.half.y), tilt));
+                // A hero thrown high over the board takes the view up with them, a little faster than they climb, so
+                // that at the top of the throw there is room over their head
+                if (target != null) middle.y += Mathf.Max(0f, target.transform.position.y - shown.Focus.y - headroom) * 1.25f;
                 about = Vector3.Lerp(about, middle, over);
                 lead *= 1f - over;
                 wantDist = Mathf.Lerp(wantDist, Mathf.Min(fit, farthest), over);

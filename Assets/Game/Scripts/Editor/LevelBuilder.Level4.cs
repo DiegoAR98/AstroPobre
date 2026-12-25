@@ -236,6 +236,8 @@ namespace TinkerTrek.EditorTools
         /// <summary>
         /// Chimes wired together: a strike flips the chime and every chime wired to it, and all lit at once wakes
         /// <paramref name="opens"/>. <paramref name="lit"/> is how they start and <paramref name="wires"/> the pairs joined.
+        /// Leave a chime with one wire: it answers only to itself and its neighbour, which is where a player can
+        /// start to reason. A closed ring has no such place and can only be fiddled with.
         /// </summary>
         static ChimeRing ChimeRingAt(Vector3[] bells, bool[] lit, int[] wires, PhaseBlock[] opens)
         {
@@ -267,6 +269,14 @@ namespace TinkerTrek.EditorTools
                 Vector3 a = bells[wires[k]], b = bells[wires[k + 1]], d = (b - a).normalized;
                 Pipe(world, a + d * 0.7f + Vector3.up * 0.08f, b - d * 0.7f + Vector3.up * 0.08f, pipeDry, 0.28f);
             }
+            // The board the camera shows is the ground the chimes stand round, so every wire can be read
+            Vector3 low = bells[0], top = bells[0];
+            foreach (Vector3 b in bells)
+            {
+                low = Vector3.Min(low, b);
+                top = Vector3.Max(top, b);
+            }
+            Site(root, low - bells[0], top - bells[0], 1.2f, ring);
             return ring;
         }
 
@@ -377,14 +387,19 @@ namespace TinkerTrek.EditorTools
             Hint(new Vector3(5f, 0f, 56f), 1.6f, "Arcs leap between the coils in beats. Wait for the gap, or jump clean over.");
             Decor("storm_tree", new Vector3(-4.6f, 0f, 51f), 5f, 200f);
 
-            // 4. The first chimes: five in a ring, each wired to the next
+            // 4. The first chimes: five round a pad, four of them lit. The dark one hangs off a chime with three wires,
+            //    so lighting it darkens that one. The way out is the wire with a chime at its end: a strike at each
+            //    end of it leaves both as they were and flips the chime with three wires alone.
             Island("T_Chime", new Vector3(28f, 0f, 56f), new Vector3(14f, 6f, 14f));
             CheckpointAt(new Vector3(22.8f, 0f, 51.2f), 0f);
             var chimeBridge = new PhaseBlock[3];
             for (int i = 0; i < 3; i++)
                 chimeBridge[i] = Slab(new Vector3(28f, 0f, 65.5f + 5f * i), bridgeZ, cyan, cyanGhost, false);
-            ChimeRingAt(Circle(new Vector3(28f, 0f, 56f), 4.2f, 5, 54f), new[] { false, true, false, true, false },
-                new[] { 0, 1, 1, 2, 2, 3, 3, 4, 4, 0 }, chimeBridge);
+            var firstChimes = ChimeRingAt(Circle(new Vector3(28f, 0f, 56f), 4.2f, 5, 54f), new[] { true, true, true, true, false },
+                new[] { 0, 1, 0, 2, 0, 4, 2, 3 }, chimeBridge);
+            var firstSite = firstChimes.GetComponent<PuzzleSite>();
+            firstSite.stuckHint = "Strike two chimes that share a wire: both flip twice and stay as they were. Only what else is wired to them changes.";
+            firstSite.height = 9f; // the pad in the middle throws 7 m: the hero is still at the chimes up there, and the camera stays with the board
             Hint(new Vector3(24.2f, 0f, 53.2f), 2.2f, "Strike a chime (X or E) and it flips, lit or dark. So does every chime wired to it. Light all five.");
             Pad(new Vector3(28f, 0f, 56f), 7f);
             Cell(new Vector3(28f, 7.2f, 56f));
@@ -471,7 +486,9 @@ namespace TinkerTrek.EditorTools
             Decor("crystal_cluster", new Vector3(-6.4f, high, 143.6f), 1.8f, 30f);
             Decor("storm_lantern", new Vector3(-21.6f, high, 128.6f), 2.6f, 45f);
 
-            // 9. The last chimes: six round a sweeper, with one wire across the ring
+            // 9. The last chimes: six round a sweeper, in a ring with one wire missing, where the bridge leaves. The
+            //    two chimes at the gap have one wire each. Put right from one of them to the other, each by a strike
+            //    at the next, the chimes come out at the far end for only one of the two ways to begin.
             Island("T_Ring", new Vector3(17.5f, high, 136.1f), new Vector3(13f, 6f, 13f));
             CheckpointAt(new Vector3(12.6f, high, 131.6f), 90f);
             SweeperAt(new Vector3(17.5f, high, 136.1f), 3.2f, 105f, 2, 1.4f);
@@ -479,9 +496,10 @@ namespace TinkerTrek.EditorTools
             var ringBridge = new PhaseBlock[3];
             for (int i = 0; i < 3; i++)
                 ringBridge[i] = Slab(new Vector3(26.5f + 5f * i, high, 136.1f), bridgeX, cyan, cyanGhost, false);
-            ChimeRingAt(Circle(new Vector3(17.5f, high, 136.1f), 4.5f, 6, 30f), new[] { false, true, false, false, false, false },
-                new[] { 0, 1, 1, 2, 2, 3, 3, 4, 4, 5, 5, 0, 0, 2 }, ringBridge);
-            Hint(new Vector3(12.4f, high, 136.1f), 1.8f, "Six chimes, and one wire runs across the ring. Mind the arm as you go round.");
+            var lastChimes = ChimeRingAt(Circle(new Vector3(17.5f, high, 136.1f), 4.5f, 6, 30f), new[] { false, true, false, true, true, true },
+                new[] { 0, 1, 1, 2, 2, 3, 3, 4, 4, 5 }, ringBridge);
+            Stuck(lastChimes, "Start at one end of the broken ring and work along it: a chime you have passed is put right by striking the next one.");
+            Hint(new Vector3(12.4f, high, 136.1f), 1.8f, "Six chimes in a broken ring: the two at the gap have one wire each. Mind the arm as you go round.");
             GearLine(new Vector3(26.5f, high + 0.9f, 136.1f), new Vector3(5f, 0f, 0f), 3);
 
             // 10. The beacon

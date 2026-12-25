@@ -379,6 +379,102 @@ namespace TinkerTrek.Tests
             }
         }
 
+        /// <summary>
+        /// The marks of the chimes. A ring has a chime with one wire, the place to reason from; one set of strikes
+        /// lights them all; and neither player who does not think is often done within twice that many strikes: the
+        /// one who strikes whatever lights most, and the one who strikes any chime that is dark. The last chimes are
+        /// an exam and have the mark of the exam yards. The first five are where the rule is learnt, and three
+        /// strikes among five chimes are stumbled on more often than that: there the mark is one try in four.
+        /// A setting is a number: bit i says whether chime i is lit.
+        /// </summary>
+        [UnityTest]
+        public IEnumerator Chimes_HaveAnEnd_OneAnswer_AndAreNotSolvedByFiddling()
+        {
+            yield return null;
+            foreach (var ring in Object.FindObjectsByType<ChimeRing>())
+            {
+                string where = "the chimes at " + ring.transform.position;
+                int n = ring.bells.Length, all = (1 << n) - 1, start = 0;
+                var flips = new int[n];
+                var wired = new int[n];
+                for (int i = 0; i < n; i++)
+                {
+                    flips[i] = 1 << i;
+                    if (ring.lit[i]) start |= 1 << i;
+                }
+                for (int k = 0; k < ring.wires.Length; k += 2)
+                {
+                    flips[ring.wires[k]] |= 1 << ring.wires[k + 1];
+                    flips[ring.wires[k + 1]] |= 1 << ring.wires[k];
+                    wired[ring.wires[k]]++;
+                    wired[ring.wires[k + 1]]++;
+                }
+                Assert.GreaterOrEqual(System.Array.IndexOf(wired, 1), 0, where + " have a chime with one wire");
+
+                int answers = 0;
+                for (int strikes = 0; strikes <= all; strikes++)
+                {
+                    int s = start;
+                    for (int i = 0; i < n; i++)
+                        if ((strikes & (1 << i)) != 0) s ^= flips[i];
+                    if (s == all) answers++;
+                }
+                Assert.AreEqual(1, answers, "sets of strikes that light " + where);
+
+                var progress = new int[all + 1];
+                var done = new bool[all + 1];
+                for (int s = 0; s <= all; s++)
+                {
+                    for (int i = 0; i < n; i++) progress[s] += (s >> i) & 1;
+                    done[s] = s == all;
+                }
+                int best = Solution(ring).Count;
+                float mark = n == 5 ? 0.25f : 0.15f;
+                Assert.Less(Fiddled(start, n, (s, i) => s ^ flips[i], progress, done, best), mark,
+                    "a player who strikes whatever lights most is done with " + where + " within " + 2 * best + " strikes this often");
+
+                var chance = new System.Random(2);
+                int won = 0;
+                for (int t = 0; t < 300; t++)
+                {
+                    int s = start;
+                    for (int made = 0; made < 2 * best && s != all; made++)
+                    {
+                        int pick = chance.Next(n - progress[s]);
+                        for (int i = 0; i < n; i++)
+                            if (((s >> i) & 1) == 0 && pick-- == 0) { s ^= flips[i]; break; }
+                    }
+                    if (s == all) won++;
+                }
+                Assert.Less(won / 300f, mark, "a player who strikes any dark chime is done with " + where + " within " + 2 * best + " strikes this often");
+            }
+        }
+
+        [UnityTest]
+        public IEnumerator Lookout_GoesUpWithAHeroThrownHighOverItsBoard()
+        {
+            // The pad in the middle of the first chimes throws the hero 7 m over a board the camera looks down on
+            PuzzleSite site = null;
+            foreach (var r in Object.FindObjectsByType<ChimeRing>())
+                if (r.bells.Length == 5) site = r.GetComponent<PuzzleSite>();
+            var gm = Started(Footing(site));
+            var lens = gm.cam.GetComponent<Camera>();
+            for (int i = 0; i < 600 && gm.cam.Rise < 1f; i++) yield return null;
+            yield return Wait(1f);
+            gm.player.Teleport(site.Focus + Vector3.up * 0.8f, Quaternion.identity);
+            float highest = 0f, top = 0f;
+            for (int i = 0; i < 240; i++)
+            {
+                yield return null;
+                Vector3 hero = gm.player.transform.position;
+                highest = Mathf.Max(highest, hero.y - site.Focus.y);
+                top = Mathf.Max(top, lens.WorldToViewportPoint(hero + Vector3.up * 0.6f).y);
+                Assert.AreEqual(1f, gm.cam.Rise, "the camera stays over the board while the hero is in the air above it");
+            }
+            Assert.Greater(highest, 6f, "the pad throws the hero high over the chimes");
+            Assert.Less(top, 0.97f, "and they never leave the top of the picture");
+        }
+
         [UnityTest]
         public IEnumerator Chime_UnderASpin_FlipsItself_AndTheChimesWiredToIt()
         {
@@ -392,7 +488,7 @@ namespace TinkerTrek.Tests
             var gm = Started(ring.bells[0].position + (ring.bells[0].position - centre).normalized * 1.1f + Vector3.up * 0.1f);
             yield return Wait(0.3f);
             yield return Spin(gm);
-            CollectionAssert.AreEqual(new[] { !before[0], !before[1], before[2], before[3], !before[4] }, ring.lit, "chime 0 is wired to chimes 1 and 4");
+            CollectionAssert.AreEqual(new[] { !before[0], !before[1], !before[2], before[3], !before[4] }, ring.lit, "chime 0 is wired to chimes 1, 2 and 4");
         }
 
         // ---- Arcs and the storm ring ----
