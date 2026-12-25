@@ -379,7 +379,7 @@ namespace TinkerTrek.EditorTools
             return root;
         }
 
-        /// <summary>One boiler behind these vents: they blow all the time, harder the fewer are open. Three lamps by each show how hard.</summary>
+        /// <summary>One boiler behind these vents: they blow all the time, harder the fewer are open. The lamps by each show how hard, one for each step.</summary>
         static void BoilerAt(SteamVent[] vents, float[] limit, float[] heights = null)
         {
             var go = new GameObject("Boiler");
@@ -390,18 +390,19 @@ namespace TinkerTrek.EditorTools
             boiler.limit = limit;
             boiler.lampOn = Lit("PressureLamp", new Color(0.2f, 0.8f, 0.9f), 0.8f, 0f, new Color(0.15f, 0.85f, 1f) * 1.3f);
             boiler.lampOff = dark;
-            boiler.lamps = new Renderer[vents.Length * 3];
+            int each = boiler.heights.Length;
+            boiler.lamps = new Renderer[vents.Length * each];
             for (int i = 0; i < vents.Length; i++)
             {
                 vents[i].period = vents[i].onSeconds = 1f;
-                // A gauge by the vent: a dark bar with three lamps, more of them lit the harder it blows
-                if (Model("catwalk", "Gauge", vents[i].transform, new Vector3(0f, 0f, -1.3f), new Vector3(1.4f, 0.1f, 0.5f)) == null)
+                // A gauge by the vent: a dark bar with a row of lamps, more of them lit the harder it blows
+                if (Model("catwalk", "Gauge", vents[i].transform, new Vector3(0f, 0f, -1.3f), new Vector3(0.42f * each + 0.14f, 0.1f, 0.5f)) == null)
                     Prim(PrimitiveType.Cube, "Gauge", vents[i].transform, new Vector3(0f, 0.06f, -1.3f), new Vector3(1.3f, 0.12f, 0.36f), iron, false);
-                for (int k = 0; k < 3; k++)
+                for (int k = 0; k < each; k++)
                 {
-                    var at = new Vector3((k - 1) * 0.42f, 0.08f, -1.3f);
+                    var at = new Vector3((k - (each - 1) * 0.5f) * 0.42f, 0.08f, -1.3f);
                     var lamp = Model("bell", "Lamp", vents[i].transform, at, new Vector3(0f, 0.42f, 0f), 0f, dark);
-                    boiler.lamps[i * 3 + k] = lamp != null ? lamp.GetComponentInChildren<Renderer>()
+                    boiler.lamps[i * each + k] = lamp != null ? lamp.GetComponentInChildren<Renderer>()
                         : Prim(PrimitiveType.Sphere, "Lamp", vents[i].transform, at + Vector3.up * 0.06f, Vector3.one * 0.24f, dark, false).GetComponent<Renderer>();
                 }
             }
