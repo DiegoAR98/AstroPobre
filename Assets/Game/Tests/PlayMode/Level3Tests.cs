@@ -280,6 +280,51 @@ namespace TinkerTrek.Tests
         }
 
         [UnityTest]
+        public IEnumerator BoilerCell_IsOutOfReach_WhileTwoVentsBlow()
+        {
+            var gm = Started(VentA + Vector3.up * 0.1f);
+            yield return Shut(VentC, VentD);
+            float top = 0f;
+            yield return Highest(gm, VentA, Vector2.zero, 6f, t => top = t);
+            Assert.Greater(top, VentA.y + 6f, "the west vent did throw the hero");
+            Assert.AreEqual(0, gm.Cells, "but not near enough to the cell above it");
+        }
+
+        [UnityTest]
+        public IEnumerator BoilerCell_IsTaken_FromTheWestVentAlone()
+        {
+            var gm = Started(VentA + Vector3.up * 0.1f);
+            yield return Shut(VentB, VentC, VentD);
+            for (int i = 0; i < 600 && gm.Cells == 0; i++) yield return null;
+            Assert.AreEqual(1, gm.Cells);
+        }
+
+        [UnityTest]
+        public IEnumerator Boiler_Lamps_ShowEveryStepOfThePressure()
+        {
+            Started(VentD + new Vector3(0f, 0.1f, -2f));
+            var boiler = Object.FindAnyObjectByType<Boiler>();
+            int a = System.Array.IndexOf(boiler.vents, Near<SteamVent>(VentA)), each = boiler.lamps.Length / boiler.vents.Length;
+            int Lit()
+            {
+                int n = 0;
+                for (int k = 0; k < each; k++)
+                    if (boiler.lamps[a * each + k].sharedMaterial == boiler.lampOn) n++;
+                return n;
+            }
+            yield return Wait(0.1f);
+            Assert.AreEqual(1, Lit(), "all four open");
+            yield return Shut(VentD);
+            Assert.AreEqual(2, Lit(), "three open");
+            yield return Shut(VentC);
+            Assert.AreEqual(3, Lit(), "two open");
+            yield return Shut(VentB);
+            Assert.AreEqual(4, Lit(), "alone");
+            yield return Shut(VentA);
+            Assert.AreEqual(0, Lit(), "shut");
+        }
+
+        [UnityTest]
         public IEnumerator LedgeValves_ShutTheEastAndSouthVents_WithASpinBesideThem()
         {
             var gm = Started(new Vector3(27f, LowLedge + 0.1f, 103.2f));
@@ -376,6 +421,8 @@ namespace TinkerTrek.Tests
                     // Steer to the platform as it moves, with the hover on the way down
                     Vector3 d = platform.transform.position - gm.player.transform.position;
                     frame.move = new Vector2(Mathf.Clamp(d.x, -1f, 1f), Mathf.Clamp(d.z, -1f, 1f));
+                    gm.cam.yaw = 0f; // the camera turns to follow the hero; held north, the stick keeps pointing along the world's axes
+                    gm.cam.SnapTo();
                     frame.jumpDown = !hovered && gm.player.Velocity.y < 0f;
                     hovered |= frame.jumpDown;
                     yield return null;
