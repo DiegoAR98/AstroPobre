@@ -40,6 +40,37 @@ namespace TinkerTrek
             return Mathf.Lerp(t.hoverStartVy, t.hoverEndVy, k);
         }
 
+        /// <summary>
+        /// One step of a damped spring toward <paramref name="goal"/>, exact for any step, so a swing looks the same at
+        /// every frame rate. It swings <paramref name="hz"/> times a second; with <paramref name="damping"/> 0 it never
+        /// settles, toward 1 it comes back without passing the goal.
+        /// </summary>
+        public static void Spring(ref float at, ref float speed, float goal, float hz, float damping, float dt)
+        {
+            float w = 2f * Mathf.PI * hz, z = Mathf.Clamp(damping, 0f, 0.99f);
+            float wd = w * Mathf.Sqrt(1f - z * z);
+            float a = at - goal, b = (speed + z * w * a) / wd;
+            float e = Mathf.Exp(-z * w * dt), c = Mathf.Cos(wd * dt), s = Mathf.Sin(wd * dt);
+            at = goal + e * (a * c + b * s);
+            speed = e * ((b * wd - z * w * a) * c - (a * wd + z * w * b) * s);
+        }
+
+        /// <summary>
+        /// A skid: on the way one way at speed, the stick thrown back the other. It lasts until the feet have stopped
+        /// going the old way. It is a look only: the motor turns the hero round the same with it or without.
+        /// </summary>
+        public static bool Skids(Vector3 velocity, Vector3 input, bool skidding, MoveTuning t)
+        {
+            if (input.sqrMagnitude < 0.01f || Vector3.Dot(velocity, input) >= 0f) return false;
+            return skidding || (velocity.magnitude >= t.runSpeed * t.skidSpeedShare && Vector3.Angle(velocity, input) >= t.skidAngle);
+        }
+
+        /// <summary>
+        /// Share of the run's stride the legs take at this share of the run speed. Steps shorten and slow together,
+        /// each by the square root, so the feet keep to the ground covered at a walk as they do at a run.
+        /// </summary>
+        public static float Stride(float speed01) => Mathf.Sqrt(Mathf.Clamp01(speed01));
+
         /// <summary>Stick direction on the ground plane, relative to the camera's yaw.</summary>
         public static Vector3 CameraRelative(Vector2 stick, float cameraYawDegrees)
         {

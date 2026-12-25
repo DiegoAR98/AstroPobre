@@ -3,8 +3,9 @@ using UnityEngine;
 namespace TinkerTrek
 {
     /// <summary>
-    /// Everything that makes the motion read: squash and stretch, lean into the run and the turn,
-    /// a step cycle for feet and hands, the propeller, dust, sound, rumble and shake.
+    /// Everything that makes the motion read: squash and stretch, the sway of the body over the feet
+    /// (<see cref="BodySway"/>) laid through the skeleton, a skid, the pace of the legs, a step cycle for
+    /// feet and hands, the propeller, dust, sound, rumble and shake.
     /// It only reads the motor; it never changes how the hero moves.
     /// </summary>
     [DefaultExecutionOrder(10)]
@@ -20,14 +21,20 @@ namespace TinkerTrek
         // Spring for squash and stretch (1 = rest)
         float stretch = 1f, stretchVel;
         float stepPhase, propSpeed, spinAngle;
-        Vector3 lean;
-        Vector3 lastVel;
+        readonly BodySway sway = new BodySway();
+        Vector3 lastAt;
+        float run; // how far the legs are into the run, 0 to 1
         Vector3 footL0, footR0, handL0, handR0, body0, head0;
         float stepDustTimer;
         Renderer[] bodyRenderers;
         bool shown = true;
 
-        static readonly int SpeedId = Animator.StringToHash("Speed");
+        /// <summary>The lean of the body and of the head over the feet.</summary>
+        public BodySway Sway => sway;
+        /// <summary>Thrown back against the run, the feet scraping.</summary>
+        public bool Skidding { get; private set; }
+
+        static readonly int RateId = Animator.StringToHash("Rate");
         static readonly int GroundedId = Animator.StringToHash("Grounded");
         static readonly int VSpeedId = Animator.StringToHash("VSpeed");
         static readonly int HoverId = Animator.StringToHash("Hover");
@@ -49,6 +56,7 @@ namespace TinkerTrek
             }
             if (rig != null)
                 bodyRenderers = System.Array.FindAll(rig.root.GetComponentsInChildren<Renderer>(), r => !(r is ParticleSystemRenderer));
+            lastAt = motor.transform.position;
             motor.Jumped += () => { Kick(1.15f, 6f); Puff(6); Sfx.Play(Sfx.Jump); };
             motor.Bounced += () => { Kick(1.2f, 7f); Sfx.Play(Sfx.Stomp); };
             motor.Landed += OnLanded;
@@ -84,12 +92,17 @@ namespace TinkerTrek
         {
             if (motor == null || rig == null) return;
             float dt = Mathf.Min(Time.deltaTime, 1f / 30f);
-            if (dt <= 0f) return;
+            if (dt <= 0f)
+            {
+                Lean(); // paused: nothing moves, but the Animator has posed the bones again
+                return;
+            }
 
             Vector3 v = motor.Velocity;
             Vector3 flat = new Vector3(v.x, 0f, v.z);
             float speed = flat.magnitude;
-            float speed01 = Mathf.Clamp01(speed / motor.tuning.runSpeed);
+            var t = motor.tuning;
+            float speed01 = Mathf.Clamp01(speed / t.runSpeed);
 
             // Squash and stretch: damped spring back to 1, volume kept by widening as it shortens
             float accel = (1f - stretch) * 420f - stretchVel * 22f;
@@ -100,17 +113,26 @@ namespace TinkerTrek
             float sxz = 1f / Mathf.Sqrt(sy);
             rig.root.localScale = new Vector3(sxz, sy, sxz);
 
-            // Lean: forward with speed, sideways into the turn
-            Vector3 acc = (flat - lastVel) / dt;
-            lastVel = flat;
-            Vector3 localAcc = motor.transform.InverseTransformDirection(acc);
-            Vector3 wantLean = new Vector3(5f * speed01 + Mathf.Clamp(localAcc.z * 0.25f, -8f, 10f), 0f, Mathf.Clamp(-localAcc.x * 0.35f, -12f, 12f));
-            if (motor.Hovering) wantLean.x += 10f;
-            lean = Vector3.Lerp(lean, wantLean, 1f - Mathf.Exp(-12f * dt));
+            // The body sways over the feet. It answers what the feet really did, so a wall, a belt or a platform counts
+            Vector3 moved = motor.transform.position - lastAt;
+            lastAt = motor.transform.position;
+            moved.y = 0f;
+            sway.Step(moved / dt, motor.transform.forward, t.runLean * speed01 + (motor.Hovering ? t.hoverLean : 0f), t, dt);
 
             // Spin attack whirls the whole body
             spinAngle = motor.Spinning ? spinAngle + 1400f * dt : 0f;
-            rig.root.localRotation = Quaternion.Euler(lean.x, spinAngle, lean.z);
+            Lean();
+
+            // A skid: thrown back against the run, the feet plant and scrape until they have stopped going the old way
+            bool skid = motor.Grounded && MoveMath.Skids(flat, motor.MoveInput, Skidding, t);
+            if (skid && !Skidding)
+            {
+                Sfx.Play(Sfx.Skid, 0.6f);
+                PlayerInput.Rumble(0.15f, 0.25f, 0.12f);
+                Puff(5);
+                stepDustTimer = 0f;
+            }
+            Skidding = skid;
 
             // Propeller: idles, races while hovering
             float wantProp = motor.Hovering ? 2600f : motor.Grounded ? 120f + 300f * speed01 : 700f;
@@ -128,7 +150,12 @@ namespace TinkerTrek
 
             if (animator != null)
             {
-                animator.SetFloat(SpeedId, speed01, 0.08f, dt);
+                // The legs: the run is laid over the pose as far as the hero is moving, and its pace follows too.
+                // In a skid, in the air and after the win the legs are still.
+                float stride = motor.Grounded && !Skidding && (gm == null || !gm.Won) ? MoveMath.Stride(speed01) : 0f;
+                run = Mathf.Lerp(run, stride, 1f - Mathf.Exp(-dt / 0.08f));
+                animator.SetLayerWeight(1, run);
+                animator.SetFloat(RateId, t.stepRate * stride);
                 animator.SetBool(GroundedId, motor.Grounded);
                 animator.SetFloat(VSpeedId, v.y);
                 animator.SetBool(HoverId, motor.Hovering);
@@ -143,13 +170,40 @@ namespace TinkerTrek
 
             if (rig.footL != null) StepCycle(dt, speed, speed01, v.y);
 
-            // Footstep dust at a run
-            if (motor.Grounded && speed01 > 0.7f)
+            // Footstep dust at a run, a trail of it in a skid
+            if (motor.Grounded && (speed01 > 0.7f || Skidding))
             {
                 stepDustTimer -= dt;
-                if (stepDustTimer <= 0f) { Puff(1); stepDustTimer = 0.16f; }
+                if (stepDustTimer <= 0f) { Puff(Skidding ? 2 : 1); stepDustTimer = Skidding ? 0.04f : 0.16f; }
             }
         }
+
+        /// <summary>
+        /// Lays the sway through the skeleton: the whole body takes a share of the lean about its feet and the spine
+        /// bends for the rest; the head tips after it, and the arms swing against it. The Animator poses the bones
+        /// afresh every frame, also while time stands still, so they are leaned every frame too.
+        /// </summary>
+        void Lean()
+        {
+            var t = motor.tuning;
+            bool boned = rig.spine != null && rig.spine.Length > 0;
+            rig.root.rotation = Tilt(sway.Body * (boned ? t.feetShare : 1f)) * motor.transform.rotation * Quaternion.Euler(0f, spinAngle, 0f);
+            if (boned)
+            {
+                Quaternion bend = Tilt(sway.Body * ((1f - t.feetShare) / rig.spine.Length));
+                foreach (var bone in rig.spine) bone.rotation = bend * bone.rotation;
+            }
+            if (rig.neck) rig.neck.rotation = Tilt(Vector3.ClampMagnitude(sway.Head - sway.Body, t.headLeanMax)) * rig.neck.rotation;
+            if (rig.armL && rig.armR)
+            {
+                Quaternion trail = Tilt(sway.Head * -t.armTrail);
+                rig.armL.rotation = trail * rig.armL.rotation;
+                rig.armR.rotation = trail * rig.armR.rotation;
+            }
+        }
+
+        /// <summary>The turn that tips the top of something the way <paramref name="lean"/> points, by its length in degrees.</summary>
+        static Quaternion Tilt(Vector3 lean) => Quaternion.AngleAxis(lean.magnitude, Vector3.Cross(Vector3.up, lean));
 
         void StepCycle(float dt, float speed, float speed01, float vy)
         {

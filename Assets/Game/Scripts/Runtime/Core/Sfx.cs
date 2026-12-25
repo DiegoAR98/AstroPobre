@@ -5,7 +5,7 @@ namespace TinkerTrek
     /// <summary>Sound effects and music from Resources/Audio; an effect whose file is missing is synthesised instead.</summary>
     public static class Sfx
     {
-        public static AudioClip Jump, Land, Hover, Spin, Stomp, Gear, Cell, Hurt, Win, Checkpoint, Solve;
+        public static AudioClip Jump, Land, Hover, Spin, Stomp, Gear, Cell, Hurt, Win, Checkpoint, Solve, Skid;
         /// <summary>
         /// For a bell lock with a board: the note of each bell, and what the board answers a round with, by the
         /// lamps it lights: that many quick notes, or one low note for none.
@@ -58,6 +58,7 @@ namespace TinkerTrek
             Checkpoint = Load("sfx_checkpoint") ?? Chime("checkpoint", 0.35f, 520f, 780f, 0.35f);
             Win = Load("sfx_win") ?? Chime("win", 1.2f, 523f, 784f, 0.45f);
             Solve = Load("sfx_solve") ?? Notes("solve", 0.11f, 0.7f, 0.125f, 784f, 1046.5f, 1318.5f, 1568f);
+            Skid = Load("sfx_skid") ?? Noise("skid", 0.3f, 0.15f, 0.5f, 0f);
             float[] bellNotes = { 523.25f, 659.25f, 784f, 1046.5f, 1318.5f }, countNotes = { 880f, 987.8f, 1108.7f, 1174.7f };
             Bells = new AudioClip[bellNotes.Length];
             Counts = new AudioClip[countNotes.Length + 1];
@@ -155,14 +156,15 @@ namespace TinkerTrek
             return clip;
         }
 
-        static AudioClip Noise(string name, float seconds, float gain)
+        /// <summary>A burst of noise: dull with a low thump under it for a landing, bright and bare for a scrape.</summary>
+        static AudioClip Noise(string name, float seconds, float gain, float bright = 0.12f, float thump = 0.6f)
         {
             var rng = new System.Random(7);
             float low = 0f;
             return Make(name, seconds, (t, k) =>
             {
-                low = Mathf.Lerp(low, (float)rng.NextDouble() * 2f - 1f, 0.12f);
-                return (low * 2.5f + Mathf.Sin(t * 90f * Mathf.PI * 2f) * 0.6f) * gain;
+                low = Mathf.Lerp(low, (float)rng.NextDouble() * 2f - 1f, bright);
+                return (low * 2.5f + Mathf.Sin(t * 90f * Mathf.PI * 2f) * thump) * gain;
             });
         }
     }

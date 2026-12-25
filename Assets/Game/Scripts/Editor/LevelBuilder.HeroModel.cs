@@ -1,4 +1,5 @@
 using System.IO;
+using System.Linq;
 using UnityEditor;
 using UnityEditor.Animations;
 using UnityEngine;
@@ -8,7 +9,7 @@ namespace TinkerTrek.EditorTools
     /// <summary>
     /// Uses the rigged Meshy hero when its files are in Assets/Game/Art/Hero, otherwise the builder
     /// falls back to the hero made of primitives. Sets up the importers, the material and the
-    /// Animator controller: idle to run by speed, a jump clip scrubbed by vertical speed in the air
+    /// Animator controller: the idle with the run on a layer over it, a jump clip scrubbed by vertical speed in the air
     /// (a held stride pose when that clip is missing), and a celebration on the win.
     /// </summary>
     public static partial class LevelBuilder
@@ -60,6 +61,12 @@ namespace TinkerTrek.EditorTools
             animator.applyRootMotion = false;
             animator.cullingMode = AnimatorCullingMode.AlwaysAnimate;
 
+            // The bones that take the body's lean: the spine from the hips up, the neck, the upper arms
+            rig.spine = Bones(model, "Spine02", "Spine01", "Spine");
+            rig.neck = Bones(model, "neck").FirstOrDefault();
+            rig.armL = Bones(model, "LeftArm").FirstOrDefault();
+            rig.armR = Bones(model, "RightArm").FirstOrDefault();
+
             // The cap's propeller is part of the mesh and cannot turn, so a blurred disc turns just above it
             Bounds b = BoundsOf(model);
             Transform head = null;
@@ -80,6 +87,13 @@ namespace TinkerTrek.EditorTools
             dr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
             rig.propeller = prop;
             return rig;
+        }
+
+        /// <summary>The bones of these names that the model has, in the order asked.</summary>
+        static Transform[] Bones(GameObject model, params string[] names)
+        {
+            var all = model.GetComponentsInChildren<Transform>();
+            return names.Select(n => System.Array.Find(all, t => t.name == n)).Where(t => t != null).ToArray();
         }
 
         static AnimationClip ConfigureModel(string path, bool loop)
@@ -111,7 +125,7 @@ namespace TinkerTrek.EditorTools
             string path = Gen + "/Hero.controller";
             AssetDatabase.DeleteAsset(path);
             var ctrl = AnimatorController.CreateAnimatorControllerAtPath(path);
-            ctrl.AddParameter("Speed", AnimatorControllerParameterType.Float);
+            ctrl.AddParameter("Rate", AnimatorControllerParameterType.Float);
             ctrl.AddParameter("VSpeed", AnimatorControllerParameterType.Float);
             ctrl.AddParameter("Grounded", AnimatorControllerParameterType.Bool);
             ctrl.AddParameter("Hover", AnimatorControllerParameterType.Bool);
@@ -122,15 +136,20 @@ namespace TinkerTrek.EditorTools
             ctrl.parameters[2].defaultBool = true;
 
             var sm = ctrl.layers[0].stateMachine;
-            var ground = ctrl.CreateBlendTreeInController("Ground", out BlendTree tree, 0);
-            tree.blendParameter = "Speed";
-            tree.useAutomaticThresholds = false;
-            tree.AddChild(idle, 0f);
-            tree.AddChild(run, 1f);
-            var children = tree.children;
-            children[1].timeScale = 1.25f; // a small robot takes quick steps
-            tree.children = children;
+            var ground = sm.AddState("Ground");
+            ground.motion = idle;
             sm.defaultState = ground;
+
+            // The run is a layer of its own, laid over this one by PlayerVisuals as far as the hero is moving, at a pace
+            // it sets too. Blended with the idle in one tree, the idle's four seconds stretch a walk into slow motion.
+            ctrl.AddLayer("Run");
+            var layers = ctrl.layers;
+            layers[1].defaultWeight = 0f;
+            ctrl.layers = layers;
+            var stride = layers[1].stateMachine.AddState("Run");
+            stride.motion = run;
+            stride.speedParameter = "Rate";
+            stride.speedParameterActive = true;
 
             // In the air: the run clip held at mid-stride, a leaping pose
             var air = sm.AddState("Air");

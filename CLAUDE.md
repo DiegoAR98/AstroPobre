@@ -66,7 +66,17 @@ Durable notes live in the Obsidian vault page `AstroPobre.md`.
   last heart returns to the checkpoint; Start pauses (resume, restart, music and sound volume, the puzzle log; the volumes
   are kept in PlayerPrefs with the best time).
 - Movement numbers are all in `MoveTuning.cs`; rules with no scene access are in `MoveMath.cs`;
-  `PlayerMotor.cs` is the kinematic motor; `PlayerVisuals.cs` only reads the motor (squash, lean, dust, sound).
+  `PlayerMotor.cs` is the kinematic motor; `PlayerVisuals.cs` only reads the motor (squash, sway, skid, dust, sound).
+- **The body is a weight on a spring** (`BodySway.cs`, numbers under "Body" in `MoveTuning.cs`). It is a look only: the
+  motor never reads it. It answers what the feet really did, their move over the world each frame, so a wall, a belt
+  or a platform counts: it hangs back when they gain speed, rocks on when they stop, and swings back over them with
+  one pass; a turn that is held is leaned into after `bankTime`. `PlayerVisuals.Lean` lays it through the skeleton
+  once the Animator has posed it (`HeroRig.spine`, `neck`, `armL`, `armR`): a share about the feet, the rest along the
+  spine, the head later and further, the arms against it. The Animator poses the bones again every frame, also at
+  `timeScale` 0, so `Lean` runs every frame, paused or not. A skid (`MoveMath.Skids`) is dust, a scrape and planted
+  feet while the stick is thrown back at a run. The run clip is a layer over the idle (`Hero.controller`, layer 1):
+  its weight and its speed are both `MoveMath.Stride` of the ground speed, so a walk takes shorter, slower steps
+  (in one blend tree the idle's four seconds stretched a walk into slow motion).
 - The hero model, rig and clips come from Meshy (`Assets/Game/Art/Hero`, sources and task ids in
   `SourceArt/Meshy/README.md`). If those files are missing the builder falls back to a hero made of primitives.
 - Scenery, pickups and the enemy are Meshy models in `Assets/Game/Art/Props` (`<name>.fbx` and

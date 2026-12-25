@@ -11,6 +11,9 @@ namespace TinkerTrek
         public Transform root;        // squash, stretch and lean are applied here; pivot at the feet
         public Transform body, head, propeller, footL, footR, handL, handR;
         public Renderer lens;
+        /// <summary>Bones of a rigged model that take the body's lean: the spine from the hips up, the neck, the upper arms. The hero of primitives has none.</summary>
+        public Transform[] spine;
+        public Transform neck, armL, armR;
 
         public static HeroRig Build(Transform parent, Material copper, Material teal, Material lensMat, Material dark)
         {

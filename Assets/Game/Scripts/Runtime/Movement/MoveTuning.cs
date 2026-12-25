@@ -56,6 +56,26 @@ namespace TinkerTrek
         public float stepOffset = 0.25f;
         public float snapDistance = 0.3f;
 
+        // Body: how the hero looks under a push. None of these change where the hero goes.
+        public float bodyHang = 0.32f;       // degrees the body hangs back for each m/s² the feet gain
+        public float bodySpring = 2.6f;      // swings a second on its way back over the feet
+        public float bodyDamping = 0.45f;    // 0 swings for ever, toward 1 it comes back without passing
+        public float bodyLeanMax = 15f;      // degrees the body is asked to lean at most (a hover at a full run asks for this much); a swing carries it a little past
+        public float bodyPushMax = 40f;      // m/s²: a harder jolt, as a landing on a moving platform, counts as this
+        public float runLean = 5f;           // degrees forward at a full run
+        public float hoverLean = 10f;        // and more under the propeller
+        public float bankLean = 0.35f;       // degrees into a turn for each m/s² it pulls sideways...
+        public float bankTime = 0.25f;       // ...once it has lasted about this long: a side step is over before the body leans in
+        public float feetShare = 0.4f;       // share of a lean the whole body takes about its feet; the spine bends for the rest
+        public float headHang = 0.42f;       // the head and cap hang further than the body...
+        public float headSpring = 1.9f;      // ...and swing slower, so they come last
+        public float headDamping = 0.45f;
+        public float headLeanMax = 10f;      // degrees the head tips from the body at most
+        public float armTrail = 1.2f;        // the arms swing against the lean, as weights hung from the shoulders: degrees for each degree
+        public float skidAngle = 120f;       // the stick thrown this far round from the run makes a skid...
+        public float skidSpeedShare = 0.5f;  // ...at this share of the run speed or more
+        public float stepRate = 1.25f;       // speed of the run clip at a full run: a small robot takes quick steps
+
         public float Gravity => 2f * jumpHeight / (timeToApex * timeToApex);
         public float JumpSpeed => 2f * jumpHeight / timeToApex;
         public float GroundAccel => runSpeed / accelTime;
