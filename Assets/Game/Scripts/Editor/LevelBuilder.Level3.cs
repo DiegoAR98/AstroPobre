@@ -264,8 +264,12 @@ namespace TinkerTrek.EditorTools
             var bellBridge = new PhaseBlock[3];
             for (int i = 0; i < 3; i++)
                 bellBridge[i] = Slab(new Vector3(3f + 5f * i, high, 154f), bridgeX, yellow, yellowGhost, false);
-            BellLockAt(new[] { new Vector3(-2f, high, 158.2f), new Vector3(-10.4f, high, 152f), new Vector3(-2.2f, high, 149.8f), new Vector3(-9.8f, high, 158.4f) }, bellBridge);
-            Hint(new Vector3(-6f, high, 149.2f), 1.8f, "Four bells: fewest dots first. Mind the arm as you go round.");
+            // The board again, with four bells: twenty-four orders, which a player who reads the board works out in
+            // four rounds as a rule and six at most. The order crosses the arm's circle, and ends at the bell by the bridge
+            var lastBells = BellLockAt(new[] { new Vector3(-9.8f, high, 158.4f), new Vector3(-2.2f, high, 149.8f), new Vector3(-10.4f, high, 152f), new Vector3(-2f, high, 158.2f) }, bellBridge,
+                new Vector3(-6f, high, 159f));
+            Stuck(lastBells, "Change the turns of two bells only, and ring again. If the lamps go up or down by two, you know about both.");
+            Hint(new Vector3(-6f, high, 149.2f), 1.8f, "Four bells and no dots: ring them all, read the lamps, and work out the order. Mind the arm as you go round.");
             GearLine(new Vector3(3f, high + 0.9f, 154f), new Vector3(5f, 0f, 0f), 3);
 
             // 11. The great yard: sixteen plates, four rusted, two pairs of twins and a cracked pipe to keep dry. Its vent

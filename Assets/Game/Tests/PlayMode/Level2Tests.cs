@@ -285,6 +285,14 @@ namespace TinkerTrek.Tests
             foreach (var o in grid.outlets) Assert.IsFalse(o.Live, "turn the first plate away and both run dry again");
         }
 
+        // ---- The bells ----
+
+        [UnityTest]
+        public IEnumerator Bells_KeepTheirOrder_AndTheBoardCountsThoseRungInTheirTurn()
+        {
+            yield return LampBells();
+        }
+
         // ---- The boiler room ----
 
         [UnityTest]

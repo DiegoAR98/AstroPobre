@@ -487,6 +487,14 @@ namespace TinkerTrek.Tests
             foreach (var b in yard.opens) Assert.IsTrue(b.solid, "the bridge is there");
         }
 
+        // ---- The bells ----
+
+        [UnityTest]
+        public IEnumerator Bells_KeepTheirOrder_AndTheBoardCountsThoseRungInTheirTurn()
+        {
+            yield return LampBells();
+        }
+
         // ---- The ways on ----
 
         [UnityTest]

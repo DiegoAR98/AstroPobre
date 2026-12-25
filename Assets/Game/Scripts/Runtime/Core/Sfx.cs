@@ -6,6 +6,11 @@ namespace TinkerTrek
     public static class Sfx
     {
         public static AudioClip Jump, Land, Hover, Spin, Stomp, Gear, Cell, Hurt, Win, Checkpoint, Solve;
+        /// <summary>
+        /// For a bell lock with a board: the note of each bell, and what the board answers a round with, by the
+        /// lamps it lights: that many quick notes, or one low note for none.
+        /// </summary>
+        public static AudioClip[] Bells, Counts;
         static AudioSource source, hoverSource, music;
         static float musicVolume = 1f, sfxVolume = 1f;
 
@@ -53,6 +58,17 @@ namespace TinkerTrek
             Checkpoint = Load("sfx_checkpoint") ?? Chime("checkpoint", 0.35f, 520f, 780f, 0.35f);
             Win = Load("sfx_win") ?? Chime("win", 1.2f, 523f, 784f, 0.45f);
             Solve = Load("sfx_solve") ?? Notes("solve", 0.11f, 0.7f, 0.125f, 784f, 1046.5f, 1318.5f, 1568f);
+            float[] bellNotes = { 523.25f, 659.25f, 784f, 1046.5f, 1318.5f }, countNotes = { 880f, 987.8f, 1108.7f, 1174.7f };
+            Bells = new AudioClip[bellNotes.Length];
+            Counts = new AudioClip[countNotes.Length + 1];
+            for (int i = 0; i < Bells.Length; i++) Bells[i] = Notes("bell" + i, 0f, 0.9f, 0.2f, bellNotes[i]);
+            Counts[0] = Notes("count0", 0f, 0.45f, 0.25f, 196f);
+            for (int i = 1; i < Counts.Length; i++)
+            {
+                var some = new float[i];
+                System.Array.Copy(countNotes, some, i);
+                Counts[i] = Notes("count" + i, 0.1f, 0.3f, 0.14f, some);
+            }
 
             hoverSource = host.AddComponent<AudioSource>();
             hoverSource.playOnAwake = false;

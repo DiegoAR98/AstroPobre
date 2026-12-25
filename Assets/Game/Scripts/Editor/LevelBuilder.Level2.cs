@@ -602,6 +602,86 @@ namespace TinkerTrek.EditorTools
             return yard;
         }
 
+        static readonly Color[] bellColours = { new Color(1f, 0.25f, 0.2f), new Color(1f, 0.8f, 0.15f), new Color(0.25f, 0.5f, 1f), new Color(0.3f, 0.85f, 0.4f) };
+
+        /// <summary>
+        /// The board of a bell lock that keeps its order to itself, flat on the ground with its middle at
+        /// <paramref name="at"/>, and read like a page by a camera that looks along <paramref name="yaw"/>. Each bell
+        /// stands on a plate of its own colour, and the colours go round the ring from the north, so that they say
+        /// nothing of the order. A row is one round: a tile for each turn, in the colour of the bell rung then, and
+        /// past a gap a lamp for each bell that was rung in its turn. The studs over the columns count the turns:
+        /// one, two, three. A player who rings only orders that fit every row so far opens a lock of n bells in
+        /// 2n - 2 rounds at worst (four for three bells, six for four), so the board has 2n - 3 rows: every round
+        /// that player needs to read is still on it.
+        /// </summary>
+        static void BellBoard(BellLock bellLock, Vector3 at, float yaw)
+        {
+            const float step = 0.46f, tile = 0.4f, lampStep = 0.36f, lamp = 0.22f, gap = 0.28f, head = 0.3f;
+            int n = bellLock.bells.Length, rows = 2 * n - 3;
+            float width = n * step + gap + n * lampStep, depth = head + rows * step;
+
+            Vector3 middle = Vector3.zero;
+            foreach (Transform bell in bellLock.bells) middle += bell.position / n;
+            float Bearing(int bell) => Mathf.Repeat(Mathf.Atan2(bellLock.bells[bell].position.x - middle.x, bellLock.bells[bell].position.z - middle.z), Mathf.PI * 2f);
+            var round = new int[n];
+            for (int i = 0; i < n; i++) round[i] = i;
+            System.Array.Sort(round, (a, b) => Bearing(a).CompareTo(Bearing(b)));
+            bellLock.bellTile = new Material[n];
+            for (int i = 0; i < n; i++)
+            {
+                Color c = bellColours[i];
+                var paint = Lit("BellTile" + i, c, 0.4f, 0f, c * 0.6f);
+                Panel(paint);
+                Prim(PrimitiveType.Cube, "Plate", bellLock.bells[round[i]], new Vector3(0f, 0.015f, 0f), new Vector3(1.7f, 0.03f, 1.7f), paint, false);
+                bellLock.bellTile[round[i]] = paint;
+            }
+            bellLock.tileOff = bellLock.boardOff = dark;
+            bellLock.boardLit = Lit("BoardLamp", new Color(0.95f, 0.97f, 1f), 0.8f, 0f, new Color(0.9f, 0.95f, 1f) * 1.6f);
+
+            var board = new GameObject("Board").transform;
+            board.SetParent(bellLock.transform, false);
+            board.position = at;
+            board.rotation = Quaternion.Euler(0f, yaw, 0f);
+            var bed = new Vector3(width + 0.3f, 0.05f, depth + 0.3f);
+            if (Model("catwalk", "Bed", board, Vector3.zero, bed) == null)
+                Prim(PrimitiveType.Cube, "Bed", board, Vector3.up * 0.025f, bed, dark, false);
+
+            // A flat square of the board, or with a turn a diamond
+            Renderer Piece(string name, Vector3 local, float size, float turn, Material mat)
+            {
+                var model = Model("phase_slab", name, board, local, new Vector3(size, 0.09f, size), turn, mat);
+                if (model != null) return model.GetComponentInChildren<Renderer>();
+                var cube = Prim(PrimitiveType.Cube, name, board, local + Vector3.up * 0.045f, new Vector3(size, 0.09f, size), mat, false);
+                cube.transform.localRotation = Quaternion.Euler(0f, turn, 0f);
+                return cube.GetComponent<Renderer>();
+            }
+            bellLock.boardTiles = new Renderer[rows * n];
+            bellLock.boardLamps = new Renderer[rows * n];
+            for (int k = 0; k < n; k++)
+            {
+                float x = -width * 0.5f + (k + 0.5f) * step, lampX = -width * 0.5f + n * step + gap + (k + 0.5f) * lampStep;
+                for (int d = 0; d <= k; d++)
+                    Piece("Stud", new Vector3(x + (d - k * 0.5f) * 0.13f, 0.05f, depth * 0.5f - head * 0.5f), 0.1f, 0f, gold);
+                for (int r = 0; r < rows; r++)
+                {
+                    float z = depth * 0.5f - head - (r + 0.5f) * step;
+                    bellLock.boardTiles[r * n + k] = Piece("Tile", new Vector3(x, 0.05f, z), tile, 0f, dark);
+                    bellLock.boardLamps[r * n + k] = Piece("Lamp", new Vector3(lampX, 0.05f, z), lamp, 45f, dark);
+                }
+            }
+
+            // The ground the camera shows from its lookout: the bells and the board
+            Vector3 reach = board.rotation * new Vector3(width, 0f, depth) * 0.5f;
+            reach = new Vector3(Mathf.Abs(reach.x), 0f, Mathf.Abs(reach.z));
+            Vector3 low = at - reach, top = at + reach;
+            foreach (Transform bell in bellLock.bells)
+            {
+                low = Vector3.Min(low, bell.position);
+                top = Vector3.Max(top, bell.position);
+            }
+            Site(bellLock.transform, low - bellLock.transform.position, top - bellLock.transform.position, 1.2f, bellLock);
+        }
+
         static void Level2()
         {
             NightMaterials();
@@ -703,8 +783,12 @@ namespace TinkerTrek.EditorTools
             var works = new PhaseBlock[3];
             for (int i = 0; i < 3; i++)
                 works[i] = Slab(new Vector3(-1f, 3f, 81f + 5f * i), bridgeSlab, green, greenGhost, false);
-            BellLockAt(new[] { new Vector3(-1f, 3f, 76.6f), new Vector3(-4.7f, 3f, 69.6f), new Vector3(2.6f, 3f, 69.9f) }, works);
-            Hint(new Vector3(1.6f, 3f, 73.4f), 1.8f, "Bells again: X (or E) beside each, fewest dots first.");
+            // No dots this time: the board counts the bells rung in their turn, and the order has to be worked out.
+            // It begins at the bell furthest from the way in, and ends at the one by the bridge
+            var worksBells = BellLockAt(new[] { new Vector3(-4.7f, 3f, 69.6f), new Vector3(2.6f, 3f, 69.9f), new Vector3(-1f, 3f, 76.6f) }, works,
+                new Vector3(-1f, 3f, 69.62f), 270f);
+            worksBells.GetComponent<PuzzleSite>().stuckHint = "One lamp: one bell was rung in its turn, so the other two change places. No lamp: every bell takes another turn.";
+            Hint(new Vector3(1.6f, 3f, 73.4f), 1.8f, "No dots on these bells. Ring all three (X or E): the board lights a lamp for each bell rung in its turn, and does not say which.");
             GearLine(new Vector3(-1f, 3.8f, 81f), new Vector3(0f, 0f, 5f), 3);
 
             // 9. The boiler room: three vents share one boiler, so each blows harder the fewer are open. Two valves

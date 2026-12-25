@@ -568,8 +568,12 @@ namespace TinkerTrek.EditorTools
             EditorUtility.SetDirty(m);
         }
 
-        /// <summary>Bells in the order they must be rung; each shows its place as a row of dots.</summary>
-        static void BellLockAt(Vector3[] bells, PhaseBlock[] opens)
+        /// <summary>
+        /// Bells in the order they must be rung. Each shows its place as a row of dots, unless the lock has a board:
+        /// with its middle at <paramref name="board"/>, turned by <paramref name="boardYaw"/>, the bells show nothing
+        /// and the board counts the bells rung in their turn (<see cref="BellBoard"/>).
+        /// </summary>
+        static BellLock BellLockAt(Vector3[] bells, PhaseBlock[] opens, Vector3? board = null, float boardYaw = 0f)
         {
             var root = new GameObject("BellLock").transform;
             root.SetParent(world, false);
@@ -597,7 +601,7 @@ namespace TinkerTrek.EditorTools
                 }
                 else lockComp.lamps[i] = Prim(PrimitiveType.Sphere, "Head", bell, new Vector3(0f, 1.35f, 0f), Vector3.one * 0.75f, off, false).GetComponent<Renderer>();
                 // The place of the bell in the order: one small bell for the first, two for the second...
-                for (int d = 0; d <= i; d++)
+                for (int d = 0; d <= i && board == null; d++)
                 {
                     var dotAt = new Vector3((d - i * 0.5f) * 0.4f, 2.25f, 0f);
                     if (Model("bell", "Dot", bell, dotAt + Vector3.down * 0.17f, new Vector3(0f, 0.38f, 0f), 0f, lit) == null)
@@ -605,6 +609,8 @@ namespace TinkerTrek.EditorTools
                 }
                 lockComp.bells[i] = bell;
             }
+            if (board != null) BellBoard(lockComp, board.Value, boardYaw);
+            return lockComp;
         }
 
         static void BreakCrate(Vector3 at, int gears)

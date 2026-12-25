@@ -264,6 +264,73 @@ namespace TinkerTrek.Tests
             yield return null;
         }
 
+        /// <summary>Spins beside a bell, on its side towards the middle of the lock, and waits for the spin to end.</summary>
+        protected IEnumerator Ring(GameManager gm, BellLock bells, int index)
+        {
+            for (int i = 0; i < 600 && gm.player.Spinning; i++) yield return null;
+            Vector3 middle = Vector3.zero, bell = bells.bells[index].position;
+            foreach (var b in bells.bells) middle += b.position / bells.bells.Length;
+            gm.player.Teleport(bell + (middle - bell).normalized * 0.9f + Vector3.up * 0.1f, Quaternion.identity);
+            yield return null;
+            frame.spinDown = true; // held until the cooldown of the spin before lets it start
+            for (int i = 0; i < 600 && !gm.player.Spinning; i++) yield return null;
+            frame.spinDown = false;
+            for (int i = 0; i < 600 && gm.player.Spinning; i++) yield return null;
+        }
+
+        /// <summary>
+        /// The bells of a lock with a board: rung round the ring in the order of their colours, which a player might
+        /// try first, and then in the right order. Checks what the board shows after each round and what opens.
+        /// </summary>
+        protected IEnumerator LampBells()
+        {
+            foreach (var bug in Object.FindObjectsByType<RustBug>()) bug.gameObject.SetActive(false);
+            foreach (var arm in Object.FindObjectsByType<Sweeper>()) arm.gameObject.SetActive(false);
+            var bells = Object.FindAnyObjectByType<BellLock>();
+            int n = bells.bells.Length;
+            var gm = Started(bells.bells[0].position + new Vector3(0f, 0.1f, -1.2f));
+            yield return null;
+            foreach (var bell in bells.bells) Assert.IsNull(bell.Find("Dot"), "no bell shows its turn");
+            Assert.AreEqual((2 * n - 3) * n, bells.boardTiles.Length, "the board keeps every round a player who reads it needs");
+
+            // The colours go round the ring, and so does this round
+            var round = new List<int>();
+            for (int i = 0; i < n; i++) round.Add(i);
+            round.Sort((a, b) => string.CompareOrdinal(bells.bellTile[a].name, bells.bellTile[b].name));
+            int right = BellLock.InTurn(round);
+            Assert.Less(right, n, "the colours do not give the order away");
+            if (n > 3)
+                for (int from = 0; from < n; from++)
+                    foreach (int way in new[] { 1, n - 1 })
+                    {
+                        bool walk = true;
+                        for (int k = 0; k < n; k++) walk &= round[(from + k * way) % n] == k;
+                        Assert.IsFalse(walk, "nor does a walk round the ring, from any bell, either way");
+                    }
+
+            yield return Ring(gm, bells, round[0]);
+            yield return Ring(gm, bells, round[0]);
+            Assert.AreEqual(1, bells.Progress, "a bell rung twice in a round takes one turn");
+            for (int k = 1; k < n; k++) yield return Ring(gm, bells, round[k]);
+            Assert.AreEqual(1, bells.Rounds);
+            Assert.AreEqual(right, bells.Lit, "a lamp for each bell rung in its turn");
+            Assert.IsFalse(bells.Solved);
+            Assert.IsFalse(bells.opens[0].solid);
+            Assert.AreEqual(0, bells.Progress, "the bells are quiet again for the next round");
+            for (int k = 0; k < n; k++)
+            {
+                Assert.AreSame(bells.bellTile[round[k]], bells.boardTiles[k].sharedMaterial, "the row shows the bells in the order rung");
+                Assert.AreSame(k < right ? bells.boardLit : bells.boardOff, bells.boardLamps[k].sharedMaterial, "the lamps count from one end: they do not say which bells");
+                Assert.AreSame(bells.offMat, bells.lamps[k].sharedMaterial);
+            }
+
+            for (int i = 0; i < n; i++) yield return Ring(gm, bells, i);
+            Assert.IsTrue(bells.Solved);
+            Assert.AreEqual(2, bells.Rounds);
+            for (int k = 0; k < n; k++) Assert.AreSame(bells.boardLit, bells.boardLamps[n + k].sharedMaterial, "the second row has every lamp lit");
+            foreach (var b in bells.opens) Assert.IsTrue(b.solid, "the bridge is there");
+        }
+
         protected float takeoff, reach; // along the run of the last long jump: where the ground ended, and where the feet were last at floor height
 
         /// <summary>
