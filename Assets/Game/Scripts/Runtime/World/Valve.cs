@@ -20,6 +20,7 @@ namespace TinkerTrek
                 && Vector3.Distance(player.transform.position + Vector3.up * 0.5f, transform.position) < player.tuning.spinRadius + reach)
             {
                 vent.open = !vent.open;
+                PuzzleSite.Moved();
                 readyAt = Time.time + 0.8f; // one change for each spin, and none while the wheel still turns
                 Sfx.Play(Sfx.Gear);
                 PlayerInput.Rumble(0.3f, 0.3f, 0.1f);

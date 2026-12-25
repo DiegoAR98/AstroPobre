@@ -495,6 +495,110 @@ namespace TinkerTrek.Tests
             yield return LampBells();
         }
 
+        // ---- The playtest log ----
+
+        [UnityTest]
+        public IEnumerator PuzzleLog_CountsTheTimeTheMovesAndTheResets_OfThePuzzleTheHeroIsAt()
+        {
+            var yard = Object.FindAnyObjectByType<CartYard>();
+            foreach (var bug in Object.FindObjectsByType<RustBug>()) bug.gameObject.SetActive(false);
+            var site = yard.GetComponent<PuzzleSite>();
+            var gm = Started(yard.CellPosition(0) + new Vector3(0f, 0.1f, -3f));
+            yield return Wait(1f);
+            Assert.AreEqual("Long cart yard", site.title);
+            Assert.Greater(site.Seconds, 0.5f, "the clock of a puzzle runs while the hero stands at it");
+            Assert.AreEqual(0, site.Moves);
+
+            var first = ShuntSolution(yard)[0];
+            yield return Push(gm, yard, first.x, first.y, first.z);
+            Assert.AreEqual(1, site.Moves, "a push is a move");
+            Assert.AreEqual(0, site.Resets);
+
+            Vector3 floor = yard.CellPosition(0);
+            gm.player.Teleport(new Vector3(yard.reset.position.x - 0.95f, floor.y + 0.1f, yard.reset.position.z), Quaternion.identity);
+            yield return Wait(0.3f);
+            yield return Spin(gm);
+            CollectionAssert.AreEqual(yard.startCell, yard.cartCell);
+            Assert.AreEqual(1, site.Resets, "the wheel sets the yard back, and that is counted apart");
+            Assert.AreEqual(1, site.Moves);
+            foreach (var other in PuzzleSite.All)
+                if (other != site) Assert.AreEqual(0, other.Moves + other.Resets, "nothing is counted at a puzzle the hero has not been to: " + other.title);
+
+            // A solved puzzle is done with: its clock stops, and what is done there afterwards is not counted
+            var rust = Near<PipeGrid>(RustYard);
+            var rustSite = rust.GetComponent<PuzzleSite>();
+            gm.player.Teleport(Plate(rust, 0), Quaternion.identity);
+            yield return Wait(0.5f);
+            Solve(rust);
+            int spins = rustSite.Moves;
+            Assert.GreaterOrEqual(spins, 7, "every turn of a plate is a move");
+            yield return Wait(0.2f);
+            Assert.IsTrue(rustSite.Solved);
+            float seconds = rustSite.Seconds;
+            rust.Turn(0);
+            yield return Wait(0.5f);
+            Assert.AreEqual(spins, rustSite.Moves);
+            Assert.AreEqual(seconds, rustSite.Seconds);
+            Assert.IsFalse(rustSite.Hinted, "and no line for a stuck player came up in that time");
+        }
+
+        [UnityTest]
+        public IEnumerator PuzzleLog_OpensFromThePauseMenu_ListsEveryPuzzle_AndIsKeptForTheNextLevel()
+        {
+            var rust = Near<PipeGrid>(RustYard);
+            var gm = Started(Plate(rust, 0));
+            yield return Wait(1.2f);
+            rust.Turn(0);
+            rust.Turn(1);
+            yield return null;
+
+            yield return OpenLog(gm);
+            StringAssert.Contains("Level 3: Frostpipe Heights", gm.hud.logTitle.text);
+            CollectionAssert.AreEqual(new[] { "Puzzle", "Rust yard", "Twin yard", "Boiler room", "Leaking yard", "Long cart yard", "Bells", "Great yard" },
+                LogColumn(gm, 0), "every puzzle of the level, in the order the level has them");
+            Assert.AreEqual("0:01", LogColumn(gm, 1)[1], "the time at the rust yard");
+            Assert.AreEqual("2", LogColumn(gm, 2)[1], "and the plates turned there");
+            Assert.AreEqual("0", LogColumn(gm, 2)[2], "nothing yet at the yard after it");
+            string kept = PlayLog.Now();
+
+            // Right turns to the log of the next level and left comes back; the button goes back to the menu
+            yield return MenuSide(1);
+            StringAssert.Contains("Level 4", gm.hud.logTitle.text);
+            yield return MenuSide(-1);
+            StringAssert.Contains("Level 3: Frostpipe Heights", gm.hud.logTitle.text);
+            frame.jumpDown = true;
+            yield return null;
+            frame.jumpDown = false;
+            yield return null;
+            Assert.IsFalse(gm.hud.log.activeSelf);
+            Assert.IsTrue(gm.Paused, "back at the pause menu");
+            Assert.IsTrue(gm == GameManager.Instance, "and the button did not restart the level");
+
+            // In the next level the log of this one reads as it stood when the game was paused
+            Time.timeScale = 1f;
+            yield return SceneManager.LoadSceneAsync("Level04");
+            yield return null;
+            gm = GameManager.Instance;
+            Assert.AreEqual(4, gm.level);
+            Assert.AreEqual(kept, PlayLog.Of(3));
+            gm.Begin();
+            yield return null;
+            yield return OpenLog(gm);
+            StringAssert.Contains("Level 4: Stormlight Spire", gm.hud.logTitle.text);
+            yield return MenuSide(-1);
+            StringAssert.Contains("Level 3: Frostpipe Heights", gm.hud.logTitle.text);
+            Assert.AreEqual("Rust yard", LogColumn(gm, 0)[1]);
+            Assert.AreEqual("2", LogColumn(gm, 2)[1]);
+
+            // Start closes the page with the menu
+            frame.pauseDown = true;
+            yield return null;
+            frame.pauseDown = false;
+            yield return null;
+            Assert.IsFalse(gm.Paused);
+            Assert.IsFalse(gm.hud.log.activeSelf);
+        }
+
         // ---- The ways on ----
 
         [UnityTest]

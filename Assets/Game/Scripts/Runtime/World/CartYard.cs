@@ -58,6 +58,7 @@ namespace TinkerTrek
                 for (int i = 0; i < carts.Length; i++) carts[i].position = CellPosition(cartCell[i]);
                 Physics.SyncTransforms();
                 pushing = -1;
+                PuzzleSite.Moved(true);
                 Sfx.Play(Sfx.Land);
                 Refresh(false);
                 return;
@@ -99,6 +100,7 @@ namespace TinkerTrek
             }
             cartCell[hit] = cell;
             moving = hit;
+            PuzzleSite.Moved();
             Sfx.Play(Sfx.Land, 0.7f);
         }
 

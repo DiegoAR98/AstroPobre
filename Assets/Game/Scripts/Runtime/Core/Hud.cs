@@ -19,8 +19,11 @@ namespace TinkerTrek
         public Text tip;
         public GameObject pause;
         public Text[] pauseLines;
+        public GameObject log;      // the playtest log, a page over the pause card
+        public Text logTitle;
+        public Text[] logColumns;   // puzzle, time, moves, resets, hint
 
-        static readonly string[] PauseNames = { "Resume", "Restart level", "Music", "Sound" };
+        static readonly string[] PauseNames = { "Resume", "Restart level", "Music", "Sound", "Puzzle log" };
         Object tipOwner;
         int shownHearts = -1;
 
@@ -128,6 +131,32 @@ namespace TinkerTrek
                 pauseLines[i].text = line;
                 pauseLines[i].color = i == selected ? new Color(1f, 0.8f, 0.35f) : Color.white;
             }
+        }
+
+        /// <summary>
+        /// The playtest log of a level (<see cref="PlayLog.Now"/>) as a page over the pause card: null puts it away.
+        /// A solved puzzle is white, one the hero has stood at is gold, and one not reached yet is grey.
+        /// </summary>
+        public void ShowLog(int level, string text)
+        {
+            log.SetActive(text != null);
+            if (text == null) return;
+            string[] lines = text.Split('\n');
+            logTitle.text = "<   " + (text.Length > 0 ? lines[0] : "Level " + level) + "   >";
+            var columns = new System.Text.StringBuilder[logColumns.Length];
+            string[] heads = { "Puzzle", "Time", "Moves", "Resets", "Hint" };
+            for (int c = 0; c < columns.Length; c++) columns[c] = new System.Text.StringBuilder("<color=#FFCC59>" + heads[c] + "</color>");
+            for (int i = 1; i < lines.Length; i++)
+            {
+                // A kept log is read back from PlayerPrefs: a line that is not one of ours is left out
+                string[] f = lines[i].Split('\t');
+                if (f.Length < 6 || !int.TryParse(f[1], out int seconds)) continue;
+                string colour = f[5] == "1" ? "#FFFFFF" : seconds > 0 ? "#FFCC59" : "#8A869C";
+                string[] cells = { f[0], seconds / 60 + ":" + (seconds % 60).ToString("00"), f[2], f[3] == "0" ? "" : f[3], f[4] == "1" ? "shown" : "" };
+                for (int c = 0; c < columns.Length; c++) columns[c].Append("\n<color=").Append(colour).Append('>').Append(cells[c]).Append("</color>");
+            }
+            if (lines.Length < 2) columns[0].Append("\n<color=#8A869C>Not played yet</color>");
+            for (int c = 0; c < columns.Length; c++) logColumns[c].text = columns[c].ToString();
         }
 
         static string Bar(float v)

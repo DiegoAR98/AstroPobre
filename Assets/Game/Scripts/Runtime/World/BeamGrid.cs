@@ -172,6 +172,7 @@ namespace TinkerTrek
             }
             lean[cell] ^= 1;
             if (Partner(cell) >= 0) lean[Partner(cell)] ^= 1;
+            PuzzleSite.Moved();
             Sfx.Play(Sfx.Gear);
             PlayerInput.Rumble(0.2f, 0.2f, 0.08f);
             Refresh(true);

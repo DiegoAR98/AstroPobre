@@ -47,6 +47,7 @@ namespace TinkerTrek
                 else if (flip)
                     foreach (var b in on) b.Set(!b.solid);
                 else Set(!on[0].solid);
+                PuzzleSite.Moved();
                 Sfx.Play(Sfx.Checkpoint, 0.7f);
                 PlayerInput.Rumble(0.3f, 0.3f, 0.1f);
             }

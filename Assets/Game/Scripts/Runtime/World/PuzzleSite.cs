@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 
 namespace TinkerTrek
@@ -12,7 +13,8 @@ namespace TinkerTrek
     /// The ground of a puzzle: a board round <see cref="centre"/> with some room about it. While the hero stands on it
     /// and the puzzle is not solved, its clock runs, and the line kept for a stuck player shows once the clock passes
     /// <see cref="stuckAfter"/>. With <see cref="lookPitch"/> set it is a lookout as well: the camera rises over the
-    /// board and stands back until all of it is in frame.
+    /// board and stands back until all of it is in frame. For the playtest log (<see cref="PlayLog"/>) it also counts
+    /// the moves made and the times the puzzle was set back, which the pieces of a puzzle report with <see cref="Moved"/>.
     /// </summary>
     [DefaultExecutionOrder(10)] // after the hint zones, so the line for a stuck player is the one that shows
     public class PuzzleSite : MonoBehaviour
@@ -26,9 +28,15 @@ namespace TinkerTrek
         public float goalRadius;
         [TextArea] public string stuckHint;
         public float stuckAfter = 45f;
+        public string title;                        // the name of the puzzle in the playtest log
 
         /// <summary>Seconds the hero has stood here with the puzzle unsolved.</summary>
         public float Seconds { get; private set; }
+        /// <summary>Pieces worked while the hero stood here with the puzzle unsolved, and the times it was set back.</summary>
+        public int Moves { get; private set; }
+        public int Resets { get; private set; }
+        /// <summary>Whether the line kept for a stuck player has come up.</summary>
+        public bool Hinted => !string.IsNullOrEmpty(stuckHint) && Seconds >= stuckAfter;
         public bool HeroHere { get; private set; }
         public bool Solved { get; private set; }
         /// <summary>The middle of the board in the world.</summary>
@@ -39,6 +47,27 @@ namespace TinkerTrek
         {
             Vector3 d = point - Focus;
             return Mathf.Abs(d.x) < half.x + margin + grow && Mathf.Abs(d.z) < half.y + margin + grow && d.y > -1f - grow && d.y < height + grow;
+        }
+
+        static readonly List<PuzzleSite> sites = new List<PuzzleSite>();
+        /// <summary>The puzzle sites of the level.</summary>
+        public static IReadOnlyList<PuzzleSite> All => sites;
+
+        void OnEnable() => sites.Add(this);
+        void OnDisable() => sites.Remove(this);
+
+        /// <summary>
+        /// A piece of a puzzle says the hero has worked it, or with <paramref name="reset"/> has set the puzzle back:
+        /// a move at the unsolved puzzle the hero stands at.
+        /// </summary>
+        public static void Moved(bool reset = false)
+        {
+            foreach (var site in sites)
+            {
+                if (!site.HeroHere || site.Solved) continue;
+                if (reset) site.Resets++;
+                else site.Moves++;
+            }
         }
 
         void Update()

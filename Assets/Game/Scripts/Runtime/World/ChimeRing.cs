@@ -43,6 +43,7 @@ namespace TinkerTrek
         public void Strike(int bell)
         {
             if (Solved) return;
+            PuzzleSite.Moved();
             lit[bell] = !lit[bell];
             for (int k = 0; k < wires.Length; k += 2)
             {

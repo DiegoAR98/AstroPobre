@@ -363,6 +363,7 @@ namespace TinkerTrek.EditorTools
             for (int i = 0; i < 3; i++)
                 firstBridge[i] = Slab(new Vector3(0f, 0f, 37f + 5f * i), bridgeZ, green, greenGhost, false);
             var firstYard = BeamGridAt(new Vector3(-1.6f, 0f, 24.4f), new[] { "...", "./C", "./\\" }, 3, 1);
+            Title(firstYard, "First light yard");
             BeamGoal(firstYard, firstBridge);
             Hint(new Vector3(-3.4f, 0f, 22f), 2.4f, "The lamp's beam must reach the crystal. Spin (X or E) beside a mirror to turn it.");
             GearLine(new Vector3(0f, 0.9f, 37f), new Vector3(0f, 0f, 5f), 3);
@@ -398,6 +399,7 @@ namespace TinkerTrek.EditorTools
             var firstChimes = ChimeRingAt(Circle(new Vector3(28f, 0f, 56f), 4.2f, 5, 54f), new[] { true, true, true, true, false },
                 new[] { 0, 1, 0, 2, 0, 4, 2, 3 }, chimeBridge);
             var firstSite = firstChimes.GetComponent<PuzzleSite>();
+            firstSite.title = "First chimes";
             firstSite.stuckHint = "Strike two chimes that share a wire: both flip twice and stay as they were. Only what else is wired to them changes.";
             firstSite.height = 9f; // the pad in the middle throws 7 m: the hero is still at the chimes up there, and the camera stays with the board
             Hint(new Vector3(24.2f, 0f, 53.2f), 2.2f, "Strike a chime (X or E) and it flips, lit or dark. So does every chime wired to it. Light all five.");
@@ -414,6 +416,7 @@ namespace TinkerTrek.EditorTools
             var lift = Platform(new Vector3(28f, 0f, 98.6f), new Vector3(3.4f, 0.6f, 3.4f), new Vector3(0f, high, 0f), 9f, 0f);
             var liftYard = BeamGridAt(new Vector3(24.6f, 0f, 83.1f), new[] { "/.C.", "/..\\", "/A\\\\", "\\.pC" }, 4, 1, new[] { 0 });
             BeamGoal(liftYard, none, lift);
+            Title(liftYard, "Lift yard");
             Stuck(liftYard, "Set the mirrors further along the beam's way before you send the beam to them.");
             Hint(new Vector3(25f, 0f, 80.4f), 2.2f, "A prism lets the beam through and turns a copy of it. A mirror on stone is rusted solid.");
             Hint(new Vector3(34.6f, 0f, 80.6f), 2.2f, "If the beam strikes the red lamp, the whole yard shuts down. Light both crystals to start the lift.");
@@ -478,6 +481,7 @@ namespace TinkerTrek.EditorTools
             var grandYard = BeamGridAt(new Vector3(-19f, high, 130.9f), new[] { "C\\//\\", "p//.\\", "./Aq\\", "..C.\\", "\\\\AC." }, 10, 1,
                 new[] { 14, 24 }, new[] { 1, 19, 17, 21 });
             BeamGoal(grandYard, grandBridge);
+            Title(grandYard, "Grand yard");
             Stuck(grandYard, "A crystal lit the quick way may have to go dark again. Which prism must the beam pass first?");
             Hint(new Vector3(-14f, high, 128f), 2.2f, "Everything at once: two prisms, three crystals, rusted mirrors and two red lamps. Mirrors with a lamp of the same colour turn together.");
             Pad(new Vector3(-21.6f, high, 143.6f), 6.5f);
@@ -498,6 +502,7 @@ namespace TinkerTrek.EditorTools
                 ringBridge[i] = Slab(new Vector3(26.5f + 5f * i, high, 136.1f), bridgeX, cyan, cyanGhost, false);
             var lastChimes = ChimeRingAt(Circle(new Vector3(17.5f, high, 136.1f), 4.5f, 6, 30f), new[] { false, true, false, true, true, true },
                 new[] { 0, 1, 1, 2, 2, 3, 3, 4, 4, 5 }, ringBridge);
+            Title(lastChimes, "Last chimes");
             Stuck(lastChimes, "Start at one end of the broken ring and work along it: a chime you have passed is put right by striking the next one.");
             Hint(new Vector3(12.4f, high, 136.1f), 1.8f, "Six chimes in a broken ring: the two at the gap have one wire each. Mind the arm as you go round.");
             GearLine(new Vector3(26.5f, high + 0.9f, 136.1f), new Vector3(5f, 0f, 0f), 3);

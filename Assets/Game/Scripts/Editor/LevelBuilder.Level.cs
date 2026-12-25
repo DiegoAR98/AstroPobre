@@ -142,7 +142,7 @@ namespace TinkerTrek.EditorTools
             PlateAt(new Vector3(6.5f, 20f, 113.6f), yellow, quick, new PhaseBlock[0], 6.5f);
             Hint(new Vector3(6.5f, 20f, 113.6f), 2.4f, "The yellow plate wakes the bridge, but not for long.");
             SiteAt(new Vector3(6.5f, 20f, 117.5f), new Vector2(5.5f, 5.5f), 4f, new Vector3(6.5f, 20f, 138f), 3f,
-                "Not quick enough? Clear the bugs out of your way first, then press and run.");
+                "Not quick enough? Clear the bugs out of your way first, then press and run.").title = "Quick bridge";
             GearLine(new Vector3(6.5f, 20.8f, 125f), new Vector3(0f, 0f, 3f), 4);
 
             // 13. Bell lock: ring three bells in the right order while a sweeper turns
@@ -154,7 +154,7 @@ namespace TinkerTrek.EditorTools
             var locked = new PhaseBlock[3];
             for (int i = 0; i < 3; i++)
                 locked[i] = Slab(new Vector3(6.5f, 20f, 149f + 3.5f * i), new Vector3(2.5f, 0.4f, 2.5f), green, greenGhost, false);
-            BellLockAt(new[] { new Vector3(6.5f, 20f, 145f), new Vector3(10.2f, 20f, 143.5f), new Vector3(2.8f, 20f, 143.5f) }, locked);
+            Title(BellLockAt(new[] { new Vector3(6.5f, 20f, 145f), new Vector3(10.2f, 20f, 143.5f), new Vector3(2.8f, 20f, 143.5f) }, locked), "First bells");
             Hint(new Vector3(6.5f, 20f, 137f), 2.6f, "Bells: press X (or E) beside each one, fewest dots first. A wrong bell puts them all out.");
             Cell(new Vector3(6.5f, 21f, 152.5f));
             Tree(new Vector3(10.6f, 20f, 137.4f), 1f, leafB);
@@ -188,7 +188,7 @@ namespace TinkerTrek.EditorTools
             Hint(new Vector3(6.5f, 20f, 161f), 2.6f, "A plate swaps red and blue.");
             // The stone in the east and the blue steps above it: a hero who is still out there after a while is stranded
             SiteAt(new Vector3(24f, 20f, 166f), new Vector2(2f, 6f), 7f, new Vector3(6.5f, 20f, 162f), 3.5f,
-                "Stranded? A plate works every time you step onto it.");
+                "Stranded? A plate works every time you step onto it.").title = "Red and blue";
             GearLine(new Vector3(12.5f, 20.8f, 162f), new Vector3(3.5f, 0f, 0f), 3);
             GearLine(new Vector3(6.5f, 20.8f, 168f), new Vector3(0f, 0f, 3.5f), 3);
 
@@ -276,7 +276,7 @@ namespace TinkerTrek.EditorTools
             var last = new PhaseBlock[3];
             for (int i = 0; i < 3; i++)
                 last[i] = Slab(new Vector3(6.5f, 31.5f, 321f + 3.5f * i), size, green, greenGhost, false);
-            BellLockAt(new[] { new Vector3(2.5f, 31.5f, 313f), new Vector3(6.5f, 31.5f, 317f), new Vector3(9.3f, 31.5f, 310.2f), new Vector3(10.5f, 31.5f, 313.6f) }, last);
+            Title(BellLockAt(new[] { new Vector3(2.5f, 31.5f, 313f), new Vector3(6.5f, 31.5f, 317f), new Vector3(9.3f, 31.5f, 310.2f), new Vector3(10.5f, 31.5f, 313.6f) }, last), "Last bells");
             Hint(new Vector3(6.5f, 31.5f, 308.6f), 2.4f, "Four bells this time: X (or E) beside each, fewest dots first.");
             Island("BeaconRock", new Vector3(6.5f, 31.5f, 335f), new Vector3(9f, 7f, 9f));
             BeaconAt(new Vector3(6.5f, 31.5f, 337f));
@@ -610,6 +610,17 @@ namespace TinkerTrek.EditorTools
                 lockComp.bells[i] = bell;
             }
             if (board != null) BellBoard(lockComp, board.Value, boardYaw);
+            else
+            {
+                // No board to look over: the ground of the lock only runs the clock and the counts of the playtest log
+                Vector3 low = bells[0], top = bells[0];
+                foreach (var b in bells)
+                {
+                    low = Vector3.Min(low, b);
+                    top = Vector3.Max(top, b);
+                }
+                Site(root, low - root.position, top - root.position, 2f, lockComp).lookPitch = 0f;
+            }
             return lockComp;
         }
 
@@ -791,7 +802,7 @@ namespace TinkerTrek.EditorTools
         /// <summary>
         /// The ground of a puzzle with no board: the camera stays as it is, and the puzzle counts as solved once the
         /// hero has been here and then comes within <paramref name="goalRadius"/> of <paramref name="goal"/>.
-        /// After 45 seconds here unsolved the player is shown <paramref name="stuckHint"/>.
+        /// After 45 seconds here unsolved the player is shown <paramref name="stuckHint"/>, when there is one.
         /// </summary>
         static PuzzleSite SiteAt(Vector3 ground, Vector2 half, float height, Vector3 goal, float goalRadius, string stuckHint)
         {
@@ -806,6 +817,9 @@ namespace TinkerTrek.EditorTools
             site.stuckHint = stuckHint;
             return site;
         }
+
+        /// <summary>The name a puzzle goes by in the playtest log.</summary>
+        static void Title(Component puzzle, string title) => puzzle.GetComponent<PuzzleSite>().title = title;
 
         /// <summary>
         /// A row of small tiles beside a plate, one for each slab of its bridge with the nearest slab first. The

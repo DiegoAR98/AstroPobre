@@ -470,6 +470,7 @@ namespace TinkerTrek.Tests
             gm.Begin();
             foreach (var s in Object.FindObjectsByType<Sweeper>()) s.enabled = false;
             var bells = System.Array.Find(Object.FindObjectsByType<BellLock>(), b => b.bells.Length == 3);
+            var site = bells.GetComponent<PuzzleSite>();
 
             yield return Ring(gm, bells, 1);
             Assert.AreEqual(0, bells.Progress, "the second bell first does nothing");
@@ -482,6 +483,19 @@ namespace TinkerTrek.Tests
             for (int i = 0; i < 3; i++) yield return Ring(gm, bells, i);
             Assert.IsTrue(bells.Solved);
             Assert.IsTrue(bells.opens[0].solid, "the right order makes the bridge solid");
+            Assert.AreEqual(6, site.Moves, "the playtest log counts every bell rung");
+            Assert.AreEqual(2, site.Resets, "and the two wrong bells, which put the lock out");
+        }
+
+        [UnityTest]
+        public IEnumerator PuzzleLog_ListsThePuzzlesOfTheLevel_InTheOrderTheyCome()
+        {
+            yield return null;
+            string[] lines = PlayLog.Now().Split('\n');
+            Assert.AreEqual("Level 1: " + GameManager.Instance.levelName, lines[0]);
+            var names = new System.Collections.Generic.List<string>();
+            for (int i = 1; i < lines.Length; i++) names.Add(lines[i].Split('\t')[0]);
+            CollectionAssert.AreEqual(new[] { "Quick bridge", "First bells", "Red and blue", "Last bells" }, names);
         }
 
         IEnumerator Ring(GameManager gm, BellLock bells, int index)

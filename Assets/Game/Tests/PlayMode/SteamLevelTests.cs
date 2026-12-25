@@ -119,6 +119,51 @@ namespace TinkerTrek.Tests
             Assert.Greater(lookouts, 0, "the level has boards to look over");
         }
 
+        [UnityTest]
+        public IEnumerator PuzzleLog_NamesEveryPuzzleOfTheLevel()
+        {
+            yield return null;
+            var names = new HashSet<string>();
+            foreach (var site in PuzzleSite.All)
+            {
+                Assert.IsFalse(string.IsNullOrEmpty(site.title), "the puzzle at " + site.Focus + " has a name for the log");
+                Assert.IsTrue(names.Add(site.title), "and no other puzzle of the level has it: " + site.title);
+            }
+            Assert.AreEqual(names.Count + 1, PlayLog.Now().Split('\n').Length, "the log has a line for each, under the name of the level");
+        }
+
+        /// <summary>A column of the log page line by line, without its colours.</summary>
+        protected static string[] LogColumn(GameManager gm, int column) =>
+            System.Text.RegularExpressions.Regex.Replace(gm.hud.logColumns[column].text, "<.*?>", "").Split('\n');
+
+        /// <summary>Pauses the game and opens the log, which is the last item of the pause menu: up from Resume comes round to it.</summary>
+        protected IEnumerator OpenLog(GameManager gm)
+        {
+            frame.pauseDown = true;
+            yield return null;
+            frame.pauseDown = false;
+            frame.menu = Vector2.up;
+            yield return null;
+            frame.menu = Vector2.zero;
+            yield return null;
+            Assert.IsTrue(gm.Paused);
+            Assert.IsFalse(gm.hud.log.activeSelf, "the log waits for the button");
+            frame.jumpDown = true;
+            yield return null;
+            frame.jumpDown = false;
+            yield return null;
+            Assert.IsTrue(gm.hud.log.activeSelf, "the last item of the pause menu opens the log");
+        }
+
+        /// <summary>One press of the stick to a side in a menu.</summary>
+        protected IEnumerator MenuSide(int side)
+        {
+            frame.menu = new Vector2(side, 0f);
+            yield return null;
+            frame.menu = Vector2.zero;
+            yield return null;
+        }
+
         /// <summary>One spin, from the press to its end.</summary>
         protected IEnumerator Spin(GameManager gm)
         {

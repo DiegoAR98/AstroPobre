@@ -46,9 +46,9 @@ namespace TinkerTrek
         Quaternion checkpointRot;
         bool respawning;
         float wonAt, invulnerableUntil;
-        int pauseIndex;
+        int pauseIndex, logLevel; // the level whose playtest log is open over the pause menu, or 0 for none
         Vector2Int lastNav;
-        const int PauseItems = 4; // resume, restart, music, sound
+        const int PauseItems = 5; // resume, restart, music, sound, puzzle log
 
         void Awake()
         {
@@ -125,10 +125,15 @@ namespace TinkerTrek
         {
             Paused = on;
             Time.timeScale = on ? 0f : 1f;
-            pauseIndex = 0;
+            pauseIndex = logLevel = 0;
             if (on) Sfx.SetHover(false);
-            if (hud) hud.ShowPause(on, pauseIndex);
-            if (!on) PlayerPrefs.Save(); // a web page never quits, so the volumes are written here
+            if (hud)
+            {
+                hud.ShowPause(on, pauseIndex);
+                hud.ShowLog(0, null);
+            }
+            if (on) PlayLog.Keep();
+            else PlayerPrefs.Save(); // a web page never quits, so the volumes and the log are written here
         }
 
         static Vector2Int Nav(InputFrame input) => new Vector2Int(
@@ -138,6 +143,15 @@ namespace TinkerTrek
         void PauseMenu(InputFrame input)
         {
             var nav = Nav(input);
+            if (logLevel > 0)
+            {
+                // The playtest log: left and right turn to the other levels, and the button goes back to the menu
+                if (nav.x != 0 && nav.x != lastNav.x) logLevel = (logLevel - 1 + nav.x + levelCount) % levelCount + 1;
+                if (input.jumpDown) logLevel = 0;
+                lastNav = nav;
+                if (hud) hud.ShowLog(logLevel, logLevel > 0 ? PlayLog.Of(logLevel) : null);
+                return;
+            }
             if (nav.y != 0 && nav.y != lastNav.y) pauseIndex = (pauseIndex - nav.y + PauseItems) % PauseItems;
             if (nav.x != 0 && nav.x != lastNav.x)
             {
@@ -154,6 +168,11 @@ namespace TinkerTrek
                 PlayerPrefs.Save();
                 Time.timeScale = 1f;
                 SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
+            }
+            else if (pauseIndex == 4)
+            {
+                logLevel = level;
+                if (hud) hud.ShowLog(logLevel, PlayLog.Of(logLevel));
             }
         }
 
@@ -200,8 +219,9 @@ namespace TinkerTrek
             {
                 BestTime = PlayTime;
                 PlayerPrefs.SetFloat(BestTimeKey(level), BestTime);
-                PlayerPrefs.Save();
             }
+            PlayLog.Keep();
+            PlayerPrefs.Save();
             player.Frozen = true;
             Sfx.Play(Sfx.Win);
             PlayerInput.Rumble(0.5f, 0.5f, 0.4f);

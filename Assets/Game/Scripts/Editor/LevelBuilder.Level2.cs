@@ -733,6 +733,7 @@ namespace TinkerTrek.EditorTools
             //    The steam has to go the long way round: east plate straight, then three elbows.
             var firstVent = VentAt(new Vector3(25f, 0f, 29.8f), 6.5f, 0f);
             var firstPipes = PipeGridAt(new Vector3(22.8f, 0f, 24.6f), 2, 2, new[] { Elbow, Straight, Elbow, Elbow }, new[] { 2, 0, 3, 1 }, 1, PipeMath.East);
+            Title(firstPipes, "First pipes");
             Pipe(world, new Vector3(27.5f, pipeY, 24.6f), new Vector3(26.1f, pipeY, 24.6f), pipeLive);
             PipeOutlet(firstPipes, 3, PipeMath.North, firstVent, none, new Vector3(25f, pipeY, 28.85f));
             Hint(new Vector3(23.6f, 0f, 25.4f), 3f, "This vent is dry. Stand on a pipe plate and spin (X or E) to turn it. Lead the steam from the boiler to the vent.");
@@ -787,6 +788,7 @@ namespace TinkerTrek.EditorTools
             // It begins at the bell furthest from the way in, and ends at the one by the bridge
             var worksBells = BellLockAt(new[] { new Vector3(-4.7f, 3f, 69.6f), new Vector3(2.6f, 3f, 69.9f), new Vector3(-1f, 3f, 76.6f) }, works,
                 new Vector3(-1f, 3f, 69.62f), 270f);
+            Title(worksBells, "Bells");
             worksBells.GetComponent<PuzzleSite>().stuckHint = "One lamp: one bell was rung in its turn, so the other two change places. No lamp: every bell takes another turn.";
             Hint(new Vector3(1.6f, 3f, 73.4f), 1.8f, "No dots on these bells. Ring all three (X or E): the board lights a lamp for each bell rung in its turn, and does not say which.");
             GearLine(new Vector3(-1f, 3.8f, 81f), new Vector3(0f, 0f, 5f), 3);
@@ -801,6 +803,8 @@ namespace TinkerTrek.EditorTools
             var ventB = VentAt(new Vector3(1.8f, 3f, 98.4f), 2f, 0f);
             var ventC = VentAt(new Vector3(-1f, 3f, 102.6f), 2f, 0f);
             BoilerAt(new[] { ventA, ventB, ventC }, new[] { 9f, 4.5f, 9f });
+            // For the playtest log: the room is done with once the hero stands on the step the last vent throws to
+            SiteAt(new Vector3(-1f, 3f, 99f), new Vector2(5.5f, 5.5f), 11f, new Vector3(-1f, 9f, 108.4f), 2.4f, null).title = "Boiler room";
             ValveAt(new Vector3(-4.6f, 3f, 96.3f), ventA);
             ValveAt(new Vector3(-3.2f, 3f, 103f), ventC);
             ValveAt(new Vector3(3.1f, 3f, 98.4f), ventB, 4.75f);
@@ -893,6 +897,7 @@ namespace TinkerTrek.EditorTools
             PipeOutlet(pipeYard, 2, PipeMath.East, ledgeVent, none, new Vector3(2.75f, 16f + pipeY, 145.3f));
             PipeOutlet(pipeYard, 7, PipeMath.North, null, pipeBridge, new Vector3(-1.5f, 16f + pipeY, 152.9f));
             Hint(new Vector3(3.2f, 16f, 148f), 2.2f, "Two outlets here: one feeds a vent, one wakes the bridge.");
+            Title(pipeYard, "Pipe yard");
             pipeYard.GetComponent<PuzzleSite>().stuckHint = "A pipe with three ends can feed both outlets at once.";
             GearLine(new Vector3(-1.5f, 16.9f, 156f), new Vector3(0f, 0f, 5f), 3);
             Decor("pipe_cluster", new Vector3(-6.4f, 16f, 151.3f), 1.8f, 120f);
@@ -906,8 +911,8 @@ namespace TinkerTrek.EditorTools
             var shuntBridge = new PhaseBlock[3];
             for (int i = 0; i < 3; i++)
                 shuntBridge[i] = Slab(new Vector3(-1.5f, 16f, 183f + 5f * i), bridgeSlab, cyan, cyanGhost, false);
-            CartYardAt(new Vector3(-5.5f, 16f, 172.7f), 5, 2, new[] { 0, 1, 2, 3, 4, 6, 7 }, new[] { 0, 2, 4 }, new[] { 4, 2, 0 },
-                new[] { new Color(1f, 0.25f, 0.2f), new Color(1f, 0.8f, 0.15f), new Color(0.25f, 0.5f, 1f) }, shuntBridge, new Vector3(4.2f, 16f, 170.2f));
+            Title(CartYardAt(new Vector3(-5.5f, 16f, 172.7f), 5, 2, new[] { 0, 1, 2, 3, 4, 6, 7 }, new[] { 0, 2, 4 }, new[] { 4, 2, 0 },
+                new[] { new Color(1f, 0.25f, 0.2f), new Color(1f, 0.8f, 0.15f), new Color(0.25f, 0.5f, 1f) }, shuntBridge, new Vector3(4.2f, 16f, 170.2f)), "Cart yard");
             Hint(new Vector3(-1.5f, 16f, 169.4f), 1.5f, "Walk into a cart to push it along its rails. You have to stand behind it.");
             Hint(new Vector3(-1.5f, 16f, 171.4f), 1.5f, "Park each cart on the plate of its own colour. The red wheel sets them all back.");
             Hint(new Vector3(4.2f, 16f, 170.2f), 1.7f, "Stuck? Spin (X or E) beside this wheel to send the carts back.");

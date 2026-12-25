@@ -62,6 +62,7 @@ namespace TinkerTrek
                 }
                 if (i < Progress) continue; // a bell already lit just rings
 
+                PuzzleSite.Moved();
                 if (i == Progress)
                 {
                     lamps[i].sharedMaterial = litMat;
@@ -74,6 +75,7 @@ namespace TinkerTrek
                 else
                 {
                     Progress = 0;
+                    PuzzleSite.Moved(true);
                     foreach (var l in lamps) l.sharedMaterial = offMat;
                     Sfx.Play(Sfx.Hurt, 0.5f);
                     if (gm.cam) gm.cam.Shake(0.2f);
@@ -96,6 +98,7 @@ namespace TinkerTrek
             int[] row = rows[rows.Count - 1];
             if (System.Array.IndexOf(row, bell) >= 0) return; // rung already in this round
             row[Progress++] = bell;
+            PuzzleSite.Moved();
             lamps[bell].sharedMaterial = litMat;
             Sfx.Play(Sfx.Bells[bell % Sfx.Bells.Length]);
             if (Progress == n)

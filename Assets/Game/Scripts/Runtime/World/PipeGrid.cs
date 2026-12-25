@@ -142,6 +142,7 @@ namespace TinkerTrek
             }
             turns[cell] = (turns[cell] + 1) & 3;
             if (Partner(cell) >= 0) turns[Partner(cell)] = (turns[Partner(cell)] + 1) & 3;
+            PuzzleSite.Moved();
             Sfx.Play(Sfx.Gear);
             PlayerInput.Rumble(0.2f, 0.2f, 0.08f);
             Refresh(true);
