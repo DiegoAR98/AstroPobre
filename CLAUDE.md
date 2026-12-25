@@ -41,8 +41,30 @@ Durable notes live in the Obsidian vault page `AstroPobre.md`.
 - Challenge pieces (`Runtime/World`): `BouncePad` (`Pad`), `CrumblePlatform` (`Crumble`), `Sweeper` (`SweeperAt`),
   `Breakable` (`BreakCrate`), `HintZone` (`Hint`), puzzle pieces `PhaseBlock` (`Slab`: solid or ghost), `Plate` (`PlateAt`: swaps, flips or times slabs), `BellLock` (`BellLockAt`) and `ArenaLock` (bridge wakes when its bugs are gone), next to bugs (plain, or spiked: spin only), moving platforms and checkpoints. Each new idea gets its own section
   with a checkpoint before it. The builder counts gears and cells; every cell is needed at the beacon.
+- **How a puzzle reads and pays off** (`Runtime/World/PuzzleSite.cs`, `Runtime/Core/Payoff.cs`). Every puzzle has a
+  `PuzzleSite`, the ground it is worked from. `Site(...)` makes one over a board: the camera rises, squares up and stands
+  back until the whole board is in frame (`OrbitCamera.Lookout`; a hero thrown more than `headroom` over the board takes
+  the lookout up with them). `SiteAt(...)` makes one with no board, solved when the hero reaches its `goal`. A hint states
+  the rule and never the plan: the plan is the site's `stuckHint`, shown after `stuckAfter` seconds at the puzzle unsolved
+  (45; `Stuck(...)` gives the puzzle that closes a level 120). A solved puzzle calls `Payoff.Show`: a chime, the bridge
+  waking slab by slab, and one glance of the camera at what woke. `Pips` are the tiles beside a plate that show which
+  slabs it flips. The bells of levels 2 and 3 have a board (`BellBoard`, through the `board` of `BellLockAt`): no dots,
+  a round rings every bell once, and the board lights a lamp for each bell rung in its turn (`BellLock.InTurn`) without
+  saying which. It keeps 2n - 3 rounds, all that a player who rings only orders that fit it can need, and the colours of
+  the bells go round the ring by bearing, so they say nothing of the order. Level 1's bells keep their dots.
+- **Pass marks.** The puzzle that closes a level (level 3's great yard, level 4's lift yard, grand yard and last chimes)
+  is found by a search under fixed marks, and the tests hold the same marks: one answer, no piece there for nothing, and
+  a player who never plans (`Fiddled`: always the move that shows most) done within twice the best answer in under 15% of
+  tries (25% for the first chimes, which teach). A cart yard is marked by its best answer and by `DeadEnds`, the share of
+  settings with no way left but the wheel (level 3's loop yard: 18 pushes, 3%). A ring of chimes leaves one chime with a
+  single wire: a closed ring has no place to start reasoning from.
+- **The playtest log** (`PlayLog`, "Puzzle log" in the pause menu). A site counts its seconds, moves and resets while the
+  hero is at it unsolved. A piece reports a move with `PuzzleSite.Moved()` and a set-back with `Moved(true)`: a new piece
+  must do the same, and a new puzzle needs a name (`Title`, or `.title` on a `SiteAt`), which
+  `PuzzleLog_NamesEveryPuzzleOfTheLevel` checks. The log of a level is kept in PlayerPrefs when the game is paused or won.
 - `GameManager` holds the rules: 3 hearts, a hit costs one and knocks the hero up, 20 gears win one back, a fall or the
-  last heart returns to the checkpoint; Start pauses (resume, restart, music and sound volume, kept in PlayerPrefs with the best time).
+  last heart returns to the checkpoint; Start pauses (resume, restart, music and sound volume, the puzzle log; the volumes
+  are kept in PlayerPrefs with the best time).
 - Movement numbers are all in `MoveTuning.cs`; rules with no scene access are in `MoveMath.cs`;
   `PlayerMotor.cs` is the kinematic motor; `PlayerVisuals.cs` only reads the motor (squash, lean, dust, sound).
 - The hero model, rig and clips come from Meshy (`Assets/Game/Art/Hero`, sources and task ids in
