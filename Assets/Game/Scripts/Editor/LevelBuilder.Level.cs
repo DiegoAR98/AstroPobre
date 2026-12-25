@@ -140,7 +140,9 @@ namespace TinkerTrek.EditorTools
             for (int i = 0; i < 3; i++)
                 quick[i] = Slab(new Vector3(6.5f, 20.05f, 124.75f + 4.5f * i), new Vector3(2.6f, 0.4f, 4.5f), yellow, yellowGhost, false);
             PlateAt(new Vector3(6.5f, 20f, 113.6f), yellow, quick, new PhaseBlock[0], 6.5f);
-            Hint(new Vector3(6.5f, 20f, 113.6f), 2.4f, "The yellow plate wakes the bridge, but not for long. Clear your way first.");
+            Hint(new Vector3(6.5f, 20f, 113.6f), 2.4f, "The yellow plate wakes the bridge, but not for long.");
+            SiteAt(new Vector3(6.5f, 20f, 117.5f), new Vector2(5.5f, 5.5f), 4f, new Vector3(6.5f, 20f, 138f), 3f,
+                "Not quick enough? Clear the bugs out of your way first, then press and run.");
             GearLine(new Vector3(6.5f, 20.8f, 125f), new Vector3(0f, 0f, 3f), 4);
 
             // 13. Bell lock: ring three bells in the right order while a sweeper turns
@@ -183,7 +185,10 @@ namespace TinkerTrek.EditorTools
             Block("SwapStone", new Vector3(24f, 20f, 162f), new Vector3(4f, 1f, 4f), stone);
             PlateAt(new Vector3(24f, 20f, 161.4f), metal, blues, reds, 0f);
             Cell(new Vector3(24f, 24f, 170.5f));
-            Hint(new Vector3(6.5f, 20f, 161f), 2.6f, "A plate swaps red and blue. You can step on it again.");
+            Hint(new Vector3(6.5f, 20f, 161f), 2.6f, "A plate swaps red and blue.");
+            // The stone in the east and the blue steps above it: a hero who is still out there after a while is stranded
+            SiteAt(new Vector3(24f, 20f, 166f), new Vector2(2f, 6f), 7f, new Vector3(6.5f, 20f, 162f), 3.5f,
+                "Stranded? A plate works every time you step onto it.");
             GearLine(new Vector3(12.5f, 20.8f, 162f), new Vector3(3.5f, 0f, 0f), 3);
             GearLine(new Vector3(6.5f, 20.8f, 168f), new Vector3(0f, 0f, 3.5f), 3);
 
@@ -219,18 +224,18 @@ namespace TinkerTrek.EditorTools
             var board = new PhaseBlock[5];
             for (int i = 0; i < 5; i++)
                 board[i] = Slab(new Vector3(6.5f, 20f, 213f + 4.5f * i), size, violet, violetGhost, i == 2);
-            var flips = new[]
+            // Which slabs each plate flips, the nearest slab being 0. The pips beside a plate show its row of this table.
+            int[][] wiring = { new[] { 0, 1, 2 }, new[] { 2, 3, 4 }, new[] { 1, 2, 3 } };
+            Vector3[] plateAt = { new Vector3(3.6f, 20f, 205.5f), new Vector3(9.4f, 20f, 205.5f), new Vector3(6.5f, 20f, 202.6f) };
+            float[] pipSide = { 1.35f, -1.35f, 1.35f }; // towards the middle of the island
+            for (int i = 0; i < wiring.Length; i++)
             {
-                PlateAt(new Vector3(3.6f, 20f, 205.5f), violet, new[] { board[0], board[1], board[2] }, new PhaseBlock[0], 0f),
-                PlateAt(new Vector3(9.4f, 20f, 205.5f), violet, new[] { board[2], board[3], board[4] }, new PhaseBlock[0], 0f),
-                PlateAt(new Vector3(6.5f, 20f, 202.6f), violet, new[] { board[1], board[2], board[3] }, new PhaseBlock[0], 0f),
-            };
-            for (int i = 0; i < flips.Length; i++)
-            {
-                flips[i].flip = true;
-                flips[i].name = "FlipPlate" + (i + 1);
+                var flip = PlateAt(plateAt[i], violet, System.Array.ConvertAll(wiring[i], k => board[k]), new PhaseBlock[0], 0f);
+                flip.flip = true;
+                flip.name = "FlipPlate" + (i + 1);
+                Pips(flip.transform, new Vector3(pipSide[i], 0f, 0f), board.Length, wiring[i], violet);
             }
-            Hint(new Vector3(6.5f, 20f, 207.6f), 2.2f, "Each plate flips part of the bridge. Make all five solid.");
+            Hint(new Vector3(6.5f, 20f, 207.6f), 2.2f, "Each plate flips part of the bridge: the tiles beside it show which slabs. Make all five solid.");
             Tree(new Vector3(10f, 20f, 208f), 1f, leaf);
 
             // 17. Gauntlet: crumbling slabs, then a short timed bridge
@@ -755,6 +760,64 @@ namespace TinkerTrek.EditorTools
             var zone = go.AddComponent<HintZone>();
             zone.radius = radius;
             zone.text = text;
+        }
+
+        /// <summary>
+        /// The ground of a puzzle that has a board: <paramref name="half"/> each way round <paramref name="centre"/>,
+        /// measured from <paramref name="at"/>. The camera rises over it as a lookout, and its clock runs while the
+        /// hero is on it, for a line kept until the player has been stuck a while.
+        /// </summary>
+        static PuzzleSite Site(Transform at, Vector3 centre, Vector2 half, float margin, MonoBehaviour puzzle)
+        {
+            var site = at.gameObject.AddComponent<PuzzleSite>();
+            site.centre = centre;
+            site.half = half;
+            site.margin = margin;
+            site.lookPitch = 56f;
+            site.puzzle = puzzle;
+            return site;
+        }
+
+        /// <summary>The site of a board whose corners, from its own object, are <paramref name="low"/> and <paramref name="top"/>.</summary>
+        static PuzzleSite Site(Transform at, Vector3 low, Vector3 top, float margin, MonoBehaviour puzzle) =>
+            Site(at, (low + top) * 0.5f, new Vector2(top.x - low.x, top.z - low.z) * 0.5f, margin, puzzle);
+
+        /// <summary>
+        /// The ground of a puzzle with no board: the camera stays as it is, and the puzzle counts as solved once the
+        /// hero has been here and then comes within <paramref name="goalRadius"/> of <paramref name="goal"/>.
+        /// After 45 seconds here unsolved the player is shown <paramref name="stuckHint"/>.
+        /// </summary>
+        static PuzzleSite SiteAt(Vector3 ground, Vector2 half, float height, Vector3 goal, float goalRadius, string stuckHint)
+        {
+            var go = new GameObject("PuzzleSite");
+            go.transform.SetParent(world, false);
+            go.transform.position = ground;
+            var site = go.AddComponent<PuzzleSite>();
+            site.half = half;
+            site.height = height;
+            site.goal = goal;
+            site.goalRadius = goalRadius;
+            site.stuckHint = stuckHint;
+            return site;
+        }
+
+        /// <summary>
+        /// A row of small tiles beside a plate, one for each slab of its bridge with the nearest slab first. The
+        /// bright ones are the slabs this plate flips, so the board can be worked out before a plate is pressed.
+        /// </summary>
+        static void Pips(Transform plate, Vector3 middle, int count, int[] flips, Material bright)
+        {
+            const float step = 0.5f, tile = 0.42f;
+            float length = step * count + 0.14f;
+            if (Model("catwalk", "PipBed", plate, middle, new Vector3(tile + 0.2f, 0.05f, length)) == null)
+                Prim(PrimitiveType.Cube, "PipBed", plate, middle + Vector3.up * 0.025f, new Vector3(tile + 0.2f, 0.05f, length), dark, false);
+            for (int k = 0; k < count; k++)
+            {
+                Material mat = System.Array.IndexOf(flips, k) >= 0 ? bright : dark;
+                Vector3 at = middle + new Vector3(0f, 0.05f, (k - (count - 1) * 0.5f) * step);
+                if (Model("phase_slab", "Pip" + k, plate, at, new Vector3(tile, 0.09f, tile), 0f, mat) == null)
+                    Prim(PrimitiveType.Cube, "Pip" + k, plate, at + Vector3.up * 0.045f, new Vector3(tile, 0.09f, tile), mat, false);
+            }
         }
 
         static RustBug Bug(Vector3 at, Vector3 patrol, bool spiked = false)

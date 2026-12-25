@@ -73,7 +73,7 @@ namespace TinkerTrek
     /// alarm lamp is: then its blocks are solid, its vent blows and its lifts run. As in the pipe yards, a
     /// <see cref="locked"/> mirror is rusted and never turns, and mirrors joined by <see cref="link"/> turn together.
     /// </summary>
-    public class BeamGrid : MonoBehaviour
+    public class BeamGrid : MonoBehaviour, IPuzzle
     {
         [System.Serializable]
         public class Goal
@@ -83,6 +83,7 @@ namespace TinkerTrek
             public SteamVent vent;
             public MovingPlatform[] lifts = new MovingPlatform[0];
             public bool Live { get; set; }
+            public bool Shown { get; set; } // the camera has looked at what it wakes once: after that it only chimes
         }
 
         public int width = 3, depth = 3;
@@ -100,6 +101,17 @@ namespace TinkerTrek
         public float reach = 0.7f;           // added to the reach of the spin
 
         public bool Overloaded { get; private set; }
+
+        /// <summary>Every goal of the yard is met.</summary>
+        public bool Solved
+        {
+            get
+            {
+                foreach (var g in goals)
+                    if (!g.Live) return false;
+                return goals.Length > 0;
+            }
+        }
 
         readonly List<LineRenderer> beams = new List<LineRenderer>();
         readonly List<Vector4> segments = new List<Vector4>();
@@ -214,16 +226,18 @@ namespace TinkerTrek
             {
                 bool now = !overload;
                 foreach (int c in g.crystals) now &= lit[c];
-                if (announce && now && !g.Live)
-                {
-                    Sfx.Play(Sfx.Checkpoint);
-                    PlayerInput.Rumble(0.5f, 0.5f, 0.2f);
-                }
+                bool woke = announce && now && !g.Live;
                 g.Live = now;
                 if (g.vent != null) g.vent.open = now;
-                foreach (var b in g.opens)
-                    if (b.solid != now) b.Set(now);
                 foreach (var l in g.lifts) l.running = now;
+                if (woke)
+                {
+                    Payoff.Show(g.opens, g.lifts.Length > 0 ? g.lifts[0].transform : g.vent != null ? g.vent.transform : null, !g.Shown);
+                    g.Shown = true;
+                }
+                else
+                    foreach (var b in g.opens)
+                        if (b.solid != now) b.Set(now);
             }
         }
     }

@@ -6,7 +6,7 @@ namespace TinkerTrek
     /// Chimes joined by wires. A spin beside a chime flips it, lit to dark or dark to lit, and flips every chime wired
     /// to it as well. When all are lit at once the <see cref="opens"/> blocks turn solid for good.
     /// </summary>
-    public class ChimeRing : MonoBehaviour
+    public class ChimeRing : MonoBehaviour, IPuzzle
     {
         public Transform[] bells;
         public Renderer[] lamps;
@@ -54,9 +54,7 @@ namespace TinkerTrek
             PlayerInput.Rumble(0.2f, 0.2f, 0.08f);
             if (System.Array.IndexOf(lit, false) >= 0) return;
             Solved = true;
-            foreach (var b in opens) b.Set(true);
-            Sfx.Play(Sfx.Checkpoint);
-            PlayerInput.Rumble(0.5f, 0.5f, 0.2f);
+            Payoff.Show(opens);
         }
 
         void Show()

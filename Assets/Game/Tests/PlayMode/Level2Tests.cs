@@ -206,6 +206,16 @@ namespace TinkerTrek.Tests
         static PipeGrid Grid(int width) => System.Array.Find(Object.FindObjectsByType<PipeGrid>(), g => g.width == width);
 
         [UnityTest]
+        public IEnumerator PipeYard_KeepsItsPlan_ForAStuckPlayer()
+        {
+            yield return null;
+            var site = Grid(3).GetComponent<PuzzleSite>();
+            StringAssert.Contains("three ends", site.stuckHint, "the yard has a line for a player who is stuck");
+            foreach (var hint in Object.FindObjectsByType<HintZone>())
+                StringAssert.DoesNotContain("three ends", hint.text, "and no hint gives the plan away on arrival");
+        }
+
+        [UnityTest]
         public IEnumerator Pipes_StartDry_AndTakeSeveralTurnsToFeedEveryOutlet()
         {
             yield return null;

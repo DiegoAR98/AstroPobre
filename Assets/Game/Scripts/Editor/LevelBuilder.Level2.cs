@@ -389,6 +389,7 @@ namespace TinkerTrek.EditorTools
                     if ((shape[i] & (1 << side)) != 0)
                         Pipe(plate, Vector3.up * lift, Quaternion.Euler(0f, side * 90f, 0f) * Vector3.forward * (pitch * 0.5f) + Vector3.up * lift, pipeDry);
             }
+            Site(root, new Vector3(-0.5f, 0f, -0.5f) * pitch, new Vector3(width - 0.5f, 0f, depth - 0.5f) * pitch, 1f, grid);
             return grid;
         }
 
@@ -585,6 +586,10 @@ namespace TinkerTrek.EditorTools
                     Prim(PrimitiveType.Cube, "Body", cart, box.center, size, yard.plateOn[i], false);
                 yard.carts[i] = cart;
             }
+            // The board the camera shows is every square of the yard and the whole of the wheel that sets the carts back
+            Vector3 wheel = resetAt - origin, rim = new Vector3(0.8f, 0f, 0.8f);
+            wheel.y = 0f;
+            Site(root, Vector3.Min(new Vector3(-0.5f, 0f, -0.5f) * pitch, wheel - rim), Vector3.Max(new Vector3(width - 0.5f, 0f, depth - 0.5f) * pitch, wheel + rim), 1.2f, yard);
             return yard;
         }
 
@@ -794,7 +799,8 @@ namespace TinkerTrek.EditorTools
             Pipe(world, new Vector3(-5.5f, 16f + pipeY, 147.5f), new Vector3(-4.8f, 16f + pipeY, 147.5f), pipeLive);
             PipeOutlet(pipeYard, 2, PipeMath.East, ledgeVent, none, new Vector3(2.75f, 16f + pipeY, 145.3f));
             PipeOutlet(pipeYard, 7, PipeMath.North, null, pipeBridge, new Vector3(-1.5f, 16f + pipeY, 152.9f));
-            Hint(new Vector3(3.2f, 16f, 148f), 2.2f, "Two outlets here: one feeds a vent, one wakes the bridge. A pipe with three ends can feed both.");
+            Hint(new Vector3(3.2f, 16f, 148f), 2.2f, "Two outlets here: one feeds a vent, one wakes the bridge.");
+            pipeYard.GetComponent<PuzzleSite>().stuckHint = "A pipe with three ends can feed both outlets at once.";
             GearLine(new Vector3(-1.5f, 16.9f, 156f), new Vector3(0f, 0f, 5f), 3);
             Decor("pipe_cluster", new Vector3(-6.4f, 16f, 151.3f), 1.8f, 120f);
             Decor("chimney", new Vector3(-6.6f, 16f, 143.6f), 7f, 0f);

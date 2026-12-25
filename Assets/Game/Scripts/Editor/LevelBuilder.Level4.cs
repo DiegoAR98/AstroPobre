@@ -208,6 +208,9 @@ namespace TinkerTrek.EditorTools
             Piece("beam_lamp", root, lampAt, 1.6f, sourceDir * 90f, PropMat("beam_lamp", 0.5f, 0.3f, new Color(1f, 0.8f, 0.4f) * 0.9f), PrimitiveType.Cylinder, new Vector3(0.8f, 0.8f, 0.8f));
             Hide(Prim(PrimitiveType.Cylinder, "Post", root, lampAt + Vector3.up * 0.7f, new Vector3(0.9f, 0.7f, 0.9f), dark, true));
             Glow(root, lampAt + Vector3.up * 1.4f, new Color(1f, 0.8f, 0.45f), 6f, 2.2f);
+            // The board the camera shows is every square of the yard and the lamp beside it
+            Site(root, Vector3.Min(Vector3.zero, lampAt) - new Vector3(0.5f, 0f, 0.5f) * pitch,
+                Vector3.Max(new Vector3(width - 1, 0f, depth - 1) * pitch, lampAt) + new Vector3(0.5f, 0f, 0.5f) * pitch, 1.2f, grid);
             return grid;
         }
 

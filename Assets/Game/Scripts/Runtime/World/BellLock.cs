@@ -6,7 +6,7 @@ namespace TinkerTrek
     /// Bells to ring with a spin, in the order of the <see cref="bells"/> array. Each right bell lights up;
     /// a wrong one puts them all out. The full run makes the <see cref="opens"/> blocks solid for good.
     /// </summary>
-    public class BellLock : MonoBehaviour
+    public class BellLock : MonoBehaviour, IPuzzle
     {
         public Transform[] bells;
         public Renderer[] lamps;
@@ -40,9 +40,7 @@ namespace TinkerTrek
                     Sfx.Play(Sfx.Gear);
                     if (Progress < bells.Length) continue;
                     Solved = true;
-                    foreach (var b in opens) b.Set(true);
-                    Sfx.Play(Sfx.Checkpoint);
-                    PlayerInput.Rumble(0.5f, 0.5f, 0.2f);
+                    Payoff.Show(opens);
                 }
                 else
                 {

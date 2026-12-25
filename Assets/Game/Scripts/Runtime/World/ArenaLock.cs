@@ -3,7 +3,7 @@ using UnityEngine;
 namespace TinkerTrek
 {
     /// <summary>Makes the <see cref="opens"/> blocks solid once every bug in <see cref="bugs"/> has been popped.</summary>
-    public class ArenaLock : MonoBehaviour
+    public class ArenaLock : MonoBehaviour, IPuzzle
     {
         public RustBug[] bugs;
         public PhaseBlock[] opens = new PhaseBlock[0];
@@ -16,9 +16,7 @@ namespace TinkerTrek
             foreach (var b in bugs)
                 if (b != null) return;
             Solved = true;
-            foreach (var b in opens) b.Set(true);
-            Sfx.Play(Sfx.Checkpoint);
-            PlayerInput.Rumble(0.5f, 0.5f, 0.2f);
+            Payoff.Show(opens);
         }
     }
 }

@@ -5,7 +5,7 @@ namespace TinkerTrek
     /// <summary>Sound effects and music from Resources/Audio; an effect whose file is missing is synthesised instead.</summary>
     public static class Sfx
     {
-        public static AudioClip Jump, Land, Hover, Spin, Stomp, Gear, Cell, Hurt, Win, Checkpoint;
+        public static AudioClip Jump, Land, Hover, Spin, Stomp, Gear, Cell, Hurt, Win, Checkpoint, Solve;
         static AudioSource source, hoverSource, music;
         static float musicVolume = 1f, sfxVolume = 1f;
 
@@ -52,6 +52,7 @@ namespace TinkerTrek
             Hurt = Load("sfx_hurt") ?? Sweep("hurt", 0.3f, 420f, 110f, 0.4f);
             Checkpoint = Load("sfx_checkpoint") ?? Chime("checkpoint", 0.35f, 520f, 780f, 0.35f);
             Win = Load("sfx_win") ?? Chime("win", 1.2f, 523f, 784f, 0.45f);
+            Solve = Load("sfx_solve") ?? Notes("solve", 0.11f, 0.7f, 0.125f, 784f, 1046.5f, 1318.5f, 1568f);
 
             hoverSource = host.AddComponent<AudioSource>();
             hoverSource.playOnAwake = false;
@@ -119,6 +120,23 @@ namespace TinkerTrek
                 float f = k < 0.35f ? a : b;
                 return (Mathf.Sin(t * f * Mathf.PI * 2f) + 0.4f * Mathf.Sin(t * f * 2f * Mathf.PI * 2f)) * gain;
             });
+        }
+
+        /// <summary>Notes struck one after another, each ringing on under the next: a puzzle coming right.</summary>
+        static AudioClip Notes(string name, float step, float tail, float gain, params float[] notes)
+        {
+            int n = Mathf.CeilToInt((step * (notes.Length - 1) + tail) * Rate);
+            var data = new float[n];
+            for (int k = 0; k < notes.Length; k++)
+                for (int i = Mathf.RoundToInt(k * step * Rate); i < n; i++)
+                {
+                    float t = i / (float)Rate - k * step;
+                    float ring = Mathf.Min(1f, t * 300f) * Mathf.Exp(-t * 6f) * Mathf.Min(1f, (n - i) / (0.05f * Rate));
+                    data[i] += (Mathf.Sin(t * notes[k] * Mathf.PI * 2f) + 0.3f * Mathf.Sin(t * notes[k] * 2f * Mathf.PI * 2f)) * ring * gain;
+                }
+            var clip = AudioClip.Create(name, n, 1, Rate, false);
+            clip.SetData(data, 0);
+            return clip;
         }
 
         static AudioClip Noise(string name, float seconds, float gain)

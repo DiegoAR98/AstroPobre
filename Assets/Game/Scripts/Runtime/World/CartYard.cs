@@ -9,7 +9,7 @@ namespace TinkerTrek
     /// the <see cref="opens"/> blocks are solid. A spin beside the <see cref="reset"/> wheel sends the carts
     /// back to where they started, since a yard can be shunted into a corner.
     /// </summary>
-    public class CartYard : MonoBehaviour
+    public class CartYard : MonoBehaviour, IPuzzle
     {
         public int width = 5, depth = 3;
         public float pitch = 2f;        // square (x, z) lies at this object's position + (x, 0, z) * pitch
@@ -27,6 +27,7 @@ namespace TinkerTrek
         public bool Solved { get; private set; }
 
         int moving = -1, pushing = -1, pushX, pushZ;
+        bool shown; // the camera has looked at the bridge once: a yard solved again only chimes
         float pushTime, bumpAt, resetAt;
 
         public Vector3 CellPosition(int cell) => transform.position + new Vector3(cell % width, 0f, cell / width) * pitch;
@@ -113,10 +114,13 @@ namespace TinkerTrek
             }
             if (all == Solved) return;
             Solved = all;
-            foreach (var b in opens) b.Set(all);
-            if (!announce || !all) return;
-            Sfx.Play(Sfx.Checkpoint);
-            PlayerInput.Rumble(0.5f, 0.5f, 0.2f);
+            if (!announce || !all)
+            {
+                foreach (var b in opens) b.Set(all);
+                return;
+            }
+            Payoff.Show(opens, null, !shown);
+            shown = true;
         }
     }
 }

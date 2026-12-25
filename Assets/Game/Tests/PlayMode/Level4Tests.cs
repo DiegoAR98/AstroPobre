@@ -203,6 +203,44 @@ namespace TinkerTrek.Tests
         }
 
         [UnityTest]
+        public IEnumerator SolvedYard_ShowsWhatItWoke_Once_AndItsBridgeHoldsAtOnce()
+        {
+            var g = Yard(GrandYard);
+            var site = g.GetComponent<PuzzleSite>();
+            var gm = Started(Footing(site));
+            yield return Wait(1.5f);
+            float yaw = gm.cam.yaw;
+            var slabs = g.goals[0].opens;
+            Assert.Greater(slabs.Length, 1, "the grand yard wakes a bridge");
+            var last = slabs[slabs.Length - 1];
+            Assert.IsFalse(gm.cam.Glancing);
+            Assert.IsFalse(site.Solved);
+
+            var turns = Solution(g);
+            foreach (int cell in turns) g.Turn(cell);
+            Assert.IsTrue(g.Solved);
+            Assert.IsTrue(gm.cam.Glancing, "the camera looks over at what the yard woke");
+            foreach (var slab in slabs)
+                Assert.IsTrue(slab.solid && slab.GetComponent<Collider>().enabled, "the bridge holds from the moment the yard is solved");
+            Assert.AreSame(last.ghostMat, last.rend.sharedMaterial, "and is seen to wake slab by slab, the far end last");
+
+            for (int i = 0; i < 600 && gm.cam.Glancing; i++) yield return null;
+            Assert.IsFalse(gm.cam.Glancing, "the look ends by itself");
+            Assert.AreEqual(yaw, gm.cam.yaw, 0.01f, "and never turns the camera, so the stick points the way it did");
+            Assert.AreSame(last.solidMat, last.rend.sharedMaterial);
+            Assert.IsTrue(site.Solved);
+
+            // Undone and done again, the bridge comes back with no second look
+            g.Turn(turns[0]);
+            Assert.IsFalse(last.solid);
+            g.Turn(turns[0]);
+            Assert.IsTrue(last.solid && last.GetComponent<Collider>().enabled);
+            Assert.IsFalse(gm.cam.Glancing, "the camera has shown this once");
+            yield return Wait(1f);
+            Assert.AreSame(last.solidMat, last.rend.sharedMaterial);
+        }
+
+        [UnityTest]
         public IEnumerator Mirror_Turns_UnderASpinBesideIt()
         {
             var g = Yard(FirstYard);

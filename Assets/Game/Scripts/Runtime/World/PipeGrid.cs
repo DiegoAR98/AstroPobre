@@ -51,7 +51,7 @@ namespace TinkerTrek
     /// <see cref="link"/> turn together; and while steam reaches a <see cref="Outlet.drain"/> it leaks away there,
     /// so no other outlet has pressure.
     /// </summary>
-    public class PipeGrid : MonoBehaviour
+    public class PipeGrid : MonoBehaviour, IPuzzle
     {
         [System.Serializable]
         public class Outlet
@@ -63,6 +63,7 @@ namespace TinkerTrek
             public bool drain;                       // a cracked pipe: steam that reaches it is lost to every other outlet
             public ParticleSystem leak;              // the steam escaping from a drain
             public bool Live { get; set; }
+            public bool Shown { get; set; }          // the camera has looked at what it feeds once: after that it only chimes
         }
 
         public int width = 2, depth = 2;
@@ -80,6 +81,17 @@ namespace TinkerTrek
 
         Renderer[][] pipes;
         bool wasSpinning;
+
+        /// <summary>Every outlet has steam at once, and no cracked pipe does.</summary>
+        public bool Solved
+        {
+            get
+            {
+                foreach (var o in outlets)
+                    if (o.Live == o.drain) return false;
+                return outlets.Length > 0;
+            }
+        }
 
         void Start()
         {
@@ -160,15 +172,17 @@ namespace TinkerTrek
                     foreach (var r in o.run) Paint(r, true);
                     continue;
                 }
-                if (announce && now && !o.Live)
-                {
-                    Sfx.Play(Sfx.Checkpoint);
-                    PlayerInput.Rumble(0.5f, 0.5f, 0.2f);
-                }
+                bool woke = announce && now && !o.Live;
                 o.Live = now;
                 if (o.vent != null) o.vent.open = now;
-                foreach (var b in o.opens)
-                    if (b.solid != now) b.Set(now);
+                if (woke)
+                {
+                    Payoff.Show(o.opens, o.vent != null ? o.vent.transform : null, !o.Shown);
+                    o.Shown = true;
+                }
+                else
+                    foreach (var b in o.opens)
+                        if (b.solid != now) b.Set(now);
                 foreach (var r in o.run) Paint(r, now);
             }
         }

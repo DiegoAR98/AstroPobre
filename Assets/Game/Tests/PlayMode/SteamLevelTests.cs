@@ -58,6 +58,67 @@ namespace TinkerTrek.Tests
             return null;
         }
 
+        /// <summary>A place to stand at a puzzle: open floor at the height of its board, in the room round the board.</summary>
+        protected static Vector3 Footing(PuzzleSite site)
+        {
+            float x = site.half.x + site.margin * 0.5f, z = site.half.y + site.margin * 0.5f;
+            var round = new[]
+            {
+                new Vector3(-x, 0f, -z), new Vector3(x, 0f, -z), new Vector3(-x, 0f, z), new Vector3(x, 0f, z),
+                new Vector3(0f, 0f, -z), new Vector3(0f, 0f, z), new Vector3(-x, 0f, 0f), new Vector3(x, 0f, 0f),
+            };
+            foreach (var offset in round)
+            {
+                Vector3 at = site.Focus + offset;
+                bool floor = Physics.Raycast(at + Vector3.up * 1.5f, Vector3.down, out RaycastHit hit, 2f, ~0, QueryTriggerInteraction.Ignore) && Mathf.Abs(hit.point.y - at.y) < 0.2f;
+                if (floor && !Physics.CheckSphere(at + Vector3.up * 0.9f, 0.45f, ~0, QueryTriggerInteraction.Ignore)) return at + Vector3.up * 0.1f;
+            }
+            Assert.Fail("nowhere to stand round the board of " + site.name);
+            return default;
+        }
+
+        [UnityTest]
+        public IEnumerator Lookouts_RiseOverTheirBoards_TakeThemAllIn_AndComeBackDown()
+        {
+            var gm = GameManager.Instance;
+            gm.Begin();
+            Vector3 start = gm.player.transform.position;
+            var lens = gm.cam.GetComponent<Camera>();
+            int lookouts = 0;
+            foreach (var site in Object.FindObjectsByType<PuzzleSite>())
+            {
+                if (site.lookPitch <= 0f) continue;
+                lookouts++;
+                gm.player.Teleport(start, Quaternion.identity);
+                gm.cam.yaw = 0f;
+                gm.cam.SnapTo();
+                yield return null;
+                float pitch = gm.cam.pitch;
+                Assert.AreEqual(0f, gm.cam.Rise, "away from a board the camera follows the hero");
+
+                gm.player.Teleport(Footing(site), Quaternion.identity);
+                for (int i = 0; i < 600 && gm.cam.Rise < 1f; i++) yield return null;
+                yield return Wait(2f); // it has risen; now it stands back
+                Assert.AreEqual(1f, gm.cam.Rise, "the camera rises over the board of " + site.name);
+                Assert.AreEqual(site.lookPitch, gm.cam.pitch, 0.01f, "and looks down at it");
+                Assert.AreEqual(0f, Mathf.DeltaAngle(0f, gm.cam.yaw), 0.01f, "square to it");
+                for (int k = 0; k < 4; k++)
+                {
+                    Vector3 corner = site.Focus + new Vector3(k % 2 == 0 ? -site.half.x : site.half.x, 0f, k < 2 ? -site.half.y : site.half.y);
+                    Vector3 seen = lens.WorldToViewportPoint(corner);
+                    Assert.IsTrue(seen.z > 0f && seen.x > 0f && seen.x < 1f && seen.y > 0f && seen.y < 1f,
+                        "corner " + k + " of the board of " + site.name + " is in frame, at " + seen);
+                }
+                Assert.Less(Vector3.Distance(gm.player.transform.position, site.Focus), 40f, "the hero is still at the board");
+
+                gm.player.Teleport(start, Quaternion.identity);
+                for (int i = 0; i < 600 && gm.cam.Rise > 0f; i++) yield return null;
+                Assert.AreEqual(0f, gm.cam.Rise, "and comes back down when the hero leaves");
+                Assert.AreEqual(pitch, gm.cam.pitch, 0.01f, "to the tilt it had");
+            }
+            Assert.Greater(lookouts, 0, "the level has boards to look over");
+        }
+
         /// <summary>One spin, from the press to its end.</summary>
         protected IEnumerator Spin(GameManager gm)
         {

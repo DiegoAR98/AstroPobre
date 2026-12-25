@@ -327,6 +327,34 @@ namespace TinkerTrek.Tests
         }
 
         [UnityTest]
+        public IEnumerator StuckLine_WaitsUntilThePlayerHasBeenStuck_AndGoesOnceThePuzzleIsDone()
+        {
+            var gm = GameManager.Instance;
+            gm.Begin();
+            foreach (var b in Object.FindObjectsByType<RustBug>()) b.enabled = false;
+            foreach (var s in Object.FindObjectsByType<Sweeper>()) s.enabled = false;
+            var site = System.Array.Find(Object.FindObjectsByType<PuzzleSite>(), s => s.stuckHint != null && s.stuckHint.StartsWith("Not quick enough"));
+            Assert.IsNotNull(site, "the summit keeps a line for a stuck player");
+            Assert.AreEqual(45f, site.stuckAfter, "and keeps it for three quarters of a minute");
+            site.stuckAfter = 1.5f;
+            const string rule = "The yellow plate wakes the bridge, but not for long.";
+            Vector3 besideThePlate = new Vector3(6.5f, 20.1f, 115.2f);
+
+            gm.player.Teleport(besideThePlate, Quaternion.identity);
+            yield return Wait(0.5f);
+            Assert.AreEqual(rule, gm.hud.tip.text, "the rule shows at once, with no plan in it");
+            yield return Wait(1.5f);
+            Assert.AreEqual(site.stuckHint, gm.hud.tip.text, "the plan comes once the player has been stuck");
+
+            gm.player.Teleport(site.goal + Vector3.up * 0.1f, Quaternion.identity);
+            yield return Wait(0.2f);
+            Assert.IsTrue(site.Solved, "getting across is what solves it");
+            gm.player.Teleport(besideThePlate, Quaternion.identity);
+            yield return Wait(0.5f);
+            Assert.AreEqual(rule, gm.hud.tip.text, "and the plan is not shown again");
+        }
+
+        [UnityTest]
         public IEnumerator TwentyGears_WinBackAHeart()
         {
             var gm = GameManager.Instance;
@@ -506,6 +534,47 @@ namespace TinkerTrek.Tests
             gm.player.Teleport(second.transform.position + Vector3.up * 0.1f, Quaternion.identity);
             yield return Wait(0.4f);
             foreach (var b in slabs) Assert.IsTrue(b.solid, "plates one and two together make every slab solid");
+        }
+
+        [UnityTest]
+        public IEnumerator FlipPlates_ShowWhichSlabsTheyFlip()
+        {
+            yield return null;
+            var plates = new Plate[3];
+            var bridge = new System.Collections.Generic.List<PhaseBlock>();
+            for (int i = 0; i < 3; i++)
+            {
+                plates[i] = GameObject.Find("FlipPlate" + (i + 1)).GetComponent<Plate>();
+                foreach (var slab in plates[i].on)
+                    if (!bridge.Contains(slab)) bridge.Add(slab);
+            }
+            bridge.Sort((a, b) => a.transform.position.z.CompareTo(b.transform.position.z)); // the nearest slab first
+            Assert.AreEqual(5, bridge.Count);
+
+            Material bright = null, dull = null;
+            foreach (var plate in plates)
+            {
+                float before = float.NegativeInfinity;
+                for (int k = 0; k < bridge.Count; k++)
+                {
+                    var pip = plate.transform.Find("Pip" + k);
+                    Assert.IsNotNull(pip, plate.name + " has a pip for slab " + k);
+                    Assert.Greater(pip.position.z, before, "the pips lie in the order of the bridge");
+                    before = pip.position.z;
+                    var mat = pip.GetComponentInChildren<Renderer>().sharedMaterial;
+                    if (System.Array.IndexOf(plate.on, bridge[k]) >= 0)
+                    {
+                        if (bright == null) bright = mat;
+                        Assert.AreSame(bright, mat, "pip " + k + " of " + plate.name + " is bright: the plate flips that slab");
+                    }
+                    else
+                    {
+                        if (dull == null) dull = mat;
+                        Assert.AreSame(dull, mat, "pip " + k + " of " + plate.name + " is dull: the plate leaves that slab alone");
+                    }
+                }
+            }
+            Assert.AreNotSame(bright, dull);
         }
     }
 }
