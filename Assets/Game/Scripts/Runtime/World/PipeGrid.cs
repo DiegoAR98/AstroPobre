@@ -47,6 +47,9 @@ namespace TinkerTrek
     /// <summary>
     /// Pipe plates between a boiler and its outlets. A spin while standing on a plate turns it a quarter.
     /// Pipes that the steam reaches glow, and an outlet with steam drives its vent and makes its blocks solid.
+    /// Harder yards add three things: a <see cref="locked"/> plate is rusted and never turns; plates joined by
+    /// <see cref="link"/> turn together; and while steam reaches a <see cref="Outlet.drain"/> it leaks away there,
+    /// so no other outlet has pressure.
     /// </summary>
     public class PipeGrid : MonoBehaviour
     {
@@ -57,6 +60,8 @@ namespace TinkerTrek
             public SteamVent vent;
             public PhaseBlock[] opens = new PhaseBlock[0];
             public Renderer[] run = new Renderer[0]; // the fixed pipe from the plates to what it feeds
+            public bool drain;                       // a cracked pipe: steam that reaches it is lost to every other outlet
+            public ParticleSystem leak;              // the steam escaping from a drain
             public bool Live { get; set; }
         }
 
@@ -64,6 +69,8 @@ namespace TinkerTrek
         public float pitch = 2.2f;      // plate (x, z) lies at this object's position + (x, 0, z) * pitch
         public int[] shape;             // openings of each plate before any turn; 0 is a plate with no pipe
         public int[] turns;             // quarter turns clockwise so far
+        public bool[] locked = new bool[0]; // plates that never turn; empty when none is locked
+        public int[] link = new int[0];     // for each plate the plate that turns with it, or -1; empty when none is joined
         public Transform[] plates;      // the part of each plate that turns, holding its pipes
         public int sourceCell, sourceSide;
         public Outlet[] outlets = new Outlet[0];
@@ -101,9 +108,18 @@ namespace TinkerTrek
             wasSpinning = spin;
         }
 
+        public bool Locked(int cell) => cell < locked.Length && locked[cell];
+        public int Partner(int cell) => cell < link.Length ? link[cell] : -1;
+
         public void Turn(int cell)
         {
+            if (Locked(cell))
+            {
+                Sfx.Play(Sfx.Land, 0.5f);
+                return;
+            }
             turns[cell] = (turns[cell] + 1) & 3;
+            if (Partner(cell) >= 0) turns[Partner(cell)] = (turns[Partner(cell)] + 1) & 3;
             Sfx.Play(Sfx.Gear);
             PlayerInput.Rumble(0.2f, 0.2f, 0.08f);
             Refresh(true);
@@ -117,9 +133,23 @@ namespace TinkerTrek
             for (int i = 0; i < pipes.Length; i++)
                 foreach (var r in pipes[i]) r.sharedMaterial = live[i] ? liveMat : dryMat;
 
+            bool leaking = false;
+            foreach (var o in outlets) leaking |= o.drain && live[o.cell] && (masks[o.cell] & o.side) != 0;
             foreach (var o in outlets)
             {
-                bool now = live[o.cell] && (masks[o.cell] & o.side) != 0;
+                bool now = live[o.cell] && (masks[o.cell] & o.side) != 0 && (o.drain || !leaking);
+                if (o.leak != null)
+                {
+                    if (now && !o.leak.isEmitting) o.leak.Play();
+                    if (!now && o.leak.isEmitting) o.leak.Stop(true, ParticleSystemStopBehavior.StopEmitting);
+                }
+                if (announce && now && !o.Live && o.drain)
+                {
+                    Sfx.Play(Sfx.Hurt, 0.5f);
+                    o.Live = now;
+                    foreach (var r in o.run) r.sharedMaterial = liveMat;
+                    continue;
+                }
                 if (announce && now && !o.Live)
                 {
                     Sfx.Play(Sfx.Checkpoint);

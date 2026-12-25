@@ -1,0 +1,398 @@
+using System.Collections;
+using System.Collections.Generic;
+using NUnit.Framework;
+using UnityEngine;
+using UnityEngine.SceneManagement;
+using UnityEngine.TestTools;
+
+namespace TinkerTrek.Tests
+{
+    /// <summary>Level 3: rusted plates, twin plates and a leak in the pipe yards, a boiler with four vents, and a yard of four carts.</summary>
+    public class Level3Tests : SteamLevelTests
+    {
+        protected override string Scene => "Level03";
+
+        const float High = 15.4f;
+        static readonly Vector3 RustYard = new Vector3(-2.2f, 0f, 24.8f), TwinYard = new Vector3(25.8f, 0f, 52.6f);
+        static readonly Vector3 LeakYard = new Vector3(-8.2f, High, 90.8f), GreatYard = new Vector3(21.2f, High, 150.7f);
+        static readonly Vector3 TwinVent = new Vector3(28f, 0f, 60.6f), LastVent = new Vector3(31f, High, 150.7f);
+        static readonly Vector3 VentA = new Vector3(22.6f, 5f, 93f), VentB = new Vector3(27f, 5f, 98f), VentC = new Vector3(33.8f, 5f, 95f), VentD = new Vector3(29f, 5f, 89.6f);
+        const float LowLedge = 8.4f, HighLedge = 11.4f;
+
+        static Vector3 Plate(PipeGrid g, int cell) => g.transform.position + new Vector3(cell % g.width, 0f, cell / g.width) * g.pitch + Vector3.up * 0.1f;
+
+        static void Solve(PipeGrid g)
+        {
+            int[] turns = Solution(g);
+            Assert.IsNotNull(turns, "the yard at " + g.transform.position + " can be solved");
+            for (int cell = 0; cell < turns.Length; cell++)
+                for (int n = 0; n < turns[cell]; n++) g.Turn(cell);
+        }
+
+        [UnityTest]
+        public IEnumerator Level3_IsTheThirdOfThree_WithEightCells()
+        {
+            var gm = GameManager.Instance;
+            Assert.AreEqual(3, gm.level);
+            Assert.AreEqual(3, gm.levelCount);
+            Assert.AreEqual("Frostpipe Heights", gm.levelName);
+            int gears = 0, cells = 0;
+            foreach (var p in Object.FindObjectsByType<Pickup>(FindObjectsInactive.Include))
+                if (p.isCell) cells++; else gears++;
+            Assert.AreEqual(8, cells);
+            Assert.AreEqual(gm.cellsNeeded, cells);
+            Assert.AreEqual(gm.GearsTotal, gears);
+            Assert.IsFalse(gm.Started, "a level chosen on the title waits behind its own title");
+            yield return null;
+        }
+
+        [UnityTest]
+        public IEnumerator Title_Right_GoesRoundToTheFirstLevel()
+        {
+            frame.menu = Vector2.right;
+            for (int i = 0; i < 600 && (GameManager.Instance == null || GameManager.Instance.level != 1); i++) yield return null;
+            Assert.AreEqual(1, GameManager.Instance.level);
+        }
+
+        [UnityTest]
+        public IEnumerator Beacon_NeedsAllEightCells_ThenWins()
+        {
+            var beacon = Object.FindAnyObjectByType<Beacon>();
+            Vector3 atBeacon = beacon.transform.position + new Vector3(0f, 0.1f, -1.8f);
+            var gm = Started(atBeacon);
+            yield return Wait(0.5f);
+            Assert.IsFalse(gm.Won, "no win without the cells");
+
+            foreach (var p in Object.FindObjectsByType<Pickup>())
+            {
+                if (!p.isCell) continue;
+                gm.player.Teleport(p.transform.position + Vector3.down * 0.4f, Quaternion.identity);
+                yield return Wait(0.15f);
+            }
+            Assert.AreEqual(gm.cellsNeeded, gm.Cells);
+
+            gm.player.Teleport(atBeacon, Quaternion.identity);
+            yield return Wait(0.5f);
+            Assert.IsTrue(gm.Won);
+        }
+
+        // ---- The pipe yards ----
+
+        [UnityTest]
+        public IEnumerator Yards_StartDry_AndTakeManyTurnsToSolve()
+        {
+            yield return null;
+            var grids = Object.FindObjectsByType<PipeGrid>();
+            Assert.AreEqual(4, grids.Length);
+            foreach (var g in grids)
+            {
+                foreach (var o in g.outlets)
+                {
+                    Assert.IsFalse(o.Live, "no outlet has steam at the start");
+                    if (o.vent != null) Assert.IsFalse(o.vent.open, "so its vent is dry");
+                    foreach (var b in o.opens) Assert.IsFalse(b.solid, "and its bridge is not there");
+                }
+                int[] turns = Solution(g);
+                Assert.IsNotNull(turns, "the yard at " + g.transform.position + " can be solved");
+                int spins = 0;
+                foreach (int t in turns) spins += t;
+                Assert.GreaterOrEqual(spins, 7, "and not in a few turns: the yard at " + g.transform.position);
+            }
+        }
+
+        [UnityTest]
+        public IEnumerator EveryYard_Solved_FeedsItsOutlets_AndKeepsItsLeakDry()
+        {
+            yield return null;
+            foreach (var g in Object.FindObjectsByType<PipeGrid>())
+            {
+                Solve(g);
+                yield return null;
+                foreach (var o in g.outlets)
+                {
+                    Assert.AreEqual(!o.drain, o.Live, "outlet of plate " + o.cell + " in the yard at " + g.transform.position);
+                    if (o.vent != null) Assert.IsTrue(o.vent.open);
+                    foreach (var b in o.opens) Assert.IsTrue(b.solid, "the bridge is there");
+                }
+            }
+        }
+
+        [UnityTest]
+        public IEnumerator RustedPlate_DoesNotTurn_UnderASpin()
+        {
+            var grid = Near<PipeGrid>(RustYard);
+            var gm = Started(Plate(grid, 2));
+            Assert.IsTrue(grid.Locked(2));
+            int before = grid.turns[2];
+            yield return null;
+            yield return Spin(gm);
+            Assert.AreEqual(before, grid.turns[2], "a rusted plate stays as it lies");
+
+            before = grid.turns[0];
+            gm.player.Teleport(Plate(grid, 0), Quaternion.identity);
+            yield return null;
+            yield return Spin(gm);
+            Assert.AreEqual((before + 1) & 3, grid.turns[0], "a free plate still turns");
+        }
+
+        [UnityTest]
+        public IEnumerator Twins_TurnTogether()
+        {
+            var grid = Near<PipeGrid>(TwinYard);
+            Assert.AreEqual(4, grid.Partner(0));
+            Assert.AreEqual(0, grid.Partner(4));
+            var gm = Started(Plate(grid, 0));
+            int a = grid.turns[0], b = grid.turns[4], other = grid.turns[2];
+            yield return null;
+            yield return Spin(gm);
+            Assert.AreEqual((a + 1) & 3, grid.turns[0]);
+            Assert.AreEqual((b + 1) & 3, grid.turns[4], "the twin turned with it");
+            Assert.AreEqual(other, grid.turns[2], "and no other plate did");
+        }
+
+        [UnityTest]
+        public IEnumerator Leak_TakesThePressureFromTheBridge()
+        {
+            yield return null;
+            var grid = Near<PipeGrid>(LeakYard);
+            Solve(grid);
+            yield return null;
+            var bridge = System.Array.Find(grid.outlets, o => !o.drain);
+            var drain = System.Array.Find(grid.outlets, o => o.drain);
+            Assert.IsTrue(bridge.Live);
+
+            grid.Turn(drain.cell); // the plate by the crack now opens towards it, and still feeds the bridge's side
+            yield return null;
+            Assert.IsTrue(drain.Live, "steam reaches the cracked pipe");
+            Assert.IsFalse(bridge.Live, "so the bridge has no pressure");
+            foreach (var b in bridge.opens) Assert.IsFalse(b.solid);
+
+            for (int i = 0; i < 3; i++) grid.Turn(drain.cell);
+            yield return null;
+            Assert.IsFalse(drain.Live);
+            Assert.IsTrue(bridge.Live, "turned back, the bridge wakes again");
+        }
+
+        [UnityTest]
+        public IEnumerator TwinYard_Solved_BlowsTheVentToTheLedge()
+        {
+            var gm = Started(TwinVent + Vector3.up * 0.1f);
+            yield return Wait(4f);
+            Assert.Less(gm.player.transform.position.y, 1f, "a dry vent throws nobody");
+            Solve(Near<PipeGrid>(TwinYard));
+            yield return Ride(gm, TwinVent, Vector2.up, 5f);
+        }
+
+        [UnityTest]
+        public IEnumerator GreatYard_Solved_BlowsTheVentToTheLastLedge()
+        {
+            var gm = Started(LastVent + Vector3.up * 0.1f);
+            Solve(Near<PipeGrid>(GreatYard));
+            yield return Ride(gm, LastVent, Vector2.down, High + 5f);
+        }
+
+        // ---- The boiler room ----
+
+        /// <summary>The highest the feet get in <paramref name="seconds"/> on a vent, steering with <paramref name="stick"/> once in the air.</summary>
+        IEnumerator Highest(GameManager gm, Vector3 vent, Vector2 stick, float seconds, System.Action<float> result)
+        {
+            gm.player.Teleport(vent + Vector3.up * 0.1f, Quaternion.identity);
+            float top = vent.y;
+            for (float t = 0f; t < seconds; t += 1f / 60f)
+            {
+                Vector3 p = gm.player.transform.position;
+                frame.move = p.y > vent.y + 1f ? stick : Vector2.zero;
+                // Back onto the vent after each throw, wherever the stick carried the hero
+                if (gm.player.Grounded && new Vector2(p.x - vent.x, p.z - vent.z).magnitude > 0.5f) gm.player.Teleport(vent + Vector3.up * 0.1f, Quaternion.identity);
+                top = Mathf.Max(top, p.y);
+                yield return null;
+            }
+            frame.move = Vector2.zero;
+            result(top);
+        }
+
+        [UnityTest]
+        public IEnumerator Boiler_FourVents_BlowHarderTheFewerAreOpen()
+        {
+            Started(VentD + new Vector3(0f, 0.1f, -2f));
+            var a = Near<SteamVent>(VentA);
+            yield return Wait(0.1f);
+            Assert.AreEqual(2.2f, a.height, 0.01f, "all four open");
+            yield return Shut(VentD);
+            Assert.AreEqual(4.8f, a.height, 0.01f, "three open");
+            yield return Shut(VentC);
+            Assert.AreEqual(8f, a.height, 0.01f, "two open");
+            yield return Shut(VentB);
+            Assert.AreEqual(12f, a.height, 0.01f, "alone");
+        }
+
+        [UnityTest]
+        public IEnumerator LowLedge_IsOutOfReach_WhileAllFourVentsBlow()
+        {
+            var gm = Started(VentB + Vector3.up * 0.1f);
+            float top = 0f;
+            yield return Highest(gm, VentB, Vector2.up, 6f, t => top = t);
+            Assert.Less(top, LowLedge, "the north vent does not lift to the low ledge");
+        }
+
+        [UnityTest]
+        public IEnumerator LowLedge_IsReached_FromTheNorthVent_OnceOneVentIsShut()
+        {
+            var gm = Started(VentB + Vector3.up * 0.1f);
+            yield return Shut(VentA);
+            yield return Ride(gm, VentB, Vector2.up, LowLedge);
+        }
+
+        [UnityTest]
+        public IEnumerator HighLedge_IsOutOfReach_WhileThreeVentsBlow()
+        {
+            var gm = Started(VentC + Vector3.up * 0.1f);
+            yield return Shut(VentA);
+            float top = 0f;
+            yield return Highest(gm, VentC, Vector2.right, 6f, t => top = t);
+            Assert.Less(top, HighLedge, "the east vent does not lift to the high ledge");
+        }
+
+        [UnityTest]
+        public IEnumerator HighLedge_IsReached_FromTheEastVent_OnceTwoVentsAreShut()
+        {
+            var gm = Started(VentC + Vector3.up * 0.1f);
+            yield return Shut(VentA, VentB);
+            yield return Ride(gm, VentC, Vector2.right, HighLedge);
+        }
+
+        [UnityTest]
+        public IEnumerator WayOut_IsOutOfReach_WhileTwoVentsBlow()
+        {
+            var gm = Started(VentA + Vector3.up * 0.1f);
+            yield return Shut(VentC, VentD);
+            float top = 0f;
+            yield return Highest(gm, VentA, Vector2.left, 6f, t => top = t);
+            Assert.Less(top, High, "the west vent does not lift to the way out");
+        }
+
+        [UnityTest]
+        public IEnumerator WayOut_IsReached_FromTheWestVentAlone()
+        {
+            var gm = Started(VentA + Vector3.up * 0.1f);
+            yield return Shut(VentB, VentC, VentD);
+            yield return Ride(gm, VentA, Vector2.left, High);
+        }
+
+        [UnityTest]
+        public IEnumerator LedgeValves_ShutTheEastAndSouthVents_WithASpinBesideThem()
+        {
+            var gm = Started(new Vector3(27f, LowLedge + 0.1f, 103.2f));
+            var c = Near<SteamVent>(VentC);
+            var d = Near<SteamVent>(VentD);
+            for (int i = 0; i < 120 && !gm.player.Grounded; i++) yield return null;
+            yield return Spin(gm);
+            Assert.IsFalse(c.open, "the wheel on the low ledge shuts the east vent");
+            Assert.IsTrue(d.open);
+
+            gm.player.Teleport(new Vector3(39f, HighLedge + 0.1f, 95f), Quaternion.identity);
+            for (int i = 0; i < 120 && !gm.player.Grounded; i++) yield return null;
+            yield return Wait(1f); // past the pause of the wheel before
+            yield return Spin(gm);
+            Assert.IsFalse(d.open, "the wheel on the high ledge shuts the south vent");
+        }
+
+        // ---- The long yard ----
+
+        [UnityTest]
+        public IEnumerator LongYard_TakesManyPushes_AndParkingEveryCartWakesTheBridge()
+        {
+            var yard = Object.FindAnyObjectByType<CartYard>();
+            foreach (var bug in Object.FindObjectsByType<RustBug>()) bug.gameObject.SetActive(false);
+            var gm = Started(yard.CellPosition(0) + new Vector3(0f, 0.1f, -3f));
+            yield return null;
+            Assert.AreEqual(4, yard.carts.Length);
+            Assert.IsFalse(yard.Solved);
+
+            var pushes = ShuntSolution(yard);
+            Assert.IsNotNull(pushes, "the carts can be parked by pushing alone");
+            Assert.GreaterOrEqual(pushes.Count, 20, "and not in a few pushes");
+            foreach (var p in pushes)
+            {
+                int before = yard.cartCell[p.x];
+                yield return Push(gm, yard, p.x, p.y, p.z);
+                Assert.AreNotEqual(before, yard.cartCell[p.x], "cart " + p.x + " rolled when pushed by " + p.y + ", " + p.z);
+            }
+            Assert.IsTrue(yard.Solved);
+            foreach (var b in yard.opens) Assert.IsTrue(b.solid, "the bridge is there");
+        }
+
+        // ---- The ways on ----
+
+        [UnityTest]
+        public IEnumerator LockedBridges_AreTooWideToJump()
+        {
+            foreach (var bug in Object.FindObjectsByType<RustBug>()) bug.gameObject.SetActive(false);
+            foreach (var arm in Object.FindObjectsByType<Sweeper>()) arm.gameObject.SetActive(false);
+            yield return TooWideToJump(new[]
+            {
+                (from: new Vector3(0.7f, 0.1f, 31f), dir: Vector3.forward, name: "the rust yard's bridge"),
+                (from: new Vector3(-6.7f, High + 0.1f, 97f), dir: Vector3.forward, name: "the leaking yard's bridge"),
+                (from: new Vector3(-6f, High + 0.1f, 129f), dir: Vector3.forward, name: "the cart yard's bridge"),
+                (from: new Vector3(-2.2f, High + 0.1f, 154f), dir: Vector3.right, name: "the bells' bridge"),
+                (from: new Vector3(26.3f, High + 0.1f, 159.5f), dir: Vector3.forward, name: "the great yard's bridge"),
+            });
+        }
+
+        [UnityTest]
+        public IEnumerator LockedBridges_CarryTheHeroAcross_OnceAwake()
+        {
+            foreach (var bug in Object.FindObjectsByType<RustBug>()) bug.gameObject.SetActive(false);
+            var bridges = new List<PhaseBlock[]>
+            {
+                Object.FindAnyObjectByType<BellLock>().opens,
+                Object.FindAnyObjectByType<CartYard>().opens,
+            };
+            foreach (var grid in Object.FindObjectsByType<PipeGrid>())
+                foreach (var outlet in grid.outlets)
+                    if (outlet.opens.Length > 0) bridges.Add(outlet.opens);
+            Assert.AreEqual(5, bridges.Count, "the bells', the cart yard's and three pipe yards'");
+            yield return CarryTheHero(bridges);
+        }
+
+        [UnityTest]
+        public IEnumerator FirstPlatforms_CarryARunToTheRustYard()
+        {
+            // The two platforms pass each other; a hero who waits for each to come close gets across
+            var gm = Started(new Vector3(0f, 0.1f, 5.5f));
+            var platforms = new List<MovingPlatform>(Object.FindObjectsByType<MovingPlatform>());
+            platforms.Sort((a, b) => a.transform.position.z.CompareTo(b.transform.position.z));
+            Assert.AreEqual(2, platforms.Count);
+            foreach (var platform in platforms)
+            {
+                for (int i = 0; i < 900 && Mathf.Abs(platform.transform.position.x) > 0.4f; i++) yield return null;
+                frame.move = Vector2.up;
+                frame.jumpDown = frame.jumpHeld = true;
+                yield return null;
+                frame.jumpDown = false;
+                bool hovered = false;
+                for (int i = 0; i < 300 && !gm.player.Grounded; i++)
+                {
+                    // Steer to the platform as it moves, with the hover on the way down
+                    Vector3 d = platform.transform.position - gm.player.transform.position;
+                    frame.move = new Vector2(Mathf.Clamp(d.x, -1f, 1f), Mathf.Clamp(d.z, -1f, 1f));
+                    frame.jumpDown = !hovered && gm.player.Velocity.y < 0f;
+                    hovered |= frame.jumpDown;
+                    yield return null;
+                }
+                frame = default;
+                Assert.Greater(gm.player.transform.position.y, -0.5f, "landed on the platform at z " + platform.transform.position.z);
+                yield return Wait(0.2f);
+            }
+            for (int i = 0; i < 900 && Mathf.Abs(gm.player.transform.position.x) > 1.2f; i++) yield return null;
+            frame.move = Vector2.up;
+            frame.jumpDown = frame.jumpHeld = true;
+            yield return null;
+            frame.jumpDown = false;
+            for (int i = 0; i < 300 && (!gm.player.Grounded || gm.player.transform.position.z < 19.6f); i++) yield return null;
+            frame = default;
+            Assert.Greater(gm.player.transform.position.z, 19.5f, "and stands on the rust yard's island");
+            Assert.Greater(gm.player.transform.position.y, -0.5f);
+        }
+    }
+}

@@ -9,14 +9,20 @@ Durable notes live in the Obsidian vault page `AstroPobre.md`.
 ## How the project is built
 
 - **The levels are generated from code.** Menu `Tinker Trek > Build Level` (`Assets/Game/Scripts/Editor/LevelBuilder*.cs`)
-  writes the materials, lighting, post-processing, islands, pickups, enemies, hero, camera, HUD and both scenes:
-  `Level01.unity` (Scrapyard Skies, day) and `Level02.unity` (Furnace Night). The title chooses the level with
+  writes the materials, lighting, post-processing, islands, pickups, enemies, hero, camera, HUD and the three scenes:
+  `Level01.unity` (Scrapyard Skies, day), `Level02.unity` (Furnace Night) and `Level03.unity` (Frostpipe Heights, dawn
+  on frosted rock). Each level is harder than the one before. The title chooses the level with
   left and right; a win goes on to the next level (`GameManager.SkipTitle`). Change the builder and run it again; never hand-edit the scene.
 - Layout lives in `LevelBuilder.Level.cs` (level 1) and `LevelBuilder.Level2.cs` (level 2, with its own pieces:
   `Conveyor` (`ConveyorAt`), `SteamVent` (`VentAt`), `FlameJet` (`FlameRow`), `HurtZone` (`MoltenAt`), iron walkways (`Iron`),
   and its puzzles: `PipeGrid` (`PipeGridAt`, `PipeOutlet`: plates turned by a spin until steam reaches a vent or wakes a bridge),
   `Valve` and `Boiler` (`ValveAt`, `BoilerAt`: vents that share one boiler, so each blows higher the fewer are open),
   `CartYard` (`CartYardAt`: carts pushed along rails onto the plates of their colour, with a wheel that sets them back)).
+  Level 3 (`LevelBuilder.Level3.cs`) uses the same pieces with harder rules. A pipe yard can have rusted plates that
+  never turn (`rusted`, drawn on stone), twin plates that turn together (`twins`, a coloured frame and lamp for each pair)
+  and a cracked pipe (`PipeDrain`): while steam reaches it no other outlet has pressure. Its boiler feeds four vents
+  with two valves up on ledges, and its cart yard has four carts. Design a pipe yard or cart yard with a solver first:
+  the tests solve each one by search (`SteamLevelTests.Solution`, `ShuntSolution`) and fail if it cannot be solved.
   Reach to design gaps with: a full jump clears about 4 m, a jump plus hover about 9 m, a jump climbs 2.2 m; a vent
   throws to its `height` above the vent, and the hover with the spin's pop adds about 0.6 m to any of these.
   The longest flight there is (the spin's pop on the way down from the jump, then the hover) is 12 m, and an island's
@@ -37,6 +43,8 @@ Durable notes live in the Obsidian vault page `AstroPobre.md`.
   `<name>_BaseColor.png`), placed by `LevelBuilder.Props.cs`: `Model(key, ..., fit)` sizes a model to a
   bounding box, `IslandModel` turns the Meshy island into a flat-topped mesh that is also the collider.
   A missing file falls back to the old primitive. Colliders stay simple shapes; the model is only the look.
+- A flat coloured face (a plate's cap, a cart's plate, a twin's frame) gets the riveted panel texture (`Panel`, `Panelled`),
+  not a plain colour, and a new piece reuses a model from `Art/Props` before it uses a primitive.
 - Materials are written by the builder the way the Editor itself would save them, or the Editor changes them when it
   next loads the file and a test run leaves them modified: a see-through material goes through `Ghost()`
   (`_SrcBlend` One with `_ALPHAPREMULTIPLY_ON`); a glowing one needs `globalIlluminationFlags = RealtimeEmissive`

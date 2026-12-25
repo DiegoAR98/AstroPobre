@@ -1,3 +1,5 @@
+using System.IO;
+using UnityEditor;
 using UnityEngine;
 
 namespace TinkerTrek.EditorTools
@@ -11,6 +13,7 @@ namespace TinkerTrek.EditorTools
         static void Level()
         {
             if (level == 2) { Level2(); return; }
+            if (level == 3) { Level3(); return; }
             // 1. Start island: room to run, turn and jump
             Island("Start", new Vector3(0f, 0f, 0f), new Vector3(14f, 5f, 14f));
             Tree(new Vector3(-4.5f, 0f, 3.5f), 1.2f, leaf);
@@ -510,11 +513,52 @@ namespace TinkerTrek.EditorTools
             var rim = Prim(PrimitiveType.Cylinder, "Rim", root, new Vector3(0f, 0.02f, 0f), new Vector3(2f, 0.02f, 2f), dark, false);
             if (Model("sweeper_hub", "RimModel", root, Vector3.zero, new Vector3(2.1f, 0.05f, 2.1f), 0f, PropMat("sweeper_hub", 0.4f, 0.4f)) != null) Hide(rim);
             var plate = root.gameObject.AddComponent<Plate>();
-            plate.cap = Prim(PrimitiveType.Cylinder, "Cap", root, new Vector3(0f, 0.06f, 0f), new Vector3(1.6f, 0.04f, 1.6f), capMat, false).transform;
+            plate.cap = Prim(PrimitiveType.Cylinder, "Cap", root, new Vector3(0f, 0.06f, 0f), new Vector3(1.6f, 0.04f, 1.6f), Panelled(capMat), false).transform;
             plate.on = on;
             plate.off = off;
             plate.holdSeconds = holdSeconds;
             return plate;
+        }
+
+        /// <summary>A copy of a plain coloured material with the riveted panel drawn on it, for the flat face of a plate.</summary>
+        static Material Panelled(Material from)
+        {
+            bool glows = from.IsKeywordEnabled("_EMISSION");
+            var m = Lit(from.name.Substring(2) + "Panel", from.GetColor("_BaseColor"), 0.4f, 0f, glows ? from.GetColor("_EmissionColor") : (Color?)null);
+            Panel(m);
+            return m;
+        }
+
+        /// <summary>Draws the riveted panel on a material: a frame, a ring and four rivets, in greys the material's colour tints.</summary>
+        static void Panel(Material m)
+        {
+            string path = Gen + "/T_Panel.png";
+            if (!File.Exists(path))
+            {
+                const int n = 128;
+                var t = new Texture2D(n, n, TextureFormat.RGBA32, false);
+                for (int y = 0; y < n; y++)
+                    for (int x = 0; x < n; x++)
+                    {
+                        float u = (x + 0.5f) / n - 0.5f, v = (y + 0.5f) / n - 0.5f;
+                        float edge = 0.5f - Mathf.Max(Mathf.Abs(u), Mathf.Abs(v)), r = Mathf.Sqrt(u * u + v * v);
+                        float rivet = new Vector2(Mathf.Abs(u) - 0.36f, Mathf.Abs(v) - 0.36f).magnitude;
+                        float g = 1f;
+                        if (edge < 0.05f) g = 0.5f;
+                        else if (edge < 0.08f) g = 0.78f;
+                        if (r > 0.27f && r < 0.31f) g = 0.6f;
+                        if (r < 0.06f) g = 0.6f;
+                        if (rivet < 0.035f) g = 0.45f;
+                        if (Mathf.Abs(Mathf.Abs(u) - Mathf.Abs(v)) < 0.012f && r > 0.31f && edge > 0.08f) g = 0.8f;
+                        t.SetPixel(x, y, new Color(g, g, g, 1f));
+                    }
+                File.WriteAllBytes(path, t.EncodeToPNG());
+                AssetDatabase.ImportAsset(path);
+            }
+            var tex = AssetDatabase.LoadAssetAtPath<Texture2D>(path);
+            m.SetTexture("_BaseMap", tex);
+            m.SetTexture("_EmissionMap", tex);
+            EditorUtility.SetDirty(m);
         }
 
         /// <summary>Bells in the order they must be rung; each shows its place as a row of dots.</summary>
@@ -713,7 +757,7 @@ namespace TinkerTrek.EditorTools
             // times. Level 1 keeps the one-piece crab, which the owner prefers there.
             string bodyKey = spiked ? "bug_body_spiked" : "bug_body";
             var legs = new Transform[6];
-            bool parts = level == 2 && PropPrefab(bodyKey) != null && PropPrefab("bug_leg") != null;
+            bool parts = level >= 2 && PropPrefab(bodyKey) != null && PropPrefab("bug_leg") != null;
             if (parts)
             {
                 Model(bodyKey, "Model", root, new Vector3(0f, 0.2f, 0f), new Vector3(spiked ? 1.3f : 1.1f, 0f, 0f), 0f, PropMat(bodyKey, 0.3f, 0.2f));

@@ -32,7 +32,10 @@ namespace TinkerTrek.EditorTools
             molten.SetTexture("_BaseMap", Mottle("Molten", 93, 0.5f));
             molten.SetTexture("_EmissionMap", Mottle("Molten", 93, 0.5f));
             pipeDry = Lit("PipeDry", new Color(0.62f, 0.37f, 0.22f), 0.6f, 0.7f);
+            pipeDry.SetTexture("_BaseMap", Mottle("Pipe", 29, 0.4f));
             pipeLive = Lit("PipeLive", new Color(0.8f, 0.32f, 0.12f), 0.6f, 0.3f, new Color(1f, 0.26f, 0.04f) * 0.8f);
+            pipeLive.SetTexture("_BaseMap", Mottle("Pipe", 29, 0.4f));
+            pipeLive.SetTexture("_EmissionMap", Mottle("Pipe", 29, 0.4f));
             var dot = SoftDot();
             steamMat = Particle("Steam", dot, new Color(0.9f, 0.95f, 1f, 0.5f));
             fireMat = Particle("Fire", dot, new Color(1.6f, 0.42f, 0.06f, 0.9f));
@@ -234,8 +237,11 @@ namespace TinkerTrek.EditorTools
         /// <paramref name="turns"/> its quarter turns at the start, both row by row from the south-west plate,
         /// which lies at <paramref name="origin"/>. Steam comes in through one side of one plate.
         /// </summary>
-        static PipeGrid PipeGridAt(Vector3 origin, int width, int depth, int[] shape, int[] turns, int sourceCell, int sourceSide)
+        static PipeGrid PipeGridAt(Vector3 origin, int width, int depth, int[] shape, int[] turns, int sourceCell, int sourceSide,
+            int[] rusted = null, int[] twins = null)
         {
+            rusted = rusted ?? new int[0]; // plates that never turn: they lie on stone
+            twins = twins ?? new int[0];   // pairs of plates that turn together: each pair has lamps of one colour
             const float pitch = 2.2f, lift = 0.13f;
             var root = new GameObject("PipeGrid").transform;
             root.SetParent(world, false);
@@ -251,12 +257,38 @@ namespace TinkerTrek.EditorTools
             grid.liveMat = pipeLive;
             grid.dryMat = pipeDry;
             grid.plates = new Transform[shape.Length];
+            if (rusted.Length > 0)
+            {
+                grid.locked = new bool[shape.Length];
+                foreach (int c in rusted) grid.locked[c] = true;
+            }
+            if (twins.Length > 0)
+            {
+                grid.link = new int[shape.Length];
+                for (int i = 0; i < shape.Length; i++) grid.link[i] = -1;
+                for (int k = 0; k < twins.Length; k += 2)
+                {
+                    grid.link[twins[k]] = twins[k + 1];
+                    grid.link[twins[k + 1]] = twins[k];
+                }
+            }
             for (int i = 0; i < shape.Length; i++)
             {
                 var at = new Vector3(i % width, 0f, i / width) * pitch;
-                Prim(PrimitiveType.Cube, "Bed", root, at + Vector3.up * 0.02f, new Vector3(pitch - 0.12f, 0.04f, pitch - 0.12f), dark, false);
-                // The disc does not show its turn, so it stays out of the part that turns and keeps its colour
-                Prim(PrimitiveType.Cylinder, "Disc", root, at + Vector3.up * 0.05f, new Vector3(pitch - 0.4f, 0.012f, pitch - 0.4f), iron, false);
+                int pair = System.Array.IndexOf(twins, i) / 2;
+                if (grid.Locked(i) && Model("stone_slab", "Bed", root, at + Vector3.up * 0.06f, new Vector3(pitch - 0.1f, 0f, pitch - 0.1f), hang: true) != null) { }
+                else if (grid.Partner(i) >= 0)
+                {
+                    // A coloured frame round the plate and a lamp at its corner, the same for both plates of a pair
+                    Color c = TwinColours[pair % TwinColours.Length];
+                    var frame = Lit("Twin" + pair, c, 0.4f, 0f, c * 0.9f);
+                    Panel(frame);
+                    Prim(PrimitiveType.Cube, "Frame", root, at + Vector3.up * 0.015f, new Vector3(pitch - 0.04f, 0.03f, pitch - 0.04f), frame, false);
+                    Model("catwalk", "Bed", root, at, new Vector3(pitch - 0.5f, 0.05f, pitch - 0.5f));
+                    Model("bell", "Lamp", root, at + new Vector3(pitch * 0.5f - 0.3f, 0f, pitch * 0.5f - 0.3f), new Vector3(0f, 0.55f, 0f), 0f, frame);
+                }
+                else if (Model("catwalk", "Bed", root, at, new Vector3(pitch - 0.12f, 0.05f, pitch - 0.12f)) == null)
+                    Prim(PrimitiveType.Cube, "Bed", root, at + Vector3.up * 0.02f, new Vector3(pitch - 0.12f, 0.04f, pitch - 0.12f), dark, false);
                 var plate = new GameObject("Plate" + i).transform;
                 plate.SetParent(root, false);
                 plate.localPosition = at;
@@ -283,6 +315,26 @@ namespace TinkerTrek.EditorTools
             grid.outlets = all.ToArray();
         }
 
+        /// <summary>A cracked pipe out of one side of one plate: steam that reaches it leaks away, and no other outlet has pressure.</summary>
+        static void PipeDrain(PipeGrid grid, int cell, int side, Vector3 runTo)
+        {
+            PipeOutlet(grid, cell, side, null, new PhaseBlock[0], runTo);
+            var drain = grid.outlets[grid.outlets.Length - 1];
+            drain.drain = true;
+            Model("steam_vent", "Crack", world, new Vector3(runTo.x, grid.transform.position.y, runTo.z), new Vector3(1.1f, 0.1f, 1.1f));
+            drain.leak = Particles("Leak", world, steamMat, 0.6f, 0.25f, 0.9f, 4f, -0.1f, true);
+            drain.leak.transform.position = runTo;
+            var cone = drain.leak.shape;
+            cone.shapeType = ParticleSystemShapeType.Cone;
+            cone.angle = 18f;
+            cone.radius = 0.25f;
+            cone.rotation = new Vector3(-90f, 0f, 0f);
+            var rate = drain.leak.emission;
+            rate.rateOverTime = 60f;
+        }
+
+        static readonly Color[] TwinColours = { new Color(0.2f, 0.85f, 0.95f), new Color(1f, 0.35f, 0.8f), new Color(0.6f, 1f, 0.3f) };
+
         /// <summary>A valve wheel for a vent: on the ground, or with <paramref name="pole"/> that far above it.</summary>
         static void ValveAt(Vector3 ground, SteamVent vent, float pole = 0f)
         {
@@ -301,8 +353,11 @@ namespace TinkerTrek.EditorTools
             root.position = ground + Vector3.up * (pole + grip);
             if (pole > 0f)
             {
-                Prim(PrimitiveType.Cylinder, "Pole", root, Vector3.down * (grip + pole * 0.5f), new Vector3(0.26f, pole * 0.5f, 0.26f), iron, false);
-                Prim(PrimitiveType.Cylinder, "Foot", root, Vector3.down * (grip + pole - 0.06f), new Vector3(0.8f, 0.06f, 0.8f), iron, false);
+                if (Model("windmill_tower", "Pole", root, Vector3.down * (grip + pole), new Vector3(0.9f, pole, 0.9f)) == null)
+                {
+                    Prim(PrimitiveType.Cylinder, "Pole", root, Vector3.down * (grip + pole * 0.5f), new Vector3(0.26f, pole * 0.5f, 0.26f), iron, false);
+                    Prim(PrimitiveType.Cylinder, "Foot", root, Vector3.down * (grip + pole - 0.06f), new Vector3(0.8f, 0.06f, 0.8f), iron, false);
+                }
             }
             else
             {
@@ -325,11 +380,12 @@ namespace TinkerTrek.EditorTools
         }
 
         /// <summary>One boiler behind these vents: they blow all the time, harder the fewer are open. Three lamps by each show how hard.</summary>
-        static void BoilerAt(SteamVent[] vents, float[] limit)
+        static void BoilerAt(SteamVent[] vents, float[] limit, float[] heights = null)
         {
             var go = new GameObject("Boiler");
             go.transform.SetParent(world, false);
             var boiler = go.AddComponent<Boiler>();
+            if (heights != null) boiler.heights = heights;
             boiler.vents = vents;
             boiler.limit = limit;
             boiler.lampOn = Lit("PressureLamp", new Color(0.2f, 0.8f, 0.9f), 0.8f, 0f, new Color(0.15f, 0.85f, 1f) * 1.3f);
@@ -339,9 +395,15 @@ namespace TinkerTrek.EditorTools
             {
                 vents[i].period = vents[i].onSeconds = 1f;
                 // A gauge by the vent: a dark bar with three lamps, more of them lit the harder it blows
-                Prim(PrimitiveType.Cube, "Gauge", vents[i].transform, new Vector3(0f, 0.06f, -1.3f), new Vector3(1.3f, 0.12f, 0.36f), iron, false);
+                if (Model("catwalk", "Gauge", vents[i].transform, new Vector3(0f, 0f, -1.3f), new Vector3(1.4f, 0.1f, 0.5f)) == null)
+                    Prim(PrimitiveType.Cube, "Gauge", vents[i].transform, new Vector3(0f, 0.06f, -1.3f), new Vector3(1.3f, 0.12f, 0.36f), iron, false);
                 for (int k = 0; k < 3; k++)
-                    boiler.lamps[i * 3 + k] = Prim(PrimitiveType.Sphere, "Lamp", vents[i].transform, new Vector3((k - 1) * 0.4f, 0.14f, -1.3f), Vector3.one * 0.24f, dark, false).GetComponent<Renderer>();
+                {
+                    var at = new Vector3((k - 1) * 0.42f, 0.08f, -1.3f);
+                    var lamp = Model("bell", "Lamp", vents[i].transform, at, new Vector3(0f, 0.42f, 0f), 0f, dark);
+                    boiler.lamps[i * 3 + k] = lamp != null ? lamp.GetComponentInChildren<Renderer>()
+                        : Prim(PrimitiveType.Sphere, "Lamp", vents[i].transform, at + Vector3.up * 0.06f, Vector3.one * 0.24f, dark, false).GetComponent<Renderer>();
+                }
             }
         }
 
@@ -356,7 +418,7 @@ namespace TinkerTrek.EditorTools
                 Prim(PrimitiveType.Cube, "Rail", parent, mid + side * s + Vector3.up * 0.05f, alongX ? new Vector3(length, 0.08f, 0.08f) : new Vector3(0.08f, 0.08f, length), metal, false)
                     .GetComponent<Renderer>().shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
             for (float t = -back + 0.25f; t < front; t += 0.5f)
-                Prim(PrimitiveType.Cube, "Sleeper", parent, at + axis * t + Vector3.up * 0.02f, alongX ? new Vector3(0.2f, 0.04f, 1.25f) : new Vector3(1.25f, 0.04f, 0.2f), wood, false)
+                Prim(PrimitiveType.Cube, "Sleeper", parent, at + axis * t + Vector3.up * 0.02f, alongX ? new Vector3(0.2f, 0.04f, 1.25f) : new Vector3(1.25f, 0.04f, 0.2f), PropMat("crate"), false)
                     .GetComponent<Renderer>().shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
         }
 
@@ -405,6 +467,8 @@ namespace TinkerTrek.EditorTools
                 yard.plateOn[i] = Lit("CartPlateOn" + i, c, 0.4f, 0f, c * 1.8f);
                 yard.plateOff[i] = Lit("CartPlateOff" + i, c * 0.6f, 0.4f, 0f, c * 0.3f);
                 var plateAt = new Vector3(homes[i] % width * pitch, 0.015f, homes[i] / width * pitch);
+                Panel(yard.plateOn[i]);
+                Panel(yard.plateOff[i]);
                 yard.plates[i] = Prim(PrimitiveType.Cube, "Plate" + i, root, plateAt, new Vector3(1.96f, 0.03f, 1.96f), yard.plateOff[i], false).GetComponent<Renderer>();
 
                 var cart = new GameObject("Cart" + i).transform;

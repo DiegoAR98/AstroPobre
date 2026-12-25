@@ -167,7 +167,7 @@ namespace TinkerTrek.EditorTools
             var go = new GameObject("Body");
             go.transform.SetParent(root, false);
             go.AddComponent<MeshFilter>().sharedMesh = mesh;
-            go.AddComponent<MeshRenderer>().sharedMaterials = level == 2 ? new[] { NightRock(), slagTop } : new[] { PropMat("island_base", 0.1f), grassTop };
+            go.AddComponent<MeshRenderer>().sharedMaterials = level == 3 ? new[] { FrostRock(), snowTop } : level == 2 ? new[] { NightRock(), slagTop } : new[] { PropMat("island_base", 0.1f), grassTop };
             go.AddComponent<MeshCollider>().sharedMesh = mesh;
             go.isStatic = true;
             return true;

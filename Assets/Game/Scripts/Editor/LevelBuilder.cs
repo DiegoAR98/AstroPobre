@@ -21,8 +21,8 @@ namespace TinkerTrek.EditorTools
         static Material grass, earth, stone, wood, leaf, leafB, copper, teal, lensMat, dark, gold, cellMat, bugMat, bugEye, cloud, metal, lampOff, dustMat, sparkMat, platformMat, grassTop;
         static Transform world;
         static int gearCount, cellCount;
-        static int level; // the level being built: 1 Scrapyard Skies (day), 2 Furnace Night
-        static readonly string[] LevelNames = { "Scrapyard Skies", "Furnace Night" };
+        static int level; // the level being built: 1 Scrapyard Skies (day), 2 Furnace Night, 3 Frostpipe Heights (dawn)
+        static readonly string[] LevelNames = { "Scrapyard Skies", "Furnace Night", "Frostpipe Heights" };
         public static string ScenePathFor(int n) => "Assets/Game/Scenes/Level" + n.ToString("00") + ".unity";
 
         [MenuItem("Tinker Trek/Build Level")]
@@ -275,6 +275,7 @@ namespace TinkerTrek.EditorTools
         static void Lighting()
         {
             if (level == 2) { NightLighting(); return; }
+            if (level == 3) { DawnLighting(); return; }
             var sunGo = new GameObject("Sun");
             var sun = sunGo.AddComponent<Light>();
             sun.type = LightType.Directional;
