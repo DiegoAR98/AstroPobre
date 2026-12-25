@@ -1,6 +1,6 @@
 # Tinker Trek: validation report
 
-2026-12-25, branch `feature/vertical-slice`. The puzzle pass and the body physics of 2026-12-25 are pushed to GitHub (`main` and `feature/vertical-slice`); the game published on Netlify is still the build of `b9a5d81`.
+2026-12-25, branch `feature/vertical-slice`. The puzzle pass and the body physics of 2026-12-25 are pushed to GitHub (`main` and `feature/vertical-slice`) and published on Netlify (the web build of `4ab9ff1`, deployed 2026-12-25).
 
 ## What this is
 
@@ -27,7 +27,7 @@ characters or levels.
 | Body physics (2026-12-25, one commit, `4ab9ff1`) | Only the look of the hero changed: the motor, its numbers and the levels are as they were. The body is a weight on a spring over the feet. It hangs back about 6° when the hero starts, rocks on about 14° when it stops, is thrown back about 10° while a run is turned round, and swings back over the feet with one pass; a turn that is held is leaned into (about 5° on a circle of two seconds). The lean goes through the skeleton (a share about the feet, the rest along the spine, the head later and further, the arms against it) where the model used to tilt as one piece. The stick thrown back at a run is a skid: dust, a scrape, the feet planted until they have stopped. A walk on part of the stick takes shorter, slower steps where it played the run in slow motion. Every strength is one number under "Body" in `MoveTuning.cs`. Judged by me from the spring's numbers and from frames frozen at set moments; then played by the owner, who kept it ("it looks really good the new movement"). No credits spent |
 | Automated tests | 31 Edit Mode + 137 Play Mode (26 for level 1, 35 for level 2, 32 for level 3, 24 for level 4, 14 on the motor, 6 on the body), all passing |
 | Windows build | Built, starts cleanly (headless smoke run) |
-| Browser build | Built (31 MB), own full-window page with title and controls while loading. Checked in Chrome on 2026-12-24: loads, starts, pause menu works with the keyboard, no console errors, 144 frames a second at 3841x1836 on the owner's PC. Rebuilt 2026-12-25 with four levels (47 MB) and checked in Chrome from a local server: the title shows the new icons, left from level 1 goes round to level 4, level 4 starts and runs, no console errors; that build is the one on Netlify. Rebuilt again after the puzzle pass (47 MB) and checked the same way: it loads, starts, pauses, and the puzzle log opens and fits a window narrower than 4:3; no console errors. The puzzle pass build is local only |
+| Browser build | Built (31 MB), own full-window page with title and controls while loading. Checked in Chrome on 2026-12-24: loads, starts, pause menu works with the keyboard, no console errors, 144 frames a second at 3841x1836 on the owner's PC. Rebuilt 2026-12-25 with four levels (47 MB) and checked in Chrome from a local server: the title shows the new icons, left from level 1 goes round to level 4, level 4 starts and runs, no console errors; that build was the one on Netlify until the last one below. Rebuilt again after the puzzle pass (47 MB) and checked the same way: it loads, starts, pauses, and the puzzle log opens and fits a window narrower than 4:3; no console errors. Rebuilt once more with the body physics (47 MB) and published on Netlify on 2026-12-25 at the owner's word: the live site loads that build, starts and plays in Chrome with the new movement, no console errors |
 | Played by a person with a controller | Windows build: done by the owner, "feels really good so far". Published browser build: played by the owner with a controller. Body physics build: played by the owner on 2026-12-25, "it looks really good the new movement". No report yet from a playthrough of levels 3 and 4 |
 
 ## Movement investigation
@@ -211,8 +211,7 @@ crate, above.
 ## Decisions waiting for you
 
 1. Play levels 2 to 4 in the puzzle pass build and say which puzzles were fun, which were a chore and which were unclear. The puzzle log in the pause menu has the numbers (left and right turn to the other levels).
-2. Say when to publish the puzzle pass and the body physics on Netlify.
-3. Look at the new art in either build and say what to change or add next.
+2. Look at the new art in either build and say what to change or add next.
 
 Done since the first version of this report: Web Build Support installed by the owner, Windows build played
 with a controller, Unity CLI updated to 1.4.0 and the AI plugin to 0.4.0-beta.1, branch pushed.
