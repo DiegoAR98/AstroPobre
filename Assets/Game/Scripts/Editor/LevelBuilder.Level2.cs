@@ -167,9 +167,9 @@ namespace TinkerTrek.EditorTools
             return jet;
         }
 
-        static ParticleSystem Cone(string name, Transform parent, float life, float size, float speed, float rate)
+        static ParticleSystem Cone(string name, Transform parent, float life, float size, float speed, float rate, Material mat = null)
         {
-            var ps = Particles(name, parent, fireMat, life, 0.12f, size, speed, 0f, true);
+            var ps = Particles(name, parent, mat != null ? mat : fireMat, life, 0.12f, size, speed, 0f, true);
             var main = ps.main;
             main.startLifetime = life;
             main.startSpeed = new ParticleSystem.MinMaxCurve(speed * 0.8f, speed);
@@ -288,7 +288,7 @@ namespace TinkerTrek.EditorTools
             return false;
         }
 
-        static Renderer[] Pipe(Transform parent, Vector3 from, Vector3 to, Material mat)
+        static Renderer[] Pipe(Transform parent, Vector3 from, Vector3 to, Material mat, float across = 0.5f)
         {
             Vector3 d = to - from;
             if (PropPrefab("pipe_straight") != null)
@@ -301,7 +301,7 @@ namespace TinkerTrek.EditorTools
                 along.localPosition = from;
                 along.localRotation = Quaternion.FromToRotation(Vector3.right, d.normalized);
                 for (int k = 0; k < n; k++)
-                    run[k] = PipePiece(along, "pipe_straight", Quaternion.identity, new Vector3(d.magnitude / n, 0.5f / 0.57f, 0.5f / 0.58f), Vector3.zero, Vector3.right * (d.magnitude * (k + 0.5f) / n), mat == pipeLive);
+                    run[k] = PipePiece(along, "pipe_straight", Quaternion.identity, new Vector3(d.magnitude / n, across / 0.57f, across / 0.58f), Vector3.zero, Vector3.right * (d.magnitude * (k + 0.5f) / n), mat == pipeLive);
                 return run;
             }
             var turn = Quaternion.FromToRotation(Vector3.up, d.normalized);

@@ -14,6 +14,7 @@ namespace TinkerTrek.EditorTools
         {
             if (level == 2) { Level2(); return; }
             if (level == 3) { Level3(); return; }
+            if (level == 4) { Level4(); return; }
             // 1. Start island: room to run, turn and jump
             Island("Start", new Vector3(0f, 0f, 0f), new Vector3(14f, 5f, 14f));
             Tree(new Vector3(-4.5f, 0f, 3.5f), 1.2f, leaf);
@@ -361,7 +362,7 @@ namespace TinkerTrek.EditorTools
                 Prim(PrimitiveType.Sphere, "Under", go.transform, new Vector3(0f, -0.6f, 0f), new Vector3(0.85f, 1.4f, 0.85f), earth, false);
         }
 
-        static void Platform(Vector3 top, Vector3 size, Vector3 offset, float period, float phase)
+        static MovingPlatform Platform(Vector3 top, Vector3 size, Vector3 offset, float period, float phase)
         {
             var go = Prim(PrimitiveType.Cube, "MovingPlatform", world, top + Vector3.down * (size.y * 0.5f), size, platformMat, true);
             // The model hangs from the walkable top; its parent is the stretched collider box, so undo that stretch
@@ -376,6 +377,7 @@ namespace TinkerTrek.EditorTools
             mp.offset = offset;
             mp.period = period;
             mp.phase = phase;
+            return mp;
         }
 
         /// <summary>A spring pad lying on the ground at <paramref name="ground"/>.</summary>

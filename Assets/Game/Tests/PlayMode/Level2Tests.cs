@@ -17,11 +17,11 @@ namespace TinkerTrek.Tests
         static readonly Vector3 StepVent = new Vector3(-1f, 9f, 109f);
 
         [UnityTest]
-        public IEnumerator Level2_IsTheSecondOfThree_WithEightCells()
+        public IEnumerator Level2_IsTheSecondOfFour_WithEightCells()
         {
             var gm = GameManager.Instance;
             Assert.AreEqual(2, gm.level);
-            Assert.AreEqual(3, gm.levelCount);
+            Assert.AreEqual(4, gm.levelCount);
             int gears = 0, cells = 0;
             foreach (var p in Object.FindObjectsByType<Pickup>(FindObjectsInactive.Include))
                 if (p.isCell) cells++; else gears++;

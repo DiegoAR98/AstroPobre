@@ -30,11 +30,11 @@ namespace TinkerTrek.Tests
         }
 
         [UnityTest]
-        public IEnumerator Level3_IsTheThirdOfThree_WithEightCells()
+        public IEnumerator Level3_IsTheThirdOfFour_WithEightCells()
         {
             var gm = GameManager.Instance;
             Assert.AreEqual(3, gm.level);
-            Assert.AreEqual(3, gm.levelCount);
+            Assert.AreEqual(4, gm.levelCount);
             Assert.AreEqual("Frostpipe Heights", gm.levelName);
             int gears = 0, cells = 0;
             foreach (var p in Object.FindObjectsByType<Pickup>(FindObjectsInactive.Include))
@@ -47,11 +47,11 @@ namespace TinkerTrek.Tests
         }
 
         [UnityTest]
-        public IEnumerator Title_Right_GoesRoundToTheFirstLevel()
+        public IEnumerator Title_Right_GoesOnToTheFourthLevel()
         {
             frame.menu = Vector2.right;
-            for (int i = 0; i < 600 && (GameManager.Instance == null || GameManager.Instance.level != 1); i++) yield return null;
-            Assert.AreEqual(1, GameManager.Instance.level);
+            for (int i = 0; i < 600 && (GameManager.Instance == null || GameManager.Instance.level != 4); i++) yield return null;
+            Assert.AreEqual(4, GameManager.Instance.level);
         }
 
         [UnityTest]

@@ -10,13 +10,25 @@ namespace TinkerTrek
         public float period = 5f;   // seconds for there and back
         public float phase;
 
-        Vector3 origin;
+        public bool running = true; // a platform that is not running waits where it is: a light yard switches its lifts
 
-        void Awake() => origin = transform.position;
+        Vector3 origin;
+        float waited; // seconds spent not running, taken out of its clock
+
+        void Awake()
+        {
+            origin = transform.position;
+            if (!running) waited = Time.time; // a lift that starts switched off leaves from its first end when it is switched on
+        }
 
         void Update()
         {
-            float k = 0.5f - 0.5f * Mathf.Cos((Time.time / period + phase) * Mathf.PI * 2f);
+            if (!running)
+            {
+                waited += Time.deltaTime;
+                return;
+            }
+            float k = 0.5f - 0.5f * Mathf.Cos(((Time.time - waited) / period + phase) * Mathf.PI * 2f);
             transform.position = origin + offset * k;
         }
     }
