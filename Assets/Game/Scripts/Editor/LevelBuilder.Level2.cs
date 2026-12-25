@@ -393,15 +393,24 @@ namespace TinkerTrek.EditorTools
             return grid;
         }
 
-        /// <summary>Steam leaving one side of one plate: it drives a vent or wakes blocks. The fixed pipe runs on to <paramref name="runTo"/>.</summary>
-        static void PipeOutlet(PipeGrid grid, int cell, int side, SteamVent vent, PhaseBlock[] opens, Vector3 runTo)
+        /// <summary>
+        /// Steam leaving one side of one plate: it drives a vent or wakes blocks. The fixed pipe runs on to
+        /// <paramref name="runTo"/>, and from there to each point of <paramref name="onTo"/> in turn.
+        /// </summary>
+        static void PipeOutlet(PipeGrid grid, int cell, int side, SteamVent vent, PhaseBlock[] opens, Vector3 runTo, params Vector3[] onTo)
         {
             Vector3 dir = side == PipeMath.North ? Vector3.forward : side == PipeMath.East ? Vector3.right : side == PipeMath.South ? Vector3.back : Vector3.left;
             Vector3 from = grid.transform.position + new Vector3(cell % grid.width, 0f, cell / grid.width) * grid.pitch + dir * (grid.pitch * 0.5f);
             from.y = runTo.y;
             if (vent != null) vent.open = false;
+            var run = new System.Collections.Generic.List<Renderer>(Pipe(world, from, runTo, pipeDry));
+            foreach (Vector3 next in onTo)
+            {
+                run.AddRange(Pipe(world, runTo, next, pipeDry));
+                runTo = next;
+            }
             var all = new System.Collections.Generic.List<PipeGrid.Outlet>(grid.outlets);
-            all.Add(new PipeGrid.Outlet { cell = cell, side = side, vent = vent, opens = opens, run = Pipe(world, from, runTo, pipeDry) });
+            all.Add(new PipeGrid.Outlet { cell = cell, side = side, vent = vent, opens = opens, run = run.ToArray() });
             grid.outlets = all.ToArray();
         }
 

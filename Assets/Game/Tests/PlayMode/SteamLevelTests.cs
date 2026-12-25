@@ -314,6 +314,40 @@ namespace TinkerTrek.Tests
             return best;
         }
 
+        /// <summary>
+        /// How often a player who never plans is done within twice the <paramref name="best"/> answer. From
+        /// <paramref name="start"/> they make the move that shows the most progress, at random among equals, and any
+        /// move at all when none shows more. A setting of the puzzle is a number, and <paramref name="step"/> gives
+        /// the setting after one of its <paramref name="moves"/>. The tries are the same on every run of the tests.
+        /// </summary>
+        protected static float Fiddled(int start, int moves, System.Func<int, int, int> step, int[] progress, bool[] done, int best, int tries = 300)
+        {
+            var chance = new System.Random(1);
+            var top = new List<int>();
+            int won = 0;
+            for (int t = 0; t < tries; t++)
+            {
+                int s = start;
+                for (int made = 0; made < 2 * best && !done[s]; made++)
+                {
+                    int most = int.MinValue;
+                    for (int m = 0; m < moves; m++)
+                    {
+                        int next = step(s, m);
+                        if (progress[next] > most)
+                        {
+                            most = progress[next];
+                            top.Clear();
+                        }
+                        if (progress[next] == most) top.Add(next);
+                    }
+                    s = most > progress[s] ? top[chance.Next(top.Count)] : step(s, chance.Next(moves));
+                }
+                if (done[s]) won++;
+            }
+            return won / (float)tries;
+        }
+
         /// <summary>The longest jump there is, from each run-up, ends under the floor well short of the far side.</summary>
         protected IEnumerator TooWideToJump((Vector3 from, Vector3 dir, string name)[] runs)
         {

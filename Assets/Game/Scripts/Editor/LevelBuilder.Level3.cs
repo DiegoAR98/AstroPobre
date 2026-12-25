@@ -263,36 +263,41 @@ namespace TinkerTrek.EditorTools
             Hint(new Vector3(-6f, high, 149.2f), 1.8f, "Four bells: fewest dots first. Mind the arm as you go round.");
             GearLine(new Vector3(3f, high + 0.9f, 154f), new Vector3(5f, 0f, 0f), 3);
 
-            // 11. The great yard: sixteen plates, five rusted, two pairs of twins, a vent to feed, a bridge to wake
-            //     and a cracked pipe to keep dry, all at once
+            // 11. The great yard: sixteen plates, four rusted, two pairs of twins and a cracked pipe to keep dry. Its vent
+            //     throws to a ledge and its bridge leaves from up there, so the two need steam at the same time: that
+            //     leaves one setting of the plates, and each pair of twins has a plate on either way.
             Island("H_Great", new Vector3(24.5f, high, 154f), new Vector3(18f, 6f, 18f));
             CheckpointAt(new Vector3(17.6f, high, 157.6f), 90f);
             FurnaceAt(new Vector3(17.9f, high, 151.2f), 3.2f, 60f);
+            const float ledge = high + 5f;
+            var lastVent = VentAt(new Vector3(31f, high, 157.3f), 6.5f, 0f);
+            Iron("H_Last", new Vector3(31f, ledge, 163.1f), new Vector3(5f, 1f, 5f));
+            Cell(new Vector3(31f, ledge + 1f, 163.1f));
+            Gear(new Vector3(31f, high + 4.4f, 158.5f));
+            Gear(new Vector3(31f, high + 6.2f, 159.8f));
             var lastBridge = new PhaseBlock[3];
             for (int i = 0; i < 3; i++)
-                lastBridge[i] = Slab(new Vector3(25.6f, high, 165.5f + 5f * i), bridgeZ, green, greenGhost, false);
-            var lastVent = VentAt(new Vector3(31f, high, 150.7f), 6.5f, 0f);
-            Iron("H_Last", new Vector3(31f, high + 5f, 145f), new Vector3(5f, 1f, 5f));
-            Cell(new Vector3(31f, high + 6f, 145f));
-            Gear(new Vector3(31f, high + 4.4f, 149.5f));
-            Gear(new Vector3(31f, high + 6.2f, 148.2f));
+                lastBridge[i] = Slab(new Vector3(31f, ledge, 168.1f + 5f * i), bridgeZ, green, greenGhost, false);
             var greatYard = PipeGridAt(new Vector3(21.2f, high, 150.7f), 4, 4,
-                new[] { Elbow, Tee, Straight, Straight, Straight, Cross, Tee, Elbow, Elbow, Elbow, Tee, Tee, Elbow, Straight, Straight, Elbow },
-                new[] { 0, 0, 1, 0, 0, 0, 0, 3, 2, 1, 3, 1, 3, 0, 1, 2 }, 4, PipeMath.West, new[] { 2, 5, 9, 11, 15 }, new[] { 1, 7, 6, 10 });
+                new[] { Elbow, Tee, Elbow, Elbow, Tee, Elbow, Elbow, Tee, Straight, Elbow, Elbow, Straight, Elbow, Elbow, Straight, Elbow },
+                new[] { 1, 3, 2, 0, 1, 2, 0, 1, 1, 3, 1, 0, 2, 3, 0, 1 }, 4, PipeMath.West, new[] { 1, 3, 5, 14 }, new[] { 0, 12, 4, 2 });
             Pipe(world, new Vector3(19.1f, high + pipeY, 152.9f), new Vector3(20.1f, high + pipeY, 152.9f), pipeLive);
-            PipeOutlet(greatYard, 14, PipeMath.North, null, lastBridge, new Vector3(25.6f, high + pipeY, 162.4f));
-            PipeOutlet(greatYard, 3, PipeMath.East, lastVent, none, new Vector3(30.05f, high + pipeY, 150.7f));
-            PipeDrain(greatYard, 11, PipeMath.East, new Vector3(30.4f, high + pipeY, 155.1f));
-            Hint(new Vector3(18.4f, high, 155.4f), 2.2f, "Everything at once: rusted plates, two pairs of twins, a vent and a bridge to feed, and a leak to keep dry.");
-            GearLine(new Vector3(25.6f, high + 0.9f, 165.5f), new Vector3(0f, 0f, 5f), 3);
-            Decor("chimney", new Vector3(31.4f, high, 160.6f), 8f, 0f);
+            // The bridge's pipe runs round to the foot of the ledge and up to it
+            PipeOutlet(greatYard, 14, PipeMath.North, null, lastBridge, new Vector3(25.6f, high + pipeY, 161.3f),
+                new Vector3(29.4f, high + pipeY, 161.3f), new Vector3(29.4f, ledge - 1f, 161.3f));
+            PipeOutlet(greatYard, 15, PipeMath.East, lastVent, none, new Vector3(30.05f, high + pipeY, 157.3f));
+            PipeDrain(greatYard, 7, PipeMath.East, new Vector3(30.4f, high + pipeY, 152.9f));
+            Hint(new Vector3(18.4f, high, 155.4f), 2.2f, "The vent throws you to the ledge, and the bridge leaves from up there: feed both at once. Mind the rust, the twins and the leak.");
+            Stuck(greatYard, "Work back from each outlet: which plate has to feed it, and which plate feeds that one?");
+            GearLine(new Vector3(31f, ledge + 0.9f, 168.1f), new Vector3(0f, 0f, 5f), 3);
+            Decor("chimney", new Vector3(31.2f, high, 147.6f), 8f, 0f);
             Decor("pipe_cluster", new Vector3(18.2f, high, 160.4f), 1.8f, 300f);
 
-            // 12. The beacon
-            Island("H_BeaconRock", new Vector3(25.6f, high, 183f), new Vector3(10f, 7f, 10f));
-            BeaconAt(new Vector3(25.6f, high, 185f));
-            Decor("chimney", new Vector3(29f, high, 185.6f), 7f, 0f);
-            Decor("ingot_stack", new Vector3(22.2f, high, 180.6f), 1.2f, 100f);
+            // 12. The beacon, on a rock as high as the ledge
+            Island("H_BeaconRock", new Vector3(31f, ledge, 185.6f), new Vector3(10f, 7f, 10f));
+            BeaconAt(new Vector3(31f, ledge, 187.6f));
+            Decor("chimney", new Vector3(34.4f, ledge, 188.2f), 7f, 0f);
+            Decor("ingot_stack", new Vector3(27.6f, ledge, 183.2f), 1.2f, 100f);
 
             Cloud(new Vector3(-24f, 4f, 40f), 9f);
             Cloud(new Vector3(46f, -2f, 30f), 10f);

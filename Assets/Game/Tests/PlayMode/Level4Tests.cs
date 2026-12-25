@@ -183,6 +183,40 @@ namespace TinkerTrek.Tests
             }
         }
 
+        /// <summary>
+        /// The marks of an exam yard, next to its one answer. A setting of the yard is a number: bit k says whether
+        /// the k-th mirror that turns has been turned, in the order of <see cref="Ways"/>.
+        /// </summary>
+        [UnityTest]
+        public IEnumerator LiftAndGrandYards_HaveNoIdlePart_AndAreNotSolvedByFiddling()
+        {
+            yield return null;
+            foreach (var at in new[] { LiftYard, GrandYard })
+            {
+                var g = Yard(at);
+                var progress = new List<int>();
+                var done = new List<bool>();
+                int moves = 0;
+                foreach (var way in Ways(g))
+                {
+                    int crystals = 0;
+                    for (int i = 0; i < way.lit.Length; i++)
+                        if (g.kind[i] == BeamMath.Crystal && way.lit[i]) crystals++;
+                    bool alarm = Any(g, way.lit, BeamMath.Alarm), answer = All(g, way.lit, BeamMath.Crystal) && !alarm;
+                    progress.Add(crystals * 100 - (alarm ? 150 : 0)); // what the player sees: the crystals lit, or the yard shut by a lamp
+                    done.Add(answer);
+                    while (1 << moves < progress.Count) moves++;
+                    if (!answer) continue;
+                    for (int i = 0; i < way.lit.Length; i++)
+                        if (g.kind[i] == BeamMath.Mirror || g.kind[i] == BeamMath.Prism)
+                            Assert.IsTrue(way.lit[i], "in the answer the beam meets the mirror or prism on square " + i + " of the yard at " + at + ": none is there for nothing");
+                }
+                int turns = Solution(g).Count;
+                float fiddled = Fiddled(0, moves, (setting, k) => setting ^ (1 << k), progress.ToArray(), done.ToArray(), turns);
+                Assert.Less(fiddled, 0.15f, "a player who turns whatever lights most is done with the yard at " + at + " within " + 2 * turns + " turns this often");
+            }
+        }
+
         [UnityTest]
         public IEnumerator EveryYard_Solved_LightsItsCrystals_AndKeepsItsAlarmsDark()
         {
@@ -259,7 +293,7 @@ namespace TinkerTrek.Tests
         public IEnumerator RustedMirror_DoesNotTurn_UnderASpin()
         {
             var g = Yard(LiftYard);
-            int cell = 8;
+            int cell = 0;
             Assert.IsTrue(g.Locked(cell));
             int before = g.lean[cell];
             var gm = Started(g.Centre(cell) + new Vector3(-1.2f, 0.1f, 0f));
@@ -274,8 +308,8 @@ namespace TinkerTrek.Tests
         {
             yield return null;
             var g = Yard(GrandYard);
-            int a = 11, b = g.Partner(a);
-            Assert.AreEqual(18, b);
+            int a = 1, b = g.Partner(a);
+            Assert.AreEqual(19, b);
             int leanA = g.lean[a], leanB = g.lean[b];
             g.Turn(a);
             Assert.AreEqual(leanA ^ 1, g.lean[a]);

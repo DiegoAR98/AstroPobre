@@ -15,7 +15,7 @@ namespace TinkerTrek.Tests
         const float High = 15.4f;
         static readonly Vector3 RustYard = new Vector3(-2.2f, 0f, 24.8f), TwinYard = new Vector3(25.8f, 0f, 52.6f);
         static readonly Vector3 LeakYard = new Vector3(-8.2f, High, 90.8f), GreatYard = new Vector3(21.2f, High, 150.7f);
-        static readonly Vector3 TwinVent = new Vector3(28f, 0f, 60.6f), LastVent = new Vector3(31f, High, 150.7f);
+        static readonly Vector3 TwinVent = new Vector3(28f, 0f, 60.6f), LastVent = new Vector3(31f, High, 157.3f);
         static readonly Vector3 VentA = new Vector3(22.6f, 5f, 93f), VentB = new Vector3(27f, 5f, 98f), VentC = new Vector3(33.8f, 5f, 95f), VentD = new Vector3(29f, 5f, 89.6f);
         const float LowLedge = 8.4f, HighLedge = 11.4f;
 
@@ -188,7 +188,126 @@ namespace TinkerTrek.Tests
         {
             var gm = Started(LastVent + Vector3.up * 0.1f);
             Solve(Near<PipeGrid>(GreatYard));
-            yield return Ride(gm, LastVent, Vector2.down, High + 5f);
+            yield return Ride(gm, LastVent, Vector2.up, High + 5f);
+        }
+
+        [UnityTest]
+        public IEnumerator GreatYard_BridgeLeavesFromTheLedge_WhichOnlyTheVentReaches()
+        {
+            var grid = Near<PipeGrid>(GreatYard);
+            var bridge = System.Array.Find(grid.outlets, o => o.opens.Length > 0);
+            foreach (var slab in bridge.opens)
+                Assert.AreEqual(High + 5f, slab.transform.position.y, 0.3f, "the bridge lies at the height of the ledge");
+
+            // The best there is from the ground at the foot of the ledge: a jump with the spin's pop
+            var gm = Started(new Vector3(31f, High + 0.2f, 159.4f));
+            yield return Wait(0.3f);
+            frame.move = Vector2.up;
+            frame.jumpDown = frame.jumpHeld = true;
+            yield return null;
+            frame.jumpDown = false;
+            float top = 0f;
+            for (int i = 0; i < 240; i++)
+            {
+                frame.spinDown = i == 20;
+                yield return null;
+                top = Mathf.Max(top, gm.player.transform.position.y);
+            }
+            frame = default;
+            Assert.Less(top, High + 3.5f, "a jump comes nowhere near the ledge at " + (High + 5f) + ": the vent has to blow while the bridge is awake");
+        }
+
+        /// <summary>
+        /// The marks of an exam yard. Every setting of the plates is a number: each plate that turns (a pair of twins
+        /// counts once) stands one of the ways round it can lie, counted in quarter turns from the start.
+        /// </summary>
+        [UnityTest]
+        public IEnumerator GreatYard_HasFewAnswers_NoIdlePlate_AndIsNotSolvedByFiddling()
+        {
+            yield return null;
+            var g = Near<PipeGrid>(GreatYard);
+            int Ways(int shape) => shape == 15 ? 1 : PipeMath.Turn(shape, 2) == shape ? 2 : 4; // a cross looks the same every way, a straight pipe two ways
+            var free = new List<int>();
+            var ways = new List<int>();
+            for (int i = 0; i < g.shape.Length; i++)
+            {
+                if (g.Locked(i) || (g.Partner(i) >= 0 && g.Partner(i) < i)) continue;
+                int w = Mathf.Max(Ways(g.shape[i]), g.Partner(i) >= 0 ? Ways(g.shape[g.Partner(i)]) : 1);
+                if (w == 1) continue;
+                free.Add(i);
+                ways.Add(w);
+            }
+            var stride = new int[free.Count];
+            int settings = 1;
+            for (int k = 0; k < free.Count; k++)
+            {
+                stride[k] = settings;
+                settings *= ways[k];
+            }
+            int Spin(int s, int k)
+            {
+                int now = s / stride[k] % ways[k];
+                return s + ((now + 1) % ways[k] - now) * stride[k];
+            }
+
+            var progress = new int[settings];
+            var done = new bool[settings];
+            var full = new bool[settings];
+            var masks = new int[g.shape.Length];
+            int answers = 0;
+            for (int s = 0; s < settings; s++)
+            {
+                for (int i = 0; i < masks.Length; i++) masks[i] = PipeMath.Turn(g.shape[i], g.turns[i]);
+                for (int k = 0; k < free.Count; k++)
+                {
+                    int add = s / stride[k] % ways[k], cell = free[k];
+                    masks[cell] = PipeMath.Turn(g.shape[cell], g.turns[cell] + add);
+                    if (g.Partner(cell) >= 0) masks[g.Partner(cell)] = PipeMath.Turn(g.shape[g.Partner(cell)], g.turns[g.Partner(cell)] + add);
+                }
+                bool[] live = PipeMath.Flow(g.width, g.depth, masks, g.sourceCell, g.sourceSide);
+                int fed = 0, wanted = 0, steam = 0;
+                bool leak = false;
+                foreach (var o in g.outlets)
+                {
+                    bool reached = live[o.cell] && (masks[o.cell] & o.side) != 0;
+                    if (o.drain) leak |= reached;
+                    else
+                    {
+                        wanted++;
+                        if (reached) fed++;
+                    }
+                }
+                foreach (bool l in live)
+                    if (l) steam++;
+                // What the player sees: outlets with pressure first, then how far the steam has spread; a leak takes the pressure from all
+                progress[s] = (leak ? 0 : fed) * 100 + steam - (leak ? 50 : 0);
+                done[s] = fed == wanted && !leak;
+                full[s] = steam == masks.Length;
+                if (done[s]) answers++;
+            }
+            Assert.That(answers, Is.InRange(1, 4), "settings that feed the vent and the bridge at once and keep the leak dry");
+
+            // The nearest answer, spin by spin
+            var spins = new int[settings];
+            for (int s = 1; s < settings; s++) spins[s] = -1;
+            var todo = new Queue<int>();
+            todo.Enqueue(0);
+            int nearest = -1;
+            while (todo.Count > 0 && nearest < 0)
+            {
+                int s = todo.Dequeue();
+                if (done[s]) nearest = s;
+                for (int k = 0; k < free.Count; k++)
+                {
+                    int next = Spin(s, k);
+                    if (spins[next] >= 0) continue;
+                    spins[next] = spins[s] + 1;
+                    todo.Enqueue(next);
+                }
+            }
+            Assert.IsTrue(full[nearest], "in the answer every plate carries steam: none is there for nothing");
+            float fiddled = Fiddled(0, free.Count, Spin, progress, done, spins[nearest]);
+            Assert.Less(fiddled, 0.15f, "a player who spins whatever shows most progress is done within " + 2 * spins[nearest] + " spins this often");
         }
 
         // ---- The boiler room ----
@@ -380,7 +499,7 @@ namespace TinkerTrek.Tests
                 (from: new Vector3(-6.7f, High + 0.1f, 97f), dir: Vector3.forward, name: "the leaking yard's bridge"),
                 (from: new Vector3(-6f, High + 0.1f, 129f), dir: Vector3.forward, name: "the cart yard's bridge"),
                 (from: new Vector3(-2.2f, High + 0.1f, 154f), dir: Vector3.right, name: "the bells' bridge"),
-                (from: new Vector3(26.3f, High + 0.1f, 159.5f), dir: Vector3.forward, name: "the great yard's bridge"),
+                (from: new Vector3(31.7f, High + 5.1f, 161.4f), dir: Vector3.forward, name: "the great yard's bridge"),
             });
         }
 

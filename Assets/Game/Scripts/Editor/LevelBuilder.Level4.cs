@@ -214,6 +214,14 @@ namespace TinkerTrek.EditorTools
             return grid;
         }
 
+        /// <summary>An exam yard gives its player two minutes at the board before it says anything.</summary>
+        static void Stuck(Component yard, string hint)
+        {
+            var site = yard.GetComponent<PuzzleSite>();
+            site.stuckHint = hint;
+            site.stuckAfter = 120f;
+        }
+
         /// <summary>What a yard does while every one of its crystals is lit and no alarm lamp is.</summary>
         static void BeamGoal(BeamGrid grid, PhaseBlock[] opens, params MovingPlatform[] lifts)
         {
@@ -384,12 +392,14 @@ namespace TinkerTrek.EditorTools
             Decor("weather_vane", new Vector3(33.4f, 0f, 61.4f), 4f, 300f);
 
             // 5. The lift yard: a prism splits the beam in two, one mirror is rusted, and an alarm lamp must stay dark.
-            //    Both crystals lit start the lift, the only way up.
+            //    Both crystals lit start the lift, the only way up. The first mirror to turn sends the prism's copy
+            //    into the lamp, so the mirrors further along have to be set before the beam is sent to them.
             Island("T_Lift", new Vector3(28f, 0f, 87f), new Vector3(18f, 6f, 18f));
             CheckpointAt(new Vector3(21.6f, 0f, 80.4f), 0f);
             var lift = Platform(new Vector3(28f, 0f, 98.6f), new Vector3(3.4f, 0.6f, 3.4f), new Vector3(0f, high, 0f), 9f, 0f);
-            var liftYard = BeamGridAt(new Vector3(24.6f, 0f, 83.1f), new[] { "\\\\AC", "\\./.", ".p.\\", "C.\\." }, 4, 1, new[] { 8 });
+            var liftYard = BeamGridAt(new Vector3(24.6f, 0f, 83.1f), new[] { "/.C.", "/..\\", "/A\\\\", "\\.pC" }, 4, 1, new[] { 0 });
             BeamGoal(liftYard, none, lift);
+            Stuck(liftYard, "Set the mirrors further along the beam's way before you send the beam to them.");
             Hint(new Vector3(25f, 0f, 80.4f), 2.2f, "A prism lets the beam through and turns a copy of it. A mirror on stone is rusted solid.");
             Hint(new Vector3(34.6f, 0f, 80.6f), 2.2f, "If the beam strikes the red lamp, the whole yard shuts down. Light both crystals to start the lift.");
             Iron("T_Mid", new Vector3(33.4f, 6.5f, 98.6f), new Vector3(3f, 1f, 3f));
@@ -443,15 +453,17 @@ namespace TinkerTrek.EditorTools
             Decor("storm_tree", new Vector3(-19.4f, high, 109f), 5.5f, 80f);
 
             // 8. The grand yard: twenty-five squares, two prisms, three crystals, two rusted mirrors, two pairs of
-            //    twins and two alarm lamps
+            //    twins and two alarm lamps. Two of the crystals light in two turns, the wrong way round: the third
+            //    needs the beam to pass the west prism first, and then the whole way is another.
             Island("T_Grand", new Vector3(-14f, high, 136.1f), new Vector3(20f, 6f, 20f));
             CheckpointAt(new Vector3(-10.6f, high, 127.9f), 0f);
             var grandBridge = new PhaseBlock[3];
             for (int i = 0; i < 3; i++)
                 grandBridge[i] = Slab(new Vector3(-1.5f + 5f * i, high, 136.1f), bridgeX, yellow, yellowGhost, false);
-            var grandYard = BeamGridAt(new Vector3(-19f, high, 130.9f), new[] { "C./.C", "\\\\\\/.", ".\\.p\\", "\\/A.A", "./.pC" }, 10, 1,
-                new[] { 5, 16 }, new[] { 11, 18, 6, 1 });
+            var grandYard = BeamGridAt(new Vector3(-19f, high, 130.9f), new[] { "C\\//\\", "p//.\\", "./Aq\\", "..C.\\", "\\\\AC." }, 10, 1,
+                new[] { 14, 24 }, new[] { 1, 19, 17, 21 });
             BeamGoal(grandYard, grandBridge);
+            Stuck(grandYard, "A crystal lit the quick way may have to go dark again. Which prism must the beam pass first?");
             Hint(new Vector3(-14f, high, 128f), 2.2f, "Everything at once: two prisms, three crystals, rusted mirrors and two red lamps. Mirrors with a lamp of the same colour turn together.");
             Pad(new Vector3(-21.6f, high, 143.6f), 6.5f);
             Cell(new Vector3(-21.6f, high + 6.6f, 143.6f));
