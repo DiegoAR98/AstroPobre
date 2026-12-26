@@ -487,6 +487,31 @@ namespace TinkerTrek.Tests
             }
             Assert.IsTrue(yard.Solved);
             foreach (var b in yard.opens) Assert.IsTrue(b.solid, "the bridge is there");
+
+            // The straight way to the bridge runs into the yellow cart, with an empty siding behind it. A parked yard
+            // holds its carts, so that walk does not take the bridge away again
+            var site = yard.GetComponent<PuzzleSite>();
+            yield return Wait(0.2f);
+            Assert.IsTrue(site.Solved);
+            int yellow = 1, siding = yard.cartCell[yellow] + yard.width;
+            Assert.IsTrue(yard.rail[siding] && System.Array.IndexOf(yard.cartCell, siding) < 0, "the siding behind the yellow cart is free");
+            Assert.AreEqual(yard.opens[0].transform.position.x, yard.CellPosition(yard.cartCell[yellow]).x, 0.01f, "and the bridge is straight on past it");
+            var parked = (int[])yard.cartCell.Clone();
+            yield return Push(gm, yard, yellow, 0, 1);
+            CollectionAssert.AreEqual(parked, yard.cartCell, "a parked yard holds its carts");
+            foreach (var b in yard.opens) Assert.IsTrue(b.solid, "and the bridge stays");
+
+            // The wheel still sets the carts back, and the yard is then at work again: its rule is back on screen
+            gm.player.Teleport(new Vector3(yard.reset.position.x - 0.95f, yard.CellPosition(0).y + 0.1f, yard.reset.position.z), Quaternion.identity);
+            yield return Wait(0.9f);
+            yield return Spin(gm);
+            CollectionAssert.AreEqual(yard.startCell, yard.cartCell);
+            Assert.IsFalse(yard.Solved);
+            foreach (var b in yard.opens) Assert.IsFalse(b.solid, "the bridge goes with the carts");
+            gm.player.Teleport(yard.CellPosition(0) + new Vector3(0f, 0.1f, -1.6f), Quaternion.identity);
+            yield return Wait(0.3f);
+            Assert.IsFalse(site.Solved, "set back, the yard is at work again");
+            Assert.AreEqual(site.rule, gm.hud.tip.text, "with its rule back on screen");
         }
 
         [UnityTest]

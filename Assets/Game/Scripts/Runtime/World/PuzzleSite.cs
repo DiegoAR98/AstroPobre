@@ -49,6 +49,7 @@ namespace TinkerTrek
         [TextArea] public string stuckHint;         // what to do: takes the rule's place for a player who is stuck
         public float stuckAfter = 60f;
         public MonoBehaviour guide;                 // an IGuide for the arrow, when the puzzle itself is not one
+        public Pickup prize;                        // something to fetch here: reaching the goal does not count while it is still there
         public string title;                        // the name of the puzzle in the playtest log
 
         /// <summary>Seconds the hero has stood here with the puzzle unsolved.</summary>
@@ -63,13 +64,21 @@ namespace TinkerTrek
         /// <summary>The middle of the board in the world.</summary>
         public Vector3 Focus => transform.position + centre;
 
-        /// <summary>The piece a stuck player is shown (<see cref="IGuide.Next"/>): false when the puzzle is solved or has nothing to point at.</summary>
+        /// <summary>
+        /// The piece a stuck player is shown (<see cref="IGuide.Next"/>). With nothing left to work at a puzzle that is
+        /// solved by getting somewhere, the way there is open and the arrow is on that place. False when the puzzle is
+        /// solved or has nothing to point at.
+        /// </summary>
         public bool Next(out Vector3 at, out Vector3 push)
         {
             at = push = Vector3.zero;
             var gm = GameManager.Instance;
             var shows = puzzle as IGuide ?? guide as IGuide;
-            return !Solved && gm != null && shows != null && shows.Next(gm.player.transform.position, out at, out push);
+            if (Solved || gm == null || shows == null) return false;
+            if (shows.Next(gm.player.transform.position, out at, out push)) return true;
+            at = goal + Vector3.up * 0.5f;
+            push = Vector3.zero;
+            return goalRadius > 0f;
         }
 
         /// <summary>Whether a point lies on the ground of the puzzle, with <paramref name="grow"/> metres more room about it.</summary>
@@ -107,8 +116,11 @@ namespace TinkerTrek
             Vector3 hero = gm.player.transform.position;
             // A little more room to leave by than to arrive by, so the edge is not a place where the camera dithers
             HeroHere = gm.Started && !gm.Won && Holds(hero, HeroHere ? 0.6f : 0f);
-            if (!Solved)
-                Solved = puzzle is IPuzzle p && p.Solved || goalRadius > 0f && Seconds > 0f && Vector3.Distance(hero, goal) < goalRadius;
+            // A puzzle that knows when it is solved can come undone (a plate or a mirror turned once more, the carts
+            // sent back): then it is at work again, with its rule and its help. One solved by getting to its goal
+            // stays solved, and getting there does not count while its prize is still to be fetched
+            if (puzzle is IPuzzle p) Solved = p.Solved;
+            else if (!Solved) Solved = goalRadius > 0f && Seconds > 0f && prize == null && Vector3.Distance(hero, goal) < goalRadius;
             if (HeroHere && !Solved) Seconds += Time.deltaTime;
 
             if (lookPitch > 0f && gm.cam != null) gm.cam.Lookout(this, HeroHere);

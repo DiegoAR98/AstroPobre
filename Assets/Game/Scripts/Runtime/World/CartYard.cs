@@ -7,8 +7,8 @@ namespace TinkerTrek
     /// Carts on rails. Walking into a cart pushes it one square along its track, as long as that square has
     /// track and is free; the hero has to stand behind the cart, so a cart with another right behind it will
     /// not come out that way. Each cart has a plate of its own colour; while every cart stands on its plate
-    /// the <see cref="opens"/> blocks are solid. A spin beside the <see cref="reset"/> wheel sends the carts
-    /// back to where they started, since a yard can be shunted into a corner.
+    /// the <see cref="opens"/> blocks are solid, and the carts are held there. A spin beside the
+    /// <see cref="reset"/> wheel sends the carts back to where they started, since a yard can be shunted into a corner.
     /// </summary>
     public class CartYard : MonoBehaviour, IPuzzle, IGuide
     {
@@ -64,6 +64,10 @@ namespace TinkerTrek
                 Refresh(false);
                 return;
             }
+
+            // A yard with every cart parked holds them: the way to what it woke leads past the carts, and one nudged
+            // off its plate in passing would take the bridge away again. The wheel still sets them back
+            if (Solved) return;
 
             // The cart the hero is walking squarely into, from behind
             Vector3 want = player.MoveInput;

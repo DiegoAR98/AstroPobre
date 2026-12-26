@@ -747,7 +747,7 @@ namespace TinkerTrek.EditorTools
             // Above the west vent, one prize for each strength: a gear, a gear, and the cell
             Gear(new Vector3(-4.2f, 6f, 98.6f));
             Gear(new Vector3(-4.2f, 8.4f, 98.6f));
-            boiler.prize = Cell(new Vector3(-4.2f, 11f, 98.6f));
+            room.prize = boiler.prize = Cell(new Vector3(-4.2f, 11f, 98.6f));
             Gear(new Vector3(1.8f, 9f, 98.4f));
             Gear(new Vector3(-1f, 9.6f, 104.2f));
             FurnaceAt(new Vector3(2.9f, 3f, 101.9f), 3f, 200f);

@@ -247,7 +247,7 @@ namespace TinkerTrek.EditorTools
             }
             var switchboard = SiteAt(new Vector3(6.5f, 20f, 205f), new Vector2(4.5f, 4.5f), 4f, new Vector3(6.5f, 20f, 236.5f), 2.5f);
             Words(switchboard, "Switchboard", "Each plate flips part of the bridge: the tiles beside it show which slabs. Make all five solid.",
-                "Two plates do it. A slab flipped twice ends as it began, so pick the two plates that share only the middle slab. The arrow shows one.");
+                "Two plates do it. A slab flipped twice ends as it began, so pick the two plates that share only the middle slab. Follow the arrow.");
             PlatesOf(switchboard, flips, board);
             Tree(new Vector3(10f, 20f, 208f), 1f, leaf);
 
@@ -898,7 +898,8 @@ namespace TinkerTrek.EditorTools
 
         /// <summary>
         /// The ground of a puzzle with no board: the camera stays as it is, and the puzzle counts as solved once the
-        /// hero has been here and then comes within <paramref name="goalRadius"/> of <paramref name="goal"/>.
+        /// hero has been here and then comes within <paramref name="goalRadius"/> of <paramref name="goal"/>, with
+        /// the prize of the puzzle fetched if it has one (<see cref="PlatesOf"/>).
         /// </summary>
         static PuzzleSite SiteAt(Vector3 ground, Vector2 half, float height, Vector3 goal, float goalRadius)
         {
@@ -935,6 +936,7 @@ namespace TinkerTrek.EditorTools
             guide.prize = prize;
             guide.prizeWant = prizeWant ?? new PhaseBlock[0];
             site.guide = guide;
+            site.prize = prize;
         }
 
         /// <summary>The ground of an arena, <paramref name="half"/> each way round <paramref name="centre"/>: nothing to look over, and done with when its bugs are gone.</summary>

@@ -72,16 +72,50 @@ namespace TinkerTrek.Tests
             yield return null;
             Assert.IsTrue(site.Hinted);
             Assert.AreEqual(site.stuckHint, gm.hud.tip.text, "a stuck player at " + name + " is told what to do");
-            Assert.IsTrue(site.Next(out Vector3 at, out Vector3 push), name + " has a piece to point at from the start");
+            Assert.IsTrue(GuideOf(site).Next(gm.player.transform.position, out _, out _), name + " has a piece to point at from the start");
             Assert.IsTrue(gm.hud.marker.gameObject.activeSelf, "and the arrow is up at " + name);
 
+            yield return Follow(gm, site, walked);
+            foreach (var block in Opens(site)) Assert.IsTrue(block.solid, "and what " + name + " opens is open");
+
+            // One more turn of a plate or a mirror undoes a yard, as a stray spin on the way out would. It is then at
+            // work again: its line and its arrow are back, and the arrow leads to the answer once more
+            if (Undo(site))
+            {
+                yield return null;
+                yield return null;
+                Assert.IsFalse(site.Solved, name + " is at work again once a piece is turned out of place");
+                Assert.IsTrue(site.HeroHere, "the hero is still at " + name);
+                Assert.AreEqual(site.stuckHint, gm.hud.tip.text, "the line for a stuck player is back at " + name);
+                Assert.IsTrue(gm.hud.marker.gameObject.activeSelf, "and so is the arrow");
+                yield return Follow(gm, site, walked);
+                foreach (var block in Opens(site)) Assert.IsTrue(block.solid, "and what " + name + " opens is open again");
+            }
+
+            // The arrow goes with the puzzle, unless the hero now stands at another they are stuck at
+            bool elsewhere = false;
+            foreach (var other in PuzzleSite.All) elsewhere |= other != site && other.HeroHere && !other.Solved && other.Hinted;
+            Assert.IsFalse(site.Next(out _, out _), "nothing is pointed at once " + name + " is done");
+            if (!elsewhere) Assert.IsFalse(gm.hud.marker.gameObject.activeSelf, "the arrow goes when " + name + " is done");
+        }
+
+        /// <summary>Does what the arrow shows and nothing else, piece after piece, until the puzzle is solved.</summary>
+        IEnumerator Follow(GameManager gm, PuzzleSite site, HashSet<PuzzleSite> walked)
+        {
+            string name = site.title;
             int steps = 0;
             for (; steps < 60 && !site.Solved; steps++)
             {
-                if (!site.Next(out at, out push))
+                if (!GuideOf(site).Next(gm.player.transform.position, out Vector3 at, out Vector3 push))
                 {
-                    // Nothing left to work: the way on is open, and going there is the end of it
+                    // Nothing left to work. That is only right with the way on open: the arrow is then on the place
+                    // to get to, and going there is the end of it. A guide that gives up with work to do fails here
                     Assert.Greater(site.goalRadius, 0f, name + " has nothing to point at, yet is not solved");
+                    var plates = GuideOf(site) as PlateGuide;
+                    Assert.IsNotNull(plates, "the arrow of " + name + " gives up with work still to do");
+                    Assert.IsTrue(plates.prize == null, "the arrow of " + name + " leads on with its prize still there");
+                    foreach (var block in plates.want) Assert.IsTrue(block.solid, "the arrow of " + name + " leads on over a block that is not there");
+                    Assert.IsTrue(site.Next(out at, out push) && push == Vector3.zero && Over(at, site.goal), "with the way open the arrow of " + name + " is on the place to get to");
                     gm.player.Teleport(site.goal + Vector3.up * 0.1f, Quaternion.identity);
                     yield return Wait(0.2f);
                     break;
@@ -92,12 +126,38 @@ namespace TinkerTrek.Tests
             yield return Wait(0.3f);
             Assert.IsTrue(site.Solved, "following the arrow solves " + name + " (" + steps + " steps taken)");
             Debug.Log("Arrow walk, level " + gm.level + ": " + name + " solved in " + steps + " steps (" + site.Moves + " moves counted)");
-            foreach (var block in Opens(site)) Assert.IsTrue(block.solid, "and what " + name + " opens is open");
-            // The arrow goes with the puzzle, unless the hero now stands at another they are stuck at
-            bool elsewhere = false;
-            foreach (var other in PuzzleSite.All) elsewhere |= other != site && other.HeroHere && !other.Solved && other.Hinted;
-            Assert.IsFalse(site.Next(out _, out _), "nothing is pointed at once " + name + " is done");
-            if (!elsewhere) Assert.IsFalse(gm.hud.marker.gameObject.activeSelf, "the arrow goes when " + name + " is done");
+        }
+
+        /// <summary>
+        /// Turns pieces of a solved yard of plates or mirrors, one after another, until it is solved no more. False for
+        /// a puzzle that stays solved whatever is done at it afterwards.
+        /// </summary>
+        static bool Undo(PuzzleSite site)
+        {
+            switch (site.puzzle)
+            {
+                case PipeGrid pipes:
+                    for (int cell = 0; cell < pipes.shape.Length && pipes.Solved; cell++)
+                        if (pipes.shape[cell] != 0 && !pipes.Locked(cell)) pipes.Turn(cell);
+                    Assert.IsFalse(pipes.Solved, "turning its plates undoes " + site.title);
+                    return true;
+                case BeamGrid light:
+                    for (int cell = 0; cell < light.kind.Length && light.Solved; cell++)
+                        if (light.kind[cell] == BeamMath.Mirror && !light.Locked(cell)) light.Turn(cell);
+                    Assert.IsFalse(light.Solved, "turning its mirrors undoes " + site.title);
+                    return true;
+            }
+            return false;
+        }
+
+        /// <summary>
+        /// Turns the camera to look along a way over the ground. The stick is turned by the camera, so held up it
+        /// then runs along that way, and the camera has nothing to turn towards while it does.
+        /// </summary>
+        static void LookAlong(GameManager gm, Vector3 way)
+        {
+            gm.cam.yaw = Mathf.Atan2(way.x, way.z) * Mathf.Rad2Deg;
+            gm.cam.SnapTo();
         }
 
         /// <summary>Does what the arrow shows: works the piece it is on.</summary>
@@ -169,7 +229,11 @@ namespace TinkerTrek.Tests
                         yield return Wait(0.9f);
                         yield return Spin(gm);
                     }
-                    else yield return Push(gm, yard, Nearest(yard.carts, at), Mathf.RoundToInt(push.x), Mathf.RoundToInt(push.z));
+                    else
+                    {
+                        LookAlong(gm, Vector3.forward); // a push along the rails is then the stick along the world's axes
+                        yield return Push(gm, yard, Nearest(yard.carts, at), Mathf.RoundToInt(push.x), Mathf.RoundToInt(push.z));
+                    }
                     break;
                 case BeamGrid yard:
                 {
@@ -217,10 +281,10 @@ namespace TinkerTrek.Tests
             {
                 // Up to the prize over the vent, or out of the room towards its goal
                 bool prize = boiler.prize != null;
-                Vector3 way = site.goal - from;
+                LookAlong(gm, site.goal - from);
                 for (int i = 0; i < 1500 && (prize ? boiler.prize != null : !site.Solved); i++)
                 {
-                    frame.move = !prize && gm.player.transform.position.y > from.y + 1f ? new Vector2(way.x, way.z).normalized : Vector2.zero;
+                    frame.move = !prize && gm.player.transform.position.y > from.y + 1f ? Vector2.up : Vector2.zero;
                     yield return null;
                 }
                 frame.move = Vector2.zero;
@@ -245,7 +309,8 @@ namespace TinkerTrek.Tests
             }
             // A wheel on a ledge: the vent throws the hero up, they steer over the ledge and land beside it
             float ledge = Beside(gm, to, 1f, -flat, 1.3f).y - 0.1f;
-            yield return Ride(gm, from, new Vector2(flat.x, flat.z).normalized, ledge);
+            LookAlong(gm, flat);
+            yield return Ride(gm, from, Vector2.up, ledge);
             Assert.IsTrue(site.Next(out Vector3 now, out _) && Over(now, to), "up on the ledge the arrow is on the wheel itself");
             yield return TurnWheel(gm, wheel, -flat);
         }
@@ -389,6 +454,37 @@ namespace TinkerTrek.Tests
         }
 
         static Plate TimedPlate(float z) => System.Array.Find(Object.FindObjectsByType<Plate>(), p => p.holdSeconds > 0f && Mathf.Abs(p.transform.position.z - z) < 2f);
+
+        [UnityTest]
+        public IEnumerator EastStone_IsNotDoneWith_UntilItsCellIsFetched_AndTheHeroIsBack()
+        {
+            foreach (var b in Object.FindObjectsByType<RustBug>()) b.enabled = false;
+            var east = System.Array.Find(Object.FindObjectsByType<PuzzleSite>(), s => s.title == "East stone");
+            Vector3 stone = east.transform.position + new Vector3(0f, 0.1f, -4f), fork = east.goal + Vector3.up * 0.1f;
+            var gm = Started(stone);
+            yield return Wait(0.3f);
+            Assert.IsTrue(east.HeroHere, "the hero is out on the east stone");
+            Assert.IsNotNull(east.prize, "which has a power cell to fetch");
+
+            // Back at the fork without the cell, after a fall or a change of mind: the stone is not done with
+            gm.player.Teleport(fork, Quaternion.identity);
+            yield return Wait(0.3f);
+            Assert.IsFalse(east.Solved, "back at the fork without the cell, the east stone is not done with");
+            gm.player.Teleport(stone, Quaternion.identity);
+            east.stuckAfter = 0f;
+            yield return Wait(0.3f);
+            Assert.AreEqual(east.stuckHint, gm.hud.tip.text, "so its help is there when the hero comes back for the cell");
+            Assert.IsTrue(gm.hud.marker.gameObject.activeSelf, "with its arrow");
+
+            // With the cell taken but the hero still out east it is not done with either: the way back may be shut
+            gm.player.Teleport(east.prize.transform.position + Vector3.down * 0.4f, Quaternion.identity);
+            for (int i = 0; i < 60 && east.prize != null; i++) yield return null;
+            Assert.IsTrue(east.prize == null, "the cell is taken");
+            Assert.IsFalse(east.Solved, "out east with the cell, the stone is not done with yet");
+            gm.player.Teleport(fork, Quaternion.identity);
+            yield return Wait(0.3f);
+            Assert.IsTrue(east.Solved, "back at the fork with the cell, it is");
+        }
 
         [UnityTest]
         public IEnumerator QuickBridge_LastsForARunFromItsPlate() { yield return RunOver(TimedPlate(113.6f), 1f); }

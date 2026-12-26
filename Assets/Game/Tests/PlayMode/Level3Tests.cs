@@ -524,7 +524,7 @@ namespace TinkerTrek.Tests
             foreach (var other in PuzzleSite.All)
                 if (other != site) Assert.AreEqual(0, other.Moves + other.Resets, "nothing is counted at a puzzle the hero has not been to: " + other.title);
 
-            // A solved puzzle is done with: its clock stops, and what is done there afterwards is not counted
+            // A solved puzzle is done with: its clock stops
             var rust = Near<PipeGrid>(RustYard);
             var rustSite = rust.GetComponent<PuzzleSite>();
             gm.player.Teleport(Plate(rust, 0), Quaternion.identity);
@@ -535,11 +535,21 @@ namespace TinkerTrek.Tests
             yield return Wait(0.2f);
             Assert.IsTrue(rustSite.Solved);
             float seconds = rustSite.Seconds;
-            rust.Turn(0);
             yield return Wait(0.5f);
-            Assert.AreEqual(spins, rustSite.Moves);
             Assert.AreEqual(seconds, rustSite.Seconds);
             Assert.IsFalse(rustSite.Hinted, "and no line for a stuck player came up in that time");
+
+            // Turned out of place it is at work again: the clock runs on, and a turn there is a move once more
+            int turned = -1;
+            for (int cell = 0; cell < rust.shape.Length && rust.Solved; cell++)
+                if (rust.shape[cell] != 0 && !rust.Locked(cell)) rust.Turn(turned = cell);
+            Assert.IsFalse(rust.Solved, "one more turn of a plate undoes the yard");
+            yield return Wait(0.5f);
+            Assert.IsFalse(rustSite.Solved, "and its site is at work again");
+            Assert.Greater(rustSite.Seconds, seconds, "with the clock running on");
+            Assert.AreEqual(spins, rustSite.Moves, "the turn that undid it was made at a solved puzzle");
+            rust.Turn(turned);
+            Assert.AreEqual(spins + 1, rustSite.Moves, "the next one is a move");
         }
 
         [UnityTest]

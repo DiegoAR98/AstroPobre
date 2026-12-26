@@ -17,7 +17,8 @@ Durable notes live in the Obsidian vault page `AstroPobre.md`.
   `Conveyor` (`ConveyorAt`), `SteamVent` (`VentAt`), `FlameJet` (`FlameRow`), `HurtZone` (`MoltenAt`), iron walkways (`Iron`),
   and its puzzles: `PipeGrid` (`PipeGridAt`, `PipeOutlet`: plates turned by a spin until steam reaches a vent or wakes a bridge),
   `Valve` and `Boiler` (`ValveAt`, `BoilerAt`: vents that share one boiler, so each blows higher the fewer are open),
-  `CartYard` (`CartYardAt`: carts pushed along rails onto the plates of their colour, with a wheel that sets them back)).
+  `CartYard` (`CartYardAt`: carts pushed along rails onto the plates of their colour, with a wheel that sets them back;
+  a yard with every cart parked holds its carts, so a walk to its bridge cannot take the bridge away)).
   Level 3 (`LevelBuilder.Level3.cs`) uses the same pieces with harder rules. A pipe yard can have rusted plates that
   never turn (`rusted`, drawn on stone), twin plates that turn together (`twins`, a coloured frame and lamp for each pair)
   and a cracked pipe (`PipeDrain`): while steam reaches it no other outlet has pressure. Its boiler feeds four vents
@@ -45,7 +46,10 @@ Durable notes live in the Obsidian vault page `AstroPobre.md`.
 - **How a puzzle reads and pays off** (`Runtime/World/PuzzleSite.cs`, `Runtime/Core/Payoff.cs`). Every puzzle has a
   `PuzzleSite`, the ground it is worked from. `Site(...)` makes one over a board: the camera rises, squares up and stands
   back until the whole board is in frame (`OrbitCamera.Lookout`; a hero thrown more than `headroom` over the board takes
-  the lookout up with them). `SiteAt(...)` makes one with no board, solved when the hero reaches its `goal`.
+  the lookout up with them). `SiteAt(...)` makes one with no board, solved when the hero reaches its `goal`
+  with its `prize` fetched (the cell that `PlatesOf` or a boiler room names): left without the cell it stays at work, and
+  with nothing left to work its arrow is on the goal. A site with a puzzle follows it: a yard of plates or mirrors turned
+  out of place, or carts sent back by the wheel, is at work again with its rule, its help and its clock.
   `Words(puzzle, title, rule, stuck)` gives a site its words. The `rule` is on screen while the hero is at the puzzle
   unsolved and never says the plan. After `stuckAfter` seconds there (60, for every puzzle) the `stuckHint` takes its
   place and an arrow marks the piece to work next (`IGuide.Next`, worked out from the pieces as they stand: the
