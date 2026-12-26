@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 
 namespace TinkerTrek
@@ -9,7 +10,7 @@ namespace TinkerTrek
     /// the <see cref="opens"/> blocks are solid. A spin beside the <see cref="reset"/> wheel sends the carts
     /// back to where they started, since a yard can be shunted into a corner.
     /// </summary>
-    public class CartYard : MonoBehaviour, IPuzzle
+    public class CartYard : MonoBehaviour, IPuzzle, IGuide
     {
         public int width = 5, depth = 3;
         public float pitch = 2f;        // square (x, z) lies at this object's position + (x, 0, z) * pitch
@@ -102,6 +103,74 @@ namespace TinkerTrek
             moving = hit;
             PuzzleSite.Moved();
             Sfx.Play(Sfx.Land, 0.7f);
+        }
+
+        /// <summary>A setting of the yard as one number: the square of each cart.</summary>
+        int Code(int[] cells)
+        {
+            int k = 0;
+            for (int i = cells.Length - 1; i >= 0; i--) k = k * rail.Length + cells[i];
+            return k;
+        }
+
+        // For a stuck player: the next push, worked out again only when a cart has moved
+        int plannedFor = -1, planCart = -1, planX, planZ;
+        readonly Dictionary<int, int> began = new Dictionary<int, int>(); // by setting: the push that began the way to it
+        readonly Queue<int> todo = new Queue<int>();
+        int[] trial;
+
+        /// <summary>
+        /// The cart to push next, and the way to push it: the first push of a shortest way to park every cart, found
+        /// by trying every push from the yard as it stands. With no way left it is the wheel that sets the carts back.
+        /// </summary>
+        public bool Next(Vector3 hero, out Vector3 at, out Vector3 push)
+        {
+            at = push = Vector3.zero;
+            int now = Code(cartCell), goal = Code(homeCell);
+            if (Solved || now == goal) return false;
+            if (now != plannedFor)
+            {
+                plannedFor = now;
+                planCart = -1;
+                if (trial == null) trial = new int[cartCell.Length];
+                began.Clear();
+                todo.Clear();
+                began[now] = -1;
+                todo.Enqueue(now);
+                // Breadth first over the settings: the first way to reach the goal is a shortest one
+                while (todo.Count > 0 && planCart < 0)
+                {
+                    int code = todo.Dequeue(), first = began[code];
+                    for (int i = 0, rest = code; i < trial.Length; i++, rest /= rail.Length) trial[i] = rest % rail.Length;
+                    for (int k = 0; k < trial.Length * 4 && planCart < 0; k++)
+                    {
+                        int i = k / 4, d = k % 4, dx = d == 0 ? 1 : d == 1 ? -1 : 0, dz = d == 2 ? 1 : d == 3 ? -1 : 0;
+                        int from = trial[i], x = from % width + dx, z = from / width + dz, bx = from % width - dx, bz = from / width - dz;
+                        if (x < 0 || z < 0 || x >= width || z >= depth || !rail[z * width + x] || System.Array.IndexOf(trial, z * width + x) >= 0) continue;
+                        // The hero pushes from the square behind the cart: another cart standing there is in the way
+                        if (bx >= 0 && bz >= 0 && bx < width && bz < depth && System.Array.IndexOf(trial, bz * width + bx) >= 0) continue;
+                        trial[i] = z * width + x;
+                        int next = Code(trial);
+                        trial[i] = from;
+                        if (began.ContainsKey(next)) continue;
+                        began[next] = first >= 0 ? first : k;
+                        todo.Enqueue(next);
+                        if (next != goal) continue;
+                        int push1 = began[next];
+                        planCart = push1 / 4;
+                        planX = push1 % 4 == 0 ? 1 : push1 % 4 == 1 ? -1 : 0;
+                        planZ = push1 % 4 == 2 ? 1 : push1 % 4 == 3 ? -1 : 0;
+                    }
+                }
+            }
+            if (planCart < 0)
+            {
+                at = reset.position + Vector3.up * 0.5f;
+                return true;
+            }
+            at = carts[planCart].position + Vector3.up * 0.7f;
+            push = new Vector3(planX, 0f, planZ);
+            return true;
         }
 
         void Refresh(bool announce)

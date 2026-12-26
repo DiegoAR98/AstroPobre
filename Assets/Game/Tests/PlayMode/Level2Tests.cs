@@ -196,9 +196,16 @@ namespace TinkerTrek.Tests
         public IEnumerator BeltAgainstTheHero_CanStillBeWalked()
         {
             var gm = Started(new Vector3(6.5f, 0.1f, 26.5f));
-            frame.move = Vector2.right;
+            // The camera turns to follow the hero, which bends a walk steered by a stick held to one side: it looks along the belt
+            gm.cam.yaw = 90f;
+            gm.cam.SnapTo();
+            frame.move = Vector2.up;
             yield return Wait(4f);
-            Assert.Greater(gm.player.transform.position.x, 12f, "slower than a run, but forward");
+            Vector3 at = gm.player.transform.position;
+            Assert.Greater(at.y, 0f, "still on the belt");
+            Assert.AreEqual(26.5f, at.z, 0.5f, "and in the middle of it");
+            Assert.Greater(at.x, 12f, "forward");
+            Assert.Less(at.x, 6.5f + gm.player.tuning.runSpeed * 4f - 6f, "but slower than a run");
         }
 
         // ---- Pipes ----

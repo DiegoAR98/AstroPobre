@@ -5,6 +5,7 @@ using UnityEngine.UI;
 namespace TinkerTrek
 {
     /// <summary>Counters, hearts, hints, the title, pause and win cards and the respawn fade. The builder wires the fields.</summary>
+    [DefaultExecutionOrder(110)] // after the pieces that ask for a line or the arrow, and after the camera has moved
     public class Hud : MonoBehaviour
     {
         public Text gears, cells, hint;
@@ -17,6 +18,7 @@ namespace TinkerTrek
         public Image[] hearts;
         public Color heartFull = Color.white;
         public Text tip;
+        public RectTransform marker;               // the arrow over the piece a stuck player is shown; it hangs from its tip
         public GameObject pause;
         public Text[] pauseLines;
         public GameObject log;      // the playtest log, a page over the pause card
@@ -26,7 +28,12 @@ namespace TinkerTrek
         public Text[] logColumns;   // puzzle, time, moves, resets, hint
 
         static readonly string[] PauseNames = { "Resume", "Restart level", "Music", "Sound", "Puzzle log" };
-        Object tipOwner;
+        /// <summary>The ranks of a line of advice: the rule of a puzzle, the hint of a spot, the help for a stuck player.</summary>
+        public const int Rule = 0, Spot = 1, Told = 2, Help = 3;
+        string tipLine;   // the line asked for this frame, and its rank
+        int tipRank;
+        bool marked;      // the arrow was asked for this frame
+        Vector3 markAt, markPush;
         int shownHearts = -1;
 
         int shownGears = -1, shownCells = -1;
@@ -71,6 +78,14 @@ namespace TinkerTrek
             Punch(cellIcon, ref cellPunch, dt);
             if (hearts != null && hearts.Length > 0) Punch(hearts[punchedHeart].rectTransform, ref heartPunch, dt);
 
+            // The line of advice of this frame: whoever wants one on screen asks again every frame
+            if (tip != null)
+            {
+                string line = tipLine ?? "";
+                if (tip.text != line) tip.text = line;
+            }
+            tipLine = null;
+
             if (hoverBar != null && hoverRoot != null)
             {
                 bool show = !gm.player.Grounded && gm.Started;
@@ -86,6 +101,52 @@ namespace TinkerTrek
                 if (at.z > 0f && RectTransformUtility.ScreenPointToLocalPointInRectangle((RectTransform)transform, at, null, out Vector2 local))
                     hoverRoot.anchoredPosition = local + new Vector2(105f, 25f);
             }
+        }
+
+        void LateUpdate()
+        {
+            var gm = GameManager.Instance;
+            if (gm == null) return;
+            if (marker != null)
+            {
+                if (view == null) view = Camera.main;
+                bool mark = marked && view != null && !gm.Paused && !gm.Won;
+                if (marker.gameObject.activeSelf != mark) marker.gameObject.SetActive(mark);
+                if (mark)
+                {
+                    // A piece to push is pointed at from behind it, along the push: any other from above
+                    Vector2 dir = Vector2.down;
+                    Vector3 point = markAt;
+                    if (markPush != Vector3.zero)
+                    {
+                        point = markAt - markPush.normalized * 1.1f;
+                        Vector2 along = view.WorldToScreenPoint(markAt) - view.WorldToScreenPoint(point);
+                        if (along.sqrMagnitude > 1f) dir = along.normalized;
+                    }
+                    var canvas = (RectTransform)transform;
+                    Vector2 half = canvas.rect.size * 0.5f;
+                    Vector3 seen = view.WorldToScreenPoint(point);
+                    RectTransformUtility.ScreenPointToLocalPointInRectangle(canvas, seen, null, out Vector2 local);
+                    if (seen.z < 0f) local = -local.normalized * 99999f; // behind the camera: off the far edge of the screen
+                    if (Mathf.Abs(local.x) > half.x || Mathf.Abs(local.y) > half.y)
+                    {
+                        // A piece out of sight has the arrow at the edge of the screen, pointing the way to it
+                        Vector2 room = half - new Vector2(110f, 110f);
+                        var kept = new Vector2(Mathf.Clamp(local.x, -room.x, room.x), Mathf.Clamp(local.y, -room.y, room.y));
+                        dir = (local - kept).normalized;
+                        local = kept;
+                    }
+                    else if (markPush == Vector3.zero)
+                    {
+                        // In sight: the arrow hangs over the piece, and comes down onto it where the top of the screen leaves no room
+                        local.x = Mathf.Clamp(local.x, 60f - half.x, half.x - 60f);
+                        local.y = Mathf.Min(local.y, half.y - 150f);
+                    }
+                    marker.anchoredPosition = local - dir * (20f + 12f * Mathf.Sin(Time.unscaledTime * 6f));
+                    marker.localRotation = Quaternion.Euler(0f, 0f, Mathf.Atan2(dir.y, dir.x) * Mathf.Rad2Deg + 90f);
+                }
+            }
+            marked = false;
         }
 
         /// <summary>A quick swell that settles back: the counter that just changed catches the eye.</summary>
@@ -104,20 +165,26 @@ namespace TinkerTrek
             title.SetActive(on);
         }
 
-        /// <summary>A hint zone shows its line while the hero is inside it, and only clears its own.</summary>
-        public void Tip(Object owner, string text)
+        /// <summary>
+        /// A line of advice for this frame: it stays on screen for as long as it is asked for every frame. When
+        /// several are asked for, the highest <paramref name="rank"/> shows, and of two alike the later.
+        /// </summary>
+        public void Tip(string text, int rank)
         {
-            if (tip == null) return;
-            if (text != null)
-            {
-                tipOwner = owner;
-                tip.text = text;
-            }
-            else if (tipOwner == owner)
-            {
-                tipOwner = null;
-                tip.text = "";
-            }
+            if (tipLine != null && rank < tipRank) return;
+            tipLine = text;
+            tipRank = rank;
+        }
+
+        /// <summary>
+        /// The arrow for this frame, at a piece in the world: down at <paramref name="at"/>, or for a piece to push,
+        /// along <paramref name="push"/> from behind it.
+        /// </summary>
+        public void Mark(Vector3 at, Vector3 push)
+        {
+            marked = true;
+            markAt = at;
+            markPush = push;
         }
 
         public void ShowPause(bool on, int selected)

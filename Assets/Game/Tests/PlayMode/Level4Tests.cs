@@ -491,6 +491,53 @@ namespace TinkerTrek.Tests
             CollectionAssert.AreEqual(new[] { !before[0], !before[1], !before[2], before[3], !before[4] }, ring.lit, "chime 0 is wired to chimes 1, 2 and 4");
         }
 
+        [UnityTest]
+        public IEnumerator Chime_ShowsWhatAStrikeWillFlip_ByItsGlowingWires()
+        {
+            ChimeRing ring = null;
+            foreach (var r in Object.FindObjectsByType<ChimeRing>())
+                if (r.bells.Length == 5) ring = r;
+            Assert.AreEqual(ring.wires.Length / 2, ring.cables.Length, "a cable for every wire");
+            for (int k = 0; k < ring.cables.Length; k++)
+            {
+                Vector3 a = ring.bells[ring.wires[2 * k]].position, b = ring.bells[ring.wires[2 * k + 1]].position;
+                var cable = ring.cables[k].Find("Cable");
+                Assert.Less(Vector3.Distance(cable.position, (a + b) * 0.5f), 0.2f, "the cable lies between its two chimes");
+                Assert.Greater(cable.lossyScale.y * 2f, Vector3.Distance(a, b) - 1.2f, "and reaches from the foot of one to the foot of the other");
+                Assert.Less(cable.lossyScale.x, 0.2f, "it is a thin cable");
+            }
+            Vector3 centre = Vector3.zero;
+            foreach (var b in ring.bells) centre += b.position / ring.bells.Length;
+            // Far from every chime no wire glows
+            var gm = Started(centre + new Vector3(0f, 0.1f, -1.6f));
+            yield return Wait(0.3f);
+            Assert.AreEqual(-1, ring.Beside);
+            for (int k = 0; k < ring.cables.Length; k++) Assert.IsFalse(ring.Glows(k), "no wire glows with the hero away from the chimes");
+
+            // Beside chime 0 its three wires glow and the fourth, between chimes 2 and 3, stays dark
+            gm.player.Teleport(ring.bells[0].position + (ring.bells[0].position - centre).normalized * 1.1f + Vector3.up * 0.1f, Quaternion.identity);
+            yield return Wait(0.3f);
+            Assert.AreEqual(0, ring.Beside);
+            for (int k = 0; k < ring.cables.Length; k++)
+            {
+                bool joins = ring.wires[2 * k] == 0 || ring.wires[2 * k + 1] == 0;
+                Assert.AreEqual(joins, ring.Glows(k), "wire " + k + " glows only if it leaves the chime the hero stands beside");
+                foreach (var r in ring.cables[k].GetComponentsInChildren<Renderer>())
+                    Assert.AreSame(joins ? ring.cableLive : ring.cableDry, r.sharedMaterial);
+            }
+
+            // Away again the wires go dark; a strike makes the wires of the struck chime flash wherever the hero is
+            gm.player.Teleport(centre + new Vector3(0f, 0.1f, -1.6f), Quaternion.identity);
+            yield return Wait(0.3f);
+            for (int k = 0; k < ring.cables.Length; k++) Assert.IsFalse(ring.Glows(k));
+            ring.Strike(3);
+            yield return null;
+            for (int k = 0; k < ring.cables.Length; k++)
+                Assert.AreEqual(ring.wires[2 * k] == 3 || ring.wires[2 * k + 1] == 3, ring.Glows(k), "the wires of the struck chime flash");
+            yield return Wait(1.2f);
+            for (int k = 0; k < ring.cables.Length; k++) Assert.IsFalse(ring.Glows(k), "and go dark again");
+        }
+
         // ---- Arcs and the storm ring ----
 
         [UnityTest]
@@ -510,6 +557,8 @@ namespace TinkerTrek.Tests
             for (int i = 0; i < 600 && gm.player.Frozen; i++) yield return null;
             yield return Wait(2f); // past the moment after a hit when nothing can hurt
             int hearts = gm.Hearts;
+            // From the start of a burst: an arc found already leaping may stop in the next frame
+            for (int i = 0; i < 300 && arc.On; i++) yield return null;
             for (int i = 0; i < 300 && !arc.On; i++) yield return null;
             gm.player.Teleport(under + Vector3.up * 1.6f, Quaternion.identity);
             yield return null;

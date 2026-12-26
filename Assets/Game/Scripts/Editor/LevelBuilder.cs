@@ -69,6 +69,12 @@ namespace TinkerTrek.EditorTools
             var hero = Hero(new Vector3(0f, 0.05f, -3f));
             var cam = Camera(hero);
             Level();
+            // The answers of each pipe yard, for the arrow a stuck player is shown: found here, once its outlets are all laid
+            foreach (var yard in world.GetComponentsInChildren<PipeGrid>())
+            {
+                yard.answers = yard.Answers();
+                if (yard.answers.Length == 0) Debug.LogError("Tinker Trek: the pipe yard at " + yard.transform.position + " has no answer.");
+            }
             var hud = BuildHud();
 
             var gmGo = new GameObject("Game");
@@ -539,6 +545,13 @@ namespace TinkerTrek.EditorTools
             hud.hoverRoot = gauge.rectTransform;
             hud.hoverProp = Icon(gauge.transform, PropellerSprite(), Color.white, new Vector2(0.5f, 0.5f), Vector2.zero, 46f).rectTransform;
             gauge.gameObject.SetActive(false);
+
+            // The arrow over the piece a stuck player is shown: it hangs from its tip, so it turns about the piece
+            var marker = Icon(canvasGo.transform, MarkerSprite(), new Color(1f, 0.85f, 0.4f), new Vector2(0.5f, 0.5f), Vector2.zero, 110f);
+            marker.name = "Marker";
+            marker.rectTransform.pivot = new Vector2(0.5f, MarkerTip);
+            hud.marker = marker.rectTransform;
+            marker.gameObject.SetActive(false);
 
             // Fade for respawns
             hud.fade = Panel(canvasGo.transform, "Fade", new Color(0.05f, 0.04f, 0.08f, 0f));

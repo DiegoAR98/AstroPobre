@@ -51,7 +51,7 @@ namespace TinkerTrek
     /// <see cref="link"/> turn together; and while steam reaches a <see cref="Outlet.drain"/> it leaks away there,
     /// so no other outlet has pressure.
     /// </summary>
-    public class PipeGrid : MonoBehaviour, IPuzzle
+    public class PipeGrid : MonoBehaviour, IPuzzle, IGuide
     {
         [System.Serializable]
         public class Outlet
@@ -76,8 +76,10 @@ namespace TinkerTrek
         public int sourceCell, sourceSide;
         public Outlet[] outlets = new Outlet[0];
         public Material liveMat, dryMat;
-        // Pipes that are models: each model has its own painted texture, so its own dry and live material, in the same order
-        public Material[] dryMats = new Material[0], liveMats = new Material[0];
+
+        // Every setting of the plates that solves the yard, one after another, as the openings of each plate. The builder
+        // finds them (Answers) and keeps them here, for the arrow shown to a stuck player: the search is too long for play.
+        public byte[] answers = new byte[0];
 
         Renderer[][] pipes;
         bool wasSpinning;
@@ -122,14 +124,6 @@ namespace TinkerTrek
             wasSpinning = spin;
         }
 
-        /// <summary>Paints a pipe as live or dry, with the material that carries its own texture.</summary>
-        void Paint(Renderer r, bool live)
-        {
-            int k = System.Array.IndexOf(dryMats, r.sharedMaterial);
-            if (k < 0) k = System.Array.IndexOf(liveMats, r.sharedMaterial);
-            r.sharedMaterial = k >= 0 ? (live ? liveMats[k] : dryMats[k]) : live ? liveMat : dryMat;
-        }
-
         public bool Locked(int cell) => cell < locked.Length && locked[cell];
         public int Partner(int cell) => cell < link.Length ? link[cell] : -1;
 
@@ -148,13 +142,92 @@ namespace TinkerTrek
             Refresh(true);
         }
 
+        /// <summary>Whether plates lying like this solve the yard: steam at every outlet and at no cracked pipe.</summary>
+        bool Solves(int[] masks)
+        {
+            bool[] live = PipeMath.Flow(width, depth, masks, sourceCell, sourceSide);
+            foreach (var o in outlets)
+                if ((live[o.cell] && (masks[o.cell] & o.side) != 0) == o.drain) return false;
+            return outlets.Length > 0;
+        }
+
+        /// <summary>Every setting that solves the yard, by trying each way every plate can lie; twins turn as one.</summary>
+        public byte[] Answers()
+        {
+            int n = shape.Length;
+            var free = new List<int>(); // the plates to turn: a pair of twins is turned by its first plate
+            for (int i = 0; i < n; i++)
+                if (shape[i] != 0 && !Locked(i) && (Partner(i) < 0 || Partner(i) > i)) free.Add(i);
+            var found = new List<byte>();
+            var masks = new int[n];
+            for (int i = 0; i < n; i++) masks[i] = PipeMath.Turn(shape[i], turns[i]);
+            Try(0, free, masks, found);
+            return found.ToArray();
+        }
+
+        void Try(int k, List<int> free, int[] masks, List<byte> found)
+        {
+            if (k == free.Count)
+            {
+                if (Solves(masks))
+                    foreach (int m in masks) found.Add((byte)m);
+                return;
+            }
+            int cell = free[k], twin = Partner(cell), was = masks[cell], twinWas = twin >= 0 ? masks[twin] : 0;
+            for (int q = 0; q < 4; q++)
+            {
+                masks[cell] = PipeMath.Turn(was, q);
+                if (twin >= 0) masks[twin] = PipeMath.Turn(twinWas, q);
+                // A straight pipe lies two ways and a cross one: a turn that changes nothing is not tried again
+                bool again = false;
+                for (int e = 0; e < q; e++) again |= PipeMath.Turn(was, e) == masks[cell] && (twin < 0 || PipeMath.Turn(twinWas, e) == masks[twin]);
+                if (!again) Try(k + 1, free, masks, found);
+            }
+            masks[cell] = was;
+            if (twin >= 0) masks[twin] = twinWas;
+        }
+
+        /// <summary>Quarter turns until a plate, and its twin with it, lies as in the answer that starts at <paramref name="answer"/>.</summary>
+        int Spins(int cell, int answer)
+        {
+            int twin = Partner(cell);
+            for (int q = 0; q < 4; q++)
+                if (PipeMath.Turn(shape[cell], turns[cell] + q) == answers[answer + cell]
+                    && (twin < 0 || PipeMath.Turn(shape[twin], turns[twin] + q) == answers[answer + twin])) return q;
+            return 4; // a rusted plate lying another way: not an answer for this yard
+        }
+
+        /// <summary>The plate to turn next: the nearest plate that lies wrong for the answer the fewest spins away.</summary>
+        public bool Next(Vector3 hero, out Vector3 at, out Vector3 push)
+        {
+            at = push = Vector3.zero;
+            int n = shape.Length, best = -1, fewest = int.MaxValue;
+            for (int a = 0; a + n <= answers.Length; a += n)
+            {
+                int spins = 0;
+                for (int i = 0; i < n && spins < fewest; i++)
+                    if (Partner(i) < 0 || Partner(i) > i) spins += Spins(i, a);
+                if (spins < fewest)
+                {
+                    best = a;
+                    fewest = spins;
+                }
+            }
+            int pick = -1;
+            for (int i = 0; best >= 0 && i < n; i++)
+                if (Spins(i, best) > 0 && (pick < 0 || (plates[i].position - hero).sqrMagnitude < (plates[pick].position - hero).sqrMagnitude)) pick = i;
+            if (pick < 0) return false;
+            at = plates[pick].position + Vector3.up * 0.2f;
+            return true;
+        }
+
         void Refresh(bool announce)
         {
             var masks = new int[shape.Length];
             for (int i = 0; i < shape.Length; i++) masks[i] = PipeMath.Turn(shape[i], turns[i]);
             bool[] live = PipeMath.Flow(width, depth, masks, sourceCell, sourceSide);
             for (int i = 0; i < pipes.Length; i++)
-                foreach (var r in pipes[i]) Paint(r, live[i]);
+                foreach (var r in pipes[i]) r.sharedMaterial = live[i] ? liveMat : dryMat;
 
             bool leaking = false;
             foreach (var o in outlets) leaking |= o.drain && live[o.cell] && (masks[o.cell] & o.side) != 0;
@@ -170,7 +243,7 @@ namespace TinkerTrek
                 {
                     Sfx.Play(Sfx.Hurt, 0.5f);
                     o.Live = now;
-                    foreach (var r in o.run) Paint(r, true);
+                    foreach (var r in o.run) r.sharedMaterial = liveMat;
                     continue;
                 }
                 bool woke = announce && now && !o.Live;
@@ -184,7 +257,7 @@ namespace TinkerTrek
                 else
                     foreach (var b in o.opens)
                         if (b.solid != now) b.Set(now);
-                foreach (var r in o.run) Paint(r, now);
+                foreach (var r in o.run) r.sharedMaterial = now ? liveMat : dryMat;
             }
         }
     }

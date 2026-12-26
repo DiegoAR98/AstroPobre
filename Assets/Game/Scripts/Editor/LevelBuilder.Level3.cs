@@ -129,10 +129,11 @@ namespace TinkerTrek.EditorTools
             var rustYard = PipeGridAt(new Vector3(-2.2f, 0f, 24.8f), 3, 3,
                 new[] { Elbow, Elbow, Tee, Elbow, Elbow, Tee, Elbow, Elbow, Tee },
                 new[] { 3, 1, 0, 1, 1, 1, 3, 1, 3 }, 3, PipeMath.West, new[] { 2, 4, 6 });
-            Title(rustYard, "Rust yard");
+            const string rustRule = "A plate that lies on stone is rusted solid: it will never turn. Lead the steam through it as it lies.";
+            Words(rustYard, "Rust yard", rustRule, "The rusted plates fix where the steam can pass: work out from them." + PipeStuck);
             Pipe(world, new Vector3(-4.2f, pipeY, 27f), new Vector3(-3.3f, pipeY, 27f), pipeLive);
             PipeOutlet(rustYard, 7, PipeMath.North, null, rustBridge, new Vector3(0f, pipeY, 33.9f));
-            Hint(new Vector3(4.2f, 0f, 25.5f), 2.4f, "A plate that lies on stone is rusted solid: it will never turn. Lead the steam through it as it lies.");
+            Hint(new Vector3(4.2f, 0f, 25.5f), 2.4f, rustRule);
             GearLine(new Vector3(0f, 0.9f, 37f), new Vector3(0f, 0f, 5f), 3);
             Decor("ingot_stack", new Vector3(5.4f, 0f, 31.6f), 1.2f, 60f);
 
@@ -159,10 +160,11 @@ namespace TinkerTrek.EditorTools
             var twinYard = PipeGridAt(new Vector3(25.8f, 0f, 52.6f), 3, 3,
                 new[] { Elbow, Tee, Tee, Straight, Elbow, Straight, Tee, Elbow, Elbow },
                 new[] { 3, 0, 1, 0, 1, 3, 1, 1, 0 }, 3, PipeMath.West, null, new[] { 0, 4, 1, 5 });
-            Title(twinYard, "Twin yard");
+            const string twinRule = "Plates with a lamp of the same colour are geared together. Turn one and its twin turns too.";
+            Words(twinYard, "Twin yard", twinRule, "Set a pair of twins first, then the plates that turn alone." + PipeStuck);
             Pipe(world, new Vector3(23.9f, pipeY, 54.8f), new Vector3(24.7f, pipeY, 54.8f), pipeLive);
             PipeOutlet(twinYard, 7, PipeMath.North, twinVent, none, new Vector3(28f, pipeY, 59.65f));
-            Hint(new Vector3(32.2f, 0f, 53f), 2.2f, "Plates with a lamp of the same colour are geared together. Turn one and its twin turns too.");
+            Hint(new Vector3(32.2f, 0f, 53f), 2.2f, twinRule);
             Iron("H_High", new Vector3(28f, 5f, 66.4f), new Vector3(5f, 1f, 5f));
             Cell(new Vector3(28f, 6f, 66.4f));
             Gear(new Vector3(28f, 4.4f, 61.8f));
@@ -183,20 +185,28 @@ namespace TinkerTrek.EditorTools
             //    while C blows with at most two open. So D is shut from C, then C from B, then B from the ground.
             Island("H_Boil", new Vector3(28f, 5f, 93f), new Vector3(16f, 6f, 16f));
             CheckpointAt(new Vector3(33.4f, 5f, 87.4f), 0f);
-            Hint(new Vector3(29.5f, 5f, 86.8f), 2.2f, "One boiler, four vents: the fewer are open, the harder each blows. Two of the valves are up on ledges.");
             var ventA = VentAt(new Vector3(22.6f, 5f, 93f), 2.2f, 0f);
             var ventB = VentAt(new Vector3(27f, 5f, 98f), 2.2f, 0f);
             var ventC = VentAt(new Vector3(33.8f, 5f, 95f), 2.2f, 0f);
             var ventD = VentAt(new Vector3(29f, 5f, 89.6f), 2.2f, 0f);
-            BoilerAt(new[] { ventA, ventB, ventC, ventD }, new[] { 12f, 12f, 12f, 12f }, new[] { 12f, 8f, 4.8f, 2.2f });
-            // For the playtest log: the room with its two ledges, done with once the hero stands on the way out
-            SiteAt(new Vector3(30.5f, 5f, 95.25f), new Vector2(9.5f, 9.25f), 14f, new Vector3(17f, high, 93f), 2.6f, null).title = "Boiler room";
-            ValveAt(new Vector3(22f, 5f, 90.2f), ventA);
-            ValveAt(new Vector3(24.4f, 5f, 98.8f), ventB);
+            var boiler = BoilerAt(new[] { ventA, ventB, ventC, ventD }, new[] { 12f, 12f, 12f, 12f }, new[] { 12f, 8f, 4.8f, 2.2f });
+            // The room with its two ledges, done with once the hero stands on the way out
+            var room = SiteAt(new Vector3(30.5f, 5f, 95.25f), new Vector2(9.5f, 9.25f), 14f, new Vector3(17f, high, 93f), 2.6f);
+            Words(room, "Boiler room", "One boiler, four vents: the fewer are open, the harder each blows. Two of the valves are up on ledges.",
+                "Only the west vent blowing alone throws to the way out. A valve on a ledge is reached from the vent below it. Follow the arrow: spin beside a marked valve, ride a marked vent.");
             Iron("H_LedgeLow", new Vector3(27f, 8.4f, 103.1f), new Vector3(4f, 1f, 4f));
-            ValveAt(new Vector3(27f, 8.4f, 104.2f), ventC);
             Iron("H_LedgeHigh", new Vector3(38.9f, 11.4f, 95f), new Vector3(4f, 1f, 4f));
-            ValveAt(new Vector3(40f, 11.4f, 95f), ventD);
+            // For the arrow: the valve of C is reached from vent B once that throws four metres, the valve of D from
+            // vent C once that throws seven, and the west vent throws to the way out from eleven
+            boiler.valves = new[]
+            {
+                ValveAt(new Vector3(22f, 5f, 90.2f), ventA), ValveAt(new Vector3(24.4f, 5f, 98.8f), ventB),
+                ValveAt(new Vector3(27f, 8.4f, 104.2f), ventC), ValveAt(new Vector3(40f, 11.4f, 95f), ventD),
+            };
+            boiler.ride = new[] { -1, -1, 1, 2 };
+            boiler.need = new[] { 0f, 0f, 4f, 7f };
+            boiler.exitNeed = 11f;
+            room.guide = boiler;
             Hint(new Vector3(27f, 8.4f, 102.6f), 1.6f, "This wheel shuts the east vent.");
             Hint(new Vector3(38.4f, 11.4f, 95f), 1.6f, "This wheel shuts the south vent.");
             // The cell draws itself in from 2.2 m, and two vents open throw the hero's middle to 13.5 (14.1 with a spin):
@@ -229,11 +239,12 @@ namespace TinkerTrek.EditorTools
             var leakYard = PipeGridAt(new Vector3(-8.2f, high, 90.8f), 3, 3,
                 new[] { Elbow, Tee, Elbow, Straight, Cross, Tee, Straight, Elbow, Elbow },
                 new[] { 1, 2, 3, 0, 0, 3, 0, 0, 3 }, 3, PipeMath.West, new[] { 4, 7 });
-            Title(leakYard, "Leaking yard");
+            const string leakRule = "That cracked pipe leaks. While steam reaches it, nothing else has any pressure.";
+            Words(leakYard, "Leaking yard", leakRule, "Keep the steam off the crack: no pipe may lead to it." + PipeStuck);
             Pipe(world, new Vector3(-10.1f, high + pipeY, 93f), new Vector3(-9.3f, high + pipeY, 93f), pipeLive);
             PipeOutlet(leakYard, 7, PipeMath.North, null, leakBridge, new Vector3(-6f, high + pipeY, 99.9f));
             PipeDrain(leakYard, 5, PipeMath.East, new Vector3(-1.4f, high + pipeY, 93f));
-            Hint(new Vector3(-2.6f, high, 96.4f), 2f, "That cracked pipe leaks. While steam reaches it, nothing else has any pressure.");
+            Hint(new Vector3(-2.6f, high, 96.4f), 2f, leakRule);
             MoltenAt(new Vector3(-10.6f, high, 97.6f), 1.3f);
             Cell(new Vector3(-10.6f, high + 1.7f, 97.6f));
             GearLine(new Vector3(-6f, high + 0.9f, 103f), new Vector3(0f, 0f, 5f), 3);
@@ -252,9 +263,9 @@ namespace TinkerTrek.EditorTools
             var longYard = CartYardAt(new Vector3(-10f, high, 121.5f), 5, 3, new[] { 5, 6, 7, 8, 9, 11, 12, 13 }, new[] { 5, 6, 8, 9 }, new[] { 9, 8, 6, 5 },
                 new[] { new Color(1f, 0.25f, 0.2f), new Color(1f, 0.8f, 0.15f), new Color(0.25f, 0.5f, 1f), new Color(0.3f, 0.85f, 0.4f) },
                 yardBridge, new Vector3(0.6f, high, 119f));
-            Title(longYard, "Long cart yard");
-            Stuck(longYard, "The loop holds three carts. Which cart has furthest to go? Let it run first, while the others wait up there.");
-            Hint(new Vector3(-6f, high, 118.6f), 1.8f, "Four carts now, and a loop beside the line to pass them in. Each cart to the plate of its own colour.");
+            const string loopRule = "Four carts now, and a loop beside the line to pass them in. Each cart to the plate of its own colour.";
+            Words(longYard, "Long cart yard", loopRule, "The loop holds three carts. Which cart has furthest to go? Let it run first, while the others wait up there." + CartStuck);
+            Hint(new Vector3(-6f, high, 118.6f), 1.8f, loopRule);
             Hint(new Vector3(0.6f, high, 119f), 1.7f, "Stuck? Spin (X or E) beside this wheel to send the carts back.");
             Bug(new Vector3(-12f, high, 129.6f), new Vector3(11f, 0f, 0f), true).speed = 2.2f;
             Cell(new Vector3(-12.4f, high + 1f, 130.4f));
@@ -274,9 +285,9 @@ namespace TinkerTrek.EditorTools
             // four rounds as a rule and six at most. The order crosses the arm's circle, and ends at the bell by the bridge
             var lastBells = BellLockAt(new[] { new Vector3(-9.8f, high, 158.4f), new Vector3(-2.2f, high, 149.8f), new Vector3(-10.4f, high, 152f), new Vector3(-2f, high, 158.2f) }, bellBridge,
                 new Vector3(-6f, high, 159f));
-            Title(lastBells, "Bells");
-            Stuck(lastBells, "Change the turns of two bells only, and ring again. If the lamps go up or down by two, you know about both.");
-            Hint(new Vector3(-6f, high, 149.2f), 1.8f, "Four bells and no dots: ring them all, read the lamps, and work out the order. Mind the arm as you go round.");
+            const string bellRule = "Four bells and no dots: ring them all, read the lamps, and work out the order. Mind the arm as you go round.";
+            Words(lastBells, "Bells", bellRule, "Change the turns of two bells only, and ring again. If the lamps go up or down by two, you know about both." + BellStuck);
+            Hint(new Vector3(-6f, high, 149.2f), 1.8f, bellRule);
             GearLine(new Vector3(3f, high + 0.9f, 154f), new Vector3(5f, 0f, 0f), 3);
 
             // 11. The great yard: sixteen plates, four rusted, two pairs of twins and a cracked pipe to keep dry. Its vent
@@ -303,9 +314,9 @@ namespace TinkerTrek.EditorTools
                 new Vector3(29.4f, high + pipeY, 161.3f), new Vector3(29.4f, ledge - 1f, 161.3f));
             PipeOutlet(greatYard, 15, PipeMath.East, lastVent, none, new Vector3(30.05f, high + pipeY, 157.3f));
             PipeDrain(greatYard, 7, PipeMath.East, new Vector3(30.4f, high + pipeY, 152.9f));
-            Hint(new Vector3(18.4f, high, 155.4f), 2.2f, "The vent throws you to the ledge, and the bridge leaves from up there: feed both at once. Mind the rust, the twins and the leak.");
-            Title(greatYard, "Great yard");
-            Stuck(greatYard, "Work back from each outlet: which plate has to feed it, and which plate feeds that one?");
+            const string greatRule = "The vent throws you to the ledge, and the bridge leaves from up there: feed both at once. Mind the rust, the twins and the leak.";
+            Hint(new Vector3(18.4f, high, 155.4f), 2.2f, greatRule);
+            Words(greatYard, "Great yard", greatRule, "Work back from each outlet: which plate has to feed it, and which plate feeds that one?" + PipeStuck);
             GearLine(new Vector3(31f, ledge + 0.9f, 168.1f), new Vector3(0f, 0f, 5f), 3);
             Decor("chimney", new Vector3(31.2f, high, 147.6f), 8f, 0f);
             Decor("pipe_cluster", new Vector3(18.2f, high, 160.4f), 1.8f, 300f);

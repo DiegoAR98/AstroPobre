@@ -10,7 +10,7 @@ namespace TinkerTrek
     /// rings every bell once, in any order, and the board then lights one lamp for each bell that was rung in its
     /// turn, without saying which. The board keeps the last rounds, a row for each, the oldest first.
     /// </summary>
-    public class BellLock : MonoBehaviour, IPuzzle
+    public class BellLock : MonoBehaviour, IPuzzle, IGuide, ITells
     {
         public Transform[] bells;
         public Renderer[] lamps;
@@ -29,6 +29,8 @@ namespace TinkerTrek
         /// <summary>With a board: the rounds rung to the end, and the lamps the last of them lit.</summary>
         public int Rounds { get; private set; }
         public int Lit { get; private set; }
+        /// <summary>With a board: what the last round came to, in words, once a round has been rung out.</summary>
+        public string Tells { get; private set; }
 
         bool[] wasHit;
         readonly List<int[]> rows = new List<int[]>(); // the rounds on the board: the bell rung at each turn, -1 for a turn to come
@@ -83,6 +85,28 @@ namespace TinkerTrek
             }
         }
 
+        /// <summary>
+        /// The bell to ring next. In a lock whose bells show their turn it is the bell of this turn. In a lock with a
+        /// board it is the next bell of the right order while the round still follows that order; a round that has
+        /// left it is rung out with any bell it has not had.
+        /// </summary>
+        public bool Next(Vector3 hero, out Vector3 at, out Vector3 push)
+        {
+            at = push = Vector3.zero;
+            if (Solved) return false;
+            int bell = Progress;
+            if (boardTiles.Length > 0 && Progress > 0)
+            {
+                int[] row = rows[rows.Count - 1];
+                for (int turn = 0; turn < Progress; turn++)
+                    if (row[turn] != turn) bell = -1;
+                for (int i = 0; bell < 0 && i < bells.Length; i++)
+                    if (System.Array.IndexOf(row, i) < 0) bell = i;
+            }
+            at = bells[bell].position + Vector3.up * (boardTiles.Length > 0 ? 2f : 2.6f); // over the dots, where a bell has them
+            return true;
+        }
+
         /// <summary>A bell of a lock with a board takes the next turn of the round. After the last turn the board counts.</summary>
         void Count(int bell)
         {
@@ -113,6 +137,8 @@ namespace TinkerTrek
                 else
                 {
                     // The round is over: the bells go quiet for the next one, and the row stays on the board
+                    Tells = (Lit == 0 ? "None of the " + n + " bells was" : Lit == 1 ? "1 of the " + n + " bells was" : Lit + " of the " + n + " bells were")
+                        + " rung in " + (Lit > 1 ? "their" : "its") + " turn. Ring them all again, in another order.";
                     Progress = 0;
                     foreach (var l in lamps) l.sharedMaterial = offMat;
                     Sfx.Play(Sfx.Counts[Mathf.Min(Lit, Sfx.Counts.Length - 1)]);

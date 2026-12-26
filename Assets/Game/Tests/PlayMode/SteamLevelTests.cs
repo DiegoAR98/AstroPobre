@@ -8,7 +8,7 @@ using UnityEngine.TestTools;
 namespace TinkerTrek.Tests
 {
     /// <summary>What the tests of the steam levels share: the scene, the input, vents to ride, puzzles to solve and the longest jump.</summary>
-    public abstract class SteamLevelTests
+    public abstract partial class SteamLevelTests
     {
         protected abstract string Scene { get; }
 
@@ -116,7 +116,7 @@ namespace TinkerTrek.Tests
                 Assert.AreEqual(0f, gm.cam.Rise, "and comes back down when the hero leaves");
                 Assert.AreEqual(pitch, gm.cam.pitch, 0.01f, "to the tilt it had");
             }
-            Assert.Greater(lookouts, 0, "the level has boards to look over");
+            Assert.AreEqual(HasLookouts, lookouts > 0, "the level has boards to look over, but for the first");
         }
 
         [UnityTest]
@@ -362,6 +362,9 @@ namespace TinkerTrek.Tests
             Assert.IsFalse(bells.Solved);
             Assert.IsFalse(bells.opens[0].solid);
             Assert.AreEqual(0, bells.Progress, "the bells are quiet again for the next round");
+            StringAssert.StartsWith(right == 0 ? "None of the " + n : right + " of the " + n, bells.Tells, "the round's count is said in words");
+            yield return null;
+            Assert.AreEqual(bells.Tells, gm.hud.tip.text, "and those words are on screen, over the rule and the hint of the spot");
             for (int k = 0; k < n; k++)
             {
                 Assert.AreSame(bells.bellTile[round[k]], bells.boardTiles[k].sharedMaterial, "the row shows the bells in the order rung");

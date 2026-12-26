@@ -144,6 +144,17 @@ namespace TinkerTrek.EditorTools
         /// <summary>The dark disc behind the ring, a little wider than it on both sides.</summary>
         static Sprite RingBackSprite() => InkedShape("RingBack", (x, y) => x * x + y * y < 0.95f * 0.95f, false);
 
+        /// <summary>How far up the picture of the arrow its tip lies: the arrow hangs from there.</summary>
+        const float MarkerTip = 0.075f;
+
+        /// <summary>A fat arrow that points down, for the piece a stuck player is shown.</summary>
+        static Sprite MarkerSprite() => InkedShape("Marker", (x, y) =>
+        {
+            const float tip = MarkerTip * 2f - 1f, neck = -0.05f;
+            if (y > neck) return Mathf.Abs(x) < 0.24f && y < 0.82f;   // the shaft
+            return y > tip && Mathf.Abs(x) < 0.66f * (y - tip) / (neck - tip); // the head, down to its tip
+        });
+
         /// <summary>Three blades and a hub: the propeller on the hero's cap.</summary>
         static Sprite PropellerSprite() => InkedShape("Propeller", (x, y) =>
         {

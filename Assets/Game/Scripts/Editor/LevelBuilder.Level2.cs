@@ -216,94 +216,10 @@ namespace TinkerTrek.EditorTools
             Glow(m, new Vector3(0f, height * 0.35f, height * 0.45f), new Color(1f, 0.5f, 0.2f), 9f, 7f);
         }
 
-        /// <summary>A pipe between two points in the space of <paramref name="parent"/>, with a flange at its far end.</summary>
-        /// <summary>The model of a pipe piece as a dry or a live pipe. The models are grey so that these two colours can paint them.</summary>
-        static Material PipeMat(string key, bool live)
-        {
-            var m = live ? Lit("Pipe_" + key + "Live", new Color(1f, 0.45f, 0.18f), 0.6f, 0.3f, new Color(1f, 0.24f, 0.03f) * 0.55f)
-                         : Lit("Pipe_" + key + "Dry", new Color(0.78f, 0.47f, 0.28f), 0.6f, 0.7f);
-            var tex = AssetDatabase.LoadAssetAtPath<Texture2D>(PropDir + "/" + key + "_BaseColor.png");
-            m.SetTexture("_BaseMap", tex);
-            if (live) m.SetTexture("_EmissionMap", tex);
-            EditorUtility.SetDirty(m);
-            return m;
-        }
-
-        static readonly string[] PipeModels = { "pipe_straight", "pipe_elbow", "pipe_cross" };
-
-        /// <summary>
-        /// One pipe model: turned by <paramref name="turn"/>, stretched by <paramref name="scale"/> along the parent's axes, and
-        /// placed so that the point <paramref name="anchor"/> of the turned model lies at <paramref name="at"/>. Null when the model is missing.
-        /// </summary>
-        static Renderer PipePiece(Transform parent, string key, Quaternion turn, Vector3 scale, Vector3 anchor, Vector3 at, bool live = false)
-        {
-            var prefab = PropPrefab(key);
-            if (prefab == null) return null;
-            var holder = new GameObject("Pipe").transform;
-            holder.SetParent(parent, false);
-            holder.localScale = scale;
-            holder.localPosition = at - Vector3.Scale(anchor, scale);
-            var inst = (GameObject)PrefabUtility.InstantiatePrefab(prefab);
-            inst.transform.SetParent(holder, false);
-            inst.transform.localRotation = turn * inst.transform.localRotation;
-            inst.transform.localPosition = turn * inst.transform.localPosition;
-            var r = inst.GetComponentInChildren<Renderer>();
-            r.sharedMaterial = PipeMat(key, live);
-            r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
-            return r;
-        }
-
-        // The pipe models as Meshy made them: the straight one runs along x, 1 long and 0.575 across its flanges.
-        // The elbow lies in the xy plane, its ends face -x and -y, and their centre lines cross at (0.167, 0.239).
-        // The cross lies in the xy plane, 1 by 0.98, and 0.41 thick.
-        const float PipeAcross = 0.83f, PipeTall = 0.74f;
-
-        /// <summary>
-        /// The pipes of one plate from the models, for openings given as a mask: half of each round pipe lies below the plate.
-        /// False when a model is missing or the mask is none of straight, elbow, tee and cross.
-        /// </summary>
-        static bool PipePlate(Transform plate, int mask, float pitch)
-        {
-            foreach (string key in PipeModels)
-                if (PropPrefab(key) == null) return false;
-            float h = pitch * 0.5f;
-            var axis = Vector3.up * 0.06f;
-            for (int q = 0; q < 4; q++)
-            {
-                int shape = mask == PipeMath.Turn(5, q) ? 5 : mask == PipeMath.Turn(3, q) ? 3 : mask == PipeMath.Turn(7, q) ? 7 : mask == 15 ? 15 : 0;
-                if (shape == 0) continue;
-                var turned = new GameObject("Pipes").transform;
-                turned.SetParent(plate, false);
-                turned.localRotation = Quaternion.Euler(0f, q * 90f, 0f);
-                if (shape == 5 || shape == 7) // north to south
-                    PipePiece(turned, "pipe_straight", Quaternion.Euler(0f, 90f, 0f), new Vector3(PipeAcross / 0.58f, PipeTall / 0.57f, pitch), Vector3.zero, axis);
-                if (shape == 7) // and a branch to the east
-                    PipePiece(turned, "pipe_straight", Quaternion.identity, new Vector3(h, PipeTall / 0.57f, PipeAcross / 0.58f), Vector3.zero, axis + Vector3.right * h * 0.5f);
-                if (shape == 3) // north and east: the model's -y end to the north, its -x end to the east
-                    PipePiece(turned, "pipe_elbow", Quaternion.LookRotation(Vector3.down, Vector3.back), new Vector3(h / 0.667f, PipeTall / 0.648f, h / 0.739f), new Vector3(-0.167f, 0f, -0.239f), axis);
-                if (shape == 15)
-                    PipePiece(turned, "pipe_cross", Quaternion.Euler(90f, 0f, 0f), new Vector3(pitch, PipeTall / 0.41f, pitch / 0.98f), Vector3.zero, axis);
-                return true;
-            }
-            return false;
-        }
-
-        static Renderer[] Pipe(Transform parent, Vector3 from, Vector3 to, Material mat, float across = 0.5f)
+        /// <summary>A length of thin pipe from one point to another, with a flange at its far end.</summary>
+        static Renderer[] Pipe(Transform parent, Vector3 from, Vector3 to, Material mat)
         {
             Vector3 d = to - from;
-            if (PropPrefab("pipe_straight") != null)
-            {
-                // Flanged lengths of about a metre each, end to end
-                int n = Mathf.Max(1, Mathf.RoundToInt(d.magnitude / 1.2f));
-                var run = new Renderer[n];
-                var along = new GameObject("PipeRun").transform;
-                along.SetParent(parent, false);
-                along.localPosition = from;
-                along.localRotation = Quaternion.FromToRotation(Vector3.right, d.normalized);
-                for (int k = 0; k < n; k++)
-                    run[k] = PipePiece(along, "pipe_straight", Quaternion.identity, new Vector3(d.magnitude / n, across / 0.57f, across / 0.58f), Vector3.zero, Vector3.right * (d.magnitude * (k + 0.5f) / n), mat == pipeLive);
-                return run;
-            }
             var turn = Quaternion.FromToRotation(Vector3.up, d.normalized);
             var pipe = Prim(PrimitiveType.Cylinder, "Pipe", parent, (from + to) * 0.5f, new Vector3(0.26f, d.magnitude * 0.5f, 0.26f), mat, false);
             var flange = Prim(PrimitiveType.Cylinder, "Flange", parent, to - d.normalized * 0.05f, new Vector3(0.44f, 0.05f, 0.44f), mat, false);
@@ -340,11 +256,6 @@ namespace TinkerTrek.EditorTools
             grid.sourceSide = sourceSide;
             grid.liveMat = pipeLive;
             grid.dryMat = pipeDry;
-            if (PropPrefab(PipeModels[0]) != null && PropPrefab(PipeModels[1]) != null && PropPrefab(PipeModels[2]) != null)
-            {
-                grid.dryMats = System.Array.ConvertAll(PipeModels, k => PipeMat(k, false));
-                grid.liveMats = System.Array.ConvertAll(PipeModels, k => PipeMat(k, true));
-            }
             grid.plates = new Transform[shape.Length];
             if (rusted.Length > 0)
             {
@@ -383,7 +294,7 @@ namespace TinkerTrek.EditorTools
                 plate.localPosition = at;
                 plate.localRotation = Quaternion.Euler(0f, turns[i] * 90f, 0f);
                 grid.plates[i] = plate;
-                if (shape[i] == 0 || PipePlate(plate, shape[i], pitch)) continue;
+                if (shape[i] == 0) continue;
                 Prim(PrimitiveType.Sphere, "Hub", plate, Vector3.up * lift, Vector3.one * 0.44f, pipeDry, false);
                 for (int side = 0; side < 4; side++)
                     if ((shape[i] & (1 << side)) != 0)
@@ -435,12 +346,13 @@ namespace TinkerTrek.EditorTools
         static readonly Color[] TwinColours = { new Color(0.2f, 0.85f, 0.95f), new Color(1f, 0.35f, 0.8f), new Color(0.6f, 1f, 0.3f) };
 
         /// <summary>A valve wheel for a vent: on the ground, or with <paramref name="pole"/> that far above it.</summary>
-        static void ValveAt(Vector3 ground, SteamVent vent, float pole = 0f)
+        static Valve ValveAt(Vector3 ground, SteamVent vent, float pole = 0f)
         {
             var valve = Wheel(ground, pole).gameObject.AddComponent<Valve>();
             valve.vent = vent;
             if (pole > 0f) valve.reach = 0.7f; // from the middle of the vent beside the pole
             valve.wheel = valve.transform.Find("Wheel");
+            return valve;
         }
 
         /// <summary>A hand wheel on its stand; the returned object sits at the middle of the wheel, and its child "Wheel" is what turns.</summary>
@@ -479,7 +391,7 @@ namespace TinkerTrek.EditorTools
         }
 
         /// <summary>One boiler behind these vents: they blow all the time, harder the fewer are open. The lamps by each show how hard, one for each step.</summary>
-        static void BoilerAt(SteamVent[] vents, float[] limit, float[] heights = null)
+        static Boiler BoilerAt(SteamVent[] vents, float[] limit, float[] heights = null)
         {
             var go = new GameObject("Boiler");
             go.transform.SetParent(world, false);
@@ -505,7 +417,12 @@ namespace TinkerTrek.EditorTools
                         : Prim(PrimitiveType.Sphere, "Lamp", vents[i].transform, at + Vector3.up * 0.06f, Vector3.one * 0.24f, dark, false).GetComponent<Renderer>();
                 }
             }
+            return boiler;
         }
+
+        const string PipeStuck = " Follow the arrow: stand on the marked plate and spin until its pipes join the next.";
+        const string CartStuck = " Follow the arrow: push the marked cart the way it points.";
+        const string BellStuck = " The arrow shows the bell to ring next.";
 
         /// <summary>Two rails and their sleepers through the square at <paramref name="at"/>, reaching <paramref name="back"/> and <paramref name="front"/> along the axis.</summary>
         static void Track(Transform parent, Vector3 at, Vector3 axis, float back, float front)
@@ -733,10 +650,11 @@ namespace TinkerTrek.EditorTools
             //    The steam has to go the long way round: east plate straight, then three elbows.
             var firstVent = VentAt(new Vector3(25f, 0f, 29.8f), 6.5f, 0f);
             var firstPipes = PipeGridAt(new Vector3(22.8f, 0f, 24.6f), 2, 2, new[] { Elbow, Straight, Elbow, Elbow }, new[] { 2, 0, 3, 1 }, 1, PipeMath.East);
-            Title(firstPipes, "First pipes");
+            const string pipeRule = "This vent is dry. Stand on a pipe plate and spin (X or E) to turn it. Lead the steam from the boiler to the vent.";
+            Words(firstPipes, "First pipes", pipeRule, "Pipes glow where the steam has reached: start at the boiler and work on from there." + PipeStuck);
             Pipe(world, new Vector3(27.5f, pipeY, 24.6f), new Vector3(26.1f, pipeY, 24.6f), pipeLive);
             PipeOutlet(firstPipes, 3, PipeMath.North, firstVent, none, new Vector3(25f, pipeY, 28.85f));
-            Hint(new Vector3(23.6f, 0f, 25.4f), 3f, "This vent is dry. Stand on a pipe plate and spin (X or E) to turn it. Lead the steam from the boiler to the vent.");
+            Hint(new Vector3(23.6f, 0f, 25.4f), 3f, pipeRule);
             Hint(new Vector3(25f, 0f, 29.8f), 1.5f, "Steam blows in bursts. Stand on the vent and ride it up.");
             Iron("F_High1", new Vector3(25f, 5f, 35.5f), new Vector3(5f, 1f, 5f));
             Cell(new Vector3(25f, 6f, 35.5f));
@@ -788,9 +706,9 @@ namespace TinkerTrek.EditorTools
             // It begins at the bell furthest from the way in, and ends at the one by the bridge
             var worksBells = BellLockAt(new[] { new Vector3(-4.7f, 3f, 69.6f), new Vector3(2.6f, 3f, 69.9f), new Vector3(-1f, 3f, 76.6f) }, works,
                 new Vector3(-1f, 3f, 69.62f), 270f);
-            Title(worksBells, "Bells");
-            worksBells.GetComponent<PuzzleSite>().stuckHint = "One lamp: one bell was rung in its turn, so the other two change places. No lamp: every bell takes another turn.";
-            Hint(new Vector3(1.6f, 3f, 73.4f), 1.8f, "No dots on these bells. Ring all three (X or E): the board lights a lamp for each bell rung in its turn, and does not say which.");
+            const string boardRule = "No dots on these bells. Ring all three (X or E): the board lights a lamp for each bell rung in its turn, and does not say which.";
+            Words(worksBells, "Bells", boardRule, "One lamp: one bell was rung in its turn, so the other two change places. No lamp: every bell takes another turn." + BellStuck);
+            Hint(new Vector3(1.6f, 3f, 73.4f), 1.8f, boardRule);
             GearLine(new Vector3(-1f, 3.8f, 81f), new Vector3(0f, 0f, 5f), 3);
 
             // 9. The boiler room: three vents share one boiler, so each blows harder the fewer are open. Two valves
@@ -798,21 +716,27 @@ namespace TinkerTrek.EditorTools
             //    one of the others is shut. With that one shut too, a single vent throws to the cell and the step.
             Island("F_Stack", new Vector3(-1f, 3f, 99f), new Vector3(11f, 6f, 11f));
             CheckpointAt(new Vector3(1.4f, 3f, 95.3f), 0f);
-            Hint(new Vector3(-1f, 3f, 96.6f), 2.4f, "One boiler feeds three vents. Shut a valve with a spin (X or E) and the others blow harder.");
             var ventA = VentAt(new Vector3(-4.2f, 3f, 98.6f), 2f, 0f);
             var ventB = VentAt(new Vector3(1.8f, 3f, 98.4f), 2f, 0f);
             var ventC = VentAt(new Vector3(-1f, 3f, 102.6f), 2f, 0f);
-            BoilerAt(new[] { ventA, ventB, ventC }, new[] { 9f, 4.5f, 9f });
-            // For the playtest log: the room is done with once the hero stands on the step the last vent throws to
-            SiteAt(new Vector3(-1f, 3f, 99f), new Vector2(5.5f, 5.5f), 11f, new Vector3(-1f, 9f, 108.4f), 2.4f, null).title = "Boiler room";
-            ValveAt(new Vector3(-4.6f, 3f, 96.3f), ventA);
-            ValveAt(new Vector3(-3.2f, 3f, 103f), ventC);
-            ValveAt(new Vector3(3.1f, 3f, 98.4f), ventB, 4.75f);
+            var boiler = BoilerAt(new[] { ventA, ventB, ventC }, new[] { 9f, 4.5f, 9f });
+            // The room is done with once the hero stands on the step the last vent throws to
+            var room = SiteAt(new Vector3(-1f, 3f, 99f), new Vector2(5.5f, 5.5f), 11f, new Vector3(-1f, 9f, 108.4f), 2.4f);
+            Words(room, "Boiler room", "One boiler feeds three vents. Shut a valve with a spin (X or E) and the others blow harder.",
+                "A vent blowing alone throws highest: the west one to the cell, the north one to the way out. Follow the arrow: spin beside a marked valve, ride a marked vent.");
+            // For the arrow: the valve on the pole is reached from its own vent, once that throws four metres. The
+            // west vent alone reaches the cell, which is fetched first; the north vent alone the step
+            boiler.valves = new[] { ValveAt(new Vector3(-4.6f, 3f, 96.3f), ventA), ValveAt(new Vector3(3.1f, 3f, 98.4f), ventB, 4.75f), ValveAt(new Vector3(-3.2f, 3f, 103f), ventC) };
+            boiler.ride = new[] { -1, 1, -1 };
+            boiler.need = new[] { 0f, 4f, 0f };
+            boiler.exitVent = 2;
+            boiler.exitNeed = boiler.prizeNeed = 8f;
+            room.guide = boiler;
             Hint(new Vector3(2.9f, 3f, 96.9f), 1.3f, "The valve of this vent sits high on its pole.");
             // Above the west vent, one prize for each strength: a gear, a gear, and the cell
             Gear(new Vector3(-4.2f, 6f, 98.6f));
             Gear(new Vector3(-4.2f, 8.4f, 98.6f));
-            Cell(new Vector3(-4.2f, 11f, 98.6f));
+            boiler.prize = Cell(new Vector3(-4.2f, 11f, 98.6f));
             Gear(new Vector3(1.8f, 9f, 98.4f));
             Gear(new Vector3(-1f, 9.6f, 104.2f));
             FurnaceAt(new Vector3(2.9f, 3f, 101.9f), 3f, 200f);
@@ -850,7 +774,7 @@ namespace TinkerTrek.EditorTools
             arenaLock.transform.SetParent(world, false);
             arenaLock.bugs = arena;
             arenaLock.opens = roofBridge;
-            Hint(new Vector3(4.5f, 16f, 116.4f), 2.2f, "The bridge wakes when every bug here is gone.");
+            Words(ArenaSite(arenaLock, new Vector3(1f, 16f, 119.5f), new Vector2(5f, 5f)), "Roof", ArenaRule, ArenaStuck);
             GearLine(new Vector3(8.25f, 16.8f, 119.5f), new Vector3(3.5f, 0f, 0f), 4);
 
             // 11. Gantry: a long timed bridge, only just long enough for a clean run
@@ -861,8 +785,11 @@ namespace TinkerTrek.EditorTools
             var dash = new PhaseBlock[4];
             for (int i = 0; i < 4; i++)
                 dash[i] = Slab(new Vector3(25f, 16.05f, 126.25f + 4.5f * i), longSlab, yellow, yellowGhost, false);
-            PlateAt(new Vector3(24.6f, 16f, 122.3f), yellow, dash, none, 5.5f);
-            Hint(new Vector3(24.6f, 16f, 120.6f), 1.8f, "The yellow bridge is long and does not last. Press, then run.");
+            var dashPlate = PlateAt(new Vector3(24.6f, 16f, 122.3f), yellow, dash, none, 5.5f);
+            var gantry = SiteAt(new Vector3(25f, 16f, 119.5f), new Vector2(4f, 4f), 4f, new Vector3(25f, 16f, 144.5f), 2.5f);
+            Words(gantry, "Long bridge", "The yellow bridge is long and does not last. Press, then run.",
+                "Step on the plate, then run straight down the bridge without stopping: there is just time. Leave the gears for another go.");
+            PlatesOf(gantry, new[] { dashPlate }, dash);
             GearLine(new Vector3(25f, 16.9f, 126.25f), new Vector3(0f, 0f, 4.5f), 4);
 
             // 12. Mill: a cell on the sweeper, then crumbling slabs to the west
@@ -896,9 +823,9 @@ namespace TinkerTrek.EditorTools
             Pipe(world, new Vector3(-5.5f, 16f + pipeY, 147.5f), new Vector3(-4.8f, 16f + pipeY, 147.5f), pipeLive);
             PipeOutlet(pipeYard, 2, PipeMath.East, ledgeVent, none, new Vector3(2.75f, 16f + pipeY, 145.3f));
             PipeOutlet(pipeYard, 7, PipeMath.North, null, pipeBridge, new Vector3(-1.5f, 16f + pipeY, 152.9f));
-            Hint(new Vector3(3.2f, 16f, 148f), 2.2f, "Two outlets here: one feeds a vent, one wakes the bridge.");
-            Title(pipeYard, "Pipe yard");
-            pipeYard.GetComponent<PuzzleSite>().stuckHint = "A pipe with three ends can feed both outlets at once.";
+            const string yardRule = "Two outlets here: one feeds a vent, one wakes the bridge. Both need steam at once.";
+            Hint(new Vector3(3.2f, 16f, 148f), 2.2f, yardRule);
+            Words(pipeYard, "Pipe yard", yardRule, "A pipe with three ends can feed both outlets at once." + PipeStuck);
             GearLine(new Vector3(-1.5f, 16.9f, 156f), new Vector3(0f, 0f, 5f), 3);
             Decor("pipe_cluster", new Vector3(-6.4f, 16f, 151.3f), 1.8f, 120f);
             Decor("chimney", new Vector3(-6.6f, 16f, 143.6f), 7f, 0f);
@@ -911,8 +838,10 @@ namespace TinkerTrek.EditorTools
             var shuntBridge = new PhaseBlock[3];
             for (int i = 0; i < 3; i++)
                 shuntBridge[i] = Slab(new Vector3(-1.5f, 16f, 183f + 5f * i), bridgeSlab, cyan, cyanGhost, false);
-            Title(CartYardAt(new Vector3(-5.5f, 16f, 172.7f), 5, 2, new[] { 0, 1, 2, 3, 4, 6, 7 }, new[] { 0, 2, 4 }, new[] { 4, 2, 0 },
-                new[] { new Color(1f, 0.25f, 0.2f), new Color(1f, 0.8f, 0.15f), new Color(0.25f, 0.5f, 1f) }, shuntBridge, new Vector3(4.2f, 16f, 170.2f)), "Cart yard");
+            Words(CartYardAt(new Vector3(-5.5f, 16f, 172.7f), 5, 2, new[] { 0, 1, 2, 3, 4, 6, 7 }, new[] { 0, 2, 4 }, new[] { 4, 2, 0 },
+                new[] { new Color(1f, 0.25f, 0.2f), new Color(1f, 0.8f, 0.15f), new Color(0.25f, 0.5f, 1f) }, shuntBridge, new Vector3(4.2f, 16f, 170.2f)), "Cart yard",
+                "Walk into a cart from behind to push it along its rails. Park each cart on the plate of its own colour. A spin by the red wheel sets them all back.",
+                "Carts cannot pass on the line: roll one up the siding to let another by." + CartStuck);
             Hint(new Vector3(-1.5f, 16f, 169.4f), 1.5f, "Walk into a cart to push it along its rails. You have to stand behind it.");
             Hint(new Vector3(-1.5f, 16f, 171.4f), 1.5f, "Park each cart on the plate of its own colour. The red wheel sets them all back.");
             Hint(new Vector3(4.2f, 16f, 170.2f), 1.7f, "Stuck? Spin (X or E) beside this wheel to send the carts back.");

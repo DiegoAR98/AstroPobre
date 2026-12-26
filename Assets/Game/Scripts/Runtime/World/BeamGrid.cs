@@ -73,7 +73,7 @@ namespace TinkerTrek
     /// alarm lamp is: then its blocks are solid, its vent blows and its lifts run. As in the pipe yards, a
     /// <see cref="locked"/> mirror is rusted and never turns, and mirrors joined by <see cref="link"/> turn together.
     /// </summary>
-    public class BeamGrid : MonoBehaviour, IPuzzle
+    public class BeamGrid : MonoBehaviour, IPuzzle, IGuide
     {
         [System.Serializable]
         public class Goal
@@ -116,6 +116,9 @@ namespace TinkerTrek
         readonly List<LineRenderer> beams = new List<LineRenderer>();
         readonly List<Vector4> segments = new List<Vector4>();
         bool wasSpinning;
+        // For a stuck player: the mirrors still to turn, worked out again only when one has turned
+        readonly List<int> toTurn = new List<int>();
+        int plannedFor = -1;
 
         static Quaternion Facing(int lean) => Quaternion.Euler(0f, lean == 0 ? -45f : 45f, 0f);
 
@@ -176,6 +179,79 @@ namespace TinkerTrek
             Sfx.Play(Sfx.Gear);
             PlayerInput.Rumble(0.2f, 0.2f, 0.08f);
             Refresh(true);
+        }
+
+        /// <summary>Whether mirrors leaning like this meet every goal: all its crystals lit and no alarm lamp struck.</summary>
+        bool Meets(int[] leans, out bool alarm)
+        {
+            bool[] reached = BeamMath.Trace(width, depth, kind, leans, sourceCell, sourceDir);
+            alarm = false;
+            bool all = goals.Length > 0;
+            for (int i = 0; i < kind.Length; i++) alarm |= kind[i] == BeamMath.Alarm && reached[i];
+            foreach (var g in goals)
+                foreach (int c in g.crystals) all &= reached[c];
+            return all && !alarm;
+        }
+
+        void Flip(int[] leans, int cell)
+        {
+            leans[cell] ^= 1;
+            if (Partner(cell) >= 0) leans[Partner(cell)] ^= 1;
+        }
+
+        /// <summary>
+        /// The mirror to turn next. A mirror leans one of two ways, so an answer is a set of mirrors to turn: the
+        /// smallest is found by trying every set. Of its mirrors, those whose turn would send the beam into an alarm
+        /// lamp wait while another can go first; the nearest of the rest is shown.
+        /// </summary>
+        public bool Next(Vector3 hero, out Vector3 at, out Vector3 push)
+        {
+            at = push = Vector3.zero;
+            int key = 0;
+            for (int i = 0; i < lean.Length; i++) key |= lean[i] << i;
+            if (key != plannedFor)
+            {
+                plannedFor = key;
+                toTurn.Clear();
+                var free = new List<int>(); // a pair of twins is turned by its first mirror
+                for (int i = 0; i < kind.Length; i++)
+                    if (kind[i] == BeamMath.Mirror && !Locked(i) && (Partner(i) < 0 || Partner(i) > i)) free.Add(i);
+                var trial = (int[])lean.Clone();
+                int best = 0, fewest = int.MaxValue;
+                for (int set = 1; set < 1 << free.Count; set++)
+                {
+                    int count = 0;
+                    for (int k = 0; k < free.Count; k++)
+                        if ((set >> k & 1) != 0) count++;
+                    if (count >= fewest) continue;
+                    for (int k = 0; k < free.Count; k++)
+                        if ((set >> k & 1) != 0) Flip(trial, free[k]);
+                    if (Meets(trial, out _))
+                    {
+                        best = set;
+                        fewest = count;
+                    }
+                    for (int k = 0; k < free.Count; k++)
+                        if ((set >> k & 1) != 0) Flip(trial, free[k]);
+                }
+                var alarming = new List<int>();
+                for (int k = 0; k < free.Count; k++)
+                {
+                    if ((best >> k & 1) == 0) continue;
+                    Flip(trial, free[k]);
+                    Meets(trial, out bool alarm);
+                    Flip(trial, free[k]);
+                    (alarm ? alarming : toTurn).Add(free[k]);
+                }
+                if (toTurn.Count == 0) toTurn.AddRange(alarming);
+            }
+            int pick = -1;
+            foreach (int cell in toTurn)
+                for (int c = cell; c >= 0; c = c == cell ? Partner(cell) : -1)
+                    if (pick < 0 || (Centre(c) - hero).sqrMagnitude < (Centre(pick) - hero).sqrMagnitude) pick = c;
+            if (pick < 0) return false;
+            at = Centre(pick) + Vector3.up * 1.5f;
+            return true;
         }
 
         void Refresh(bool announce)

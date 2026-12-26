@@ -335,23 +335,63 @@ namespace TinkerTrek.Tests
             foreach (var s in Object.FindObjectsByType<Sweeper>()) s.enabled = false;
             var site = System.Array.Find(Object.FindObjectsByType<PuzzleSite>(), s => s.stuckHint != null && s.stuckHint.StartsWith("Not quick enough"));
             Assert.IsNotNull(site, "the summit keeps a line for a stuck player");
-            Assert.AreEqual(45f, site.stuckAfter, "and keeps it for three quarters of a minute");
+            Assert.AreEqual(60f, site.stuckAfter, "and keeps it for a minute");
             site.stuckAfter = 1.5f;
-            const string rule = "The yellow plate wakes the bridge, but not for long.";
+            Assert.AreEqual("The yellow plate wakes the bridge, but not for long.", site.rule);
             Vector3 besideThePlate = new Vector3(6.5f, 20.1f, 115.2f);
+            var plate = System.Array.Find(Object.FindObjectsByType<Plate>(), p => p.holdSeconds > 0f && Vector3.Distance(p.transform.position, besideThePlate) < 3f);
 
             gm.player.Teleport(besideThePlate, Quaternion.identity);
             yield return Wait(0.5f);
-            Assert.AreEqual(rule, gm.hud.tip.text, "the rule shows at once, with no plan in it");
+            Assert.AreEqual(site.rule, gm.hud.tip.text, "the rule shows at once, with no plan in it");
+            Assert.IsFalse(gm.hud.marker.gameObject.activeSelf, "and no arrow");
             yield return Wait(1.5f);
             Assert.AreEqual(site.stuckHint, gm.hud.tip.text, "the plan comes once the player has been stuck");
+            Assert.IsTrue(gm.hud.marker.gameObject.activeSelf, "with the arrow");
+            Assert.IsTrue(site.Next(out Vector3 at, out Vector3 push));
+            Assert.Less(Vector3.Distance(at, plate.transform.position), 1f, "on the plate that wakes the bridge");
+            Assert.AreEqual(Vector3.zero, push);
 
             gm.player.Teleport(site.goal + Vector3.up * 0.1f, Quaternion.identity);
             yield return Wait(0.2f);
             Assert.IsTrue(site.Solved, "getting across is what solves it");
             gm.player.Teleport(besideThePlate, Quaternion.identity);
             yield return Wait(0.5f);
-            Assert.AreEqual(rule, gm.hud.tip.text, "and the plan is not shown again");
+            Assert.IsEmpty(gm.hud.tip.text, "and a puzzle that is done says nothing more");
+            Assert.IsFalse(gm.hud.marker.gameObject.activeSelf, "and shows no arrow");
+        }
+
+        [UnityTest]
+        public IEnumerator Advice_TheHelpOfAStuckPlayer_ShowsOverTheHintOfASpot_AndThatOverTheRule()
+        {
+            var gm = GameManager.Instance;
+            gm.Begin();
+            foreach (var s in Object.FindObjectsByType<Sweeper>()) s.enabled = false;
+            var bells = System.Array.Find(Object.FindObjectsByType<BellLock>(), b => b.bells.Length == 3);
+            var site = bells.GetComponent<PuzzleSite>();
+            var spot = new GameObject("Spot").AddComponent<HintZone>();
+            spot.text = "A hint of this very spot.";
+            spot.radius = 1.5f;
+            Vector3 beside = bells.bells[0].position + new Vector3(0f, 0.1f, -1.5f);
+            spot.transform.position = beside;
+
+            gm.player.Teleport(beside, Quaternion.identity);
+            yield return Wait(0.3f);
+            Assert.IsTrue(site.HeroHere);
+            Assert.AreEqual(spot.text, gm.hud.tip.text, "the hint of the spot shows over the rule of the puzzle");
+            spot.transform.position += Vector3.right * 50f;
+            yield return null;
+            yield return null;
+            Assert.AreEqual(site.rule, gm.hud.tip.text, "away from the spot the rule is back, with no gap");
+            spot.transform.position = beside;
+            site.stuckAfter = 0f;
+            yield return null;
+            yield return null;
+            Assert.AreEqual(site.stuckHint, gm.hud.tip.text, "and the help of a stuck player shows over both");
+            gm.player.Teleport(new Vector3(6.5f, 13.1f, 92f), Quaternion.identity);
+            yield return null;
+            yield return null;
+            Assert.IsEmpty(gm.hud.tip.text, "away from them all the line is gone");
         }
 
         [UnityTest]
@@ -495,7 +535,7 @@ namespace TinkerTrek.Tests
             Assert.AreEqual("Level 1: " + GameManager.Instance.levelName, lines[0]);
             var names = new System.Collections.Generic.List<string>();
             for (int i = 1; i < lines.Length; i++) names.Add(lines[i].Split('\t')[0]);
-            CollectionAssert.AreEqual(new[] { "Quick bridge", "First bells", "Red and blue", "Last bells" }, names);
+            CollectionAssert.AreEqual(new[] { "Quick bridge", "First bells", "Red and blue", "East stone", "Arena", "Switchboard", "Dash bridge", "Last bells" }, names);
         }
 
         IEnumerator Ring(GameManager gm, BellLock bells, int index)

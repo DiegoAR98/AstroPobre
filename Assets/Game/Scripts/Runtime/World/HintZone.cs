@@ -12,8 +12,7 @@ namespace TinkerTrek
         {
             var gm = GameManager.Instance;
             if (gm == null || gm.hud == null) return;
-            bool inside = gm.Started && !gm.Won && Vector3.Distance(gm.player.transform.position, transform.position) < radius;
-            gm.hud.Tip(this, inside ? text : null);
+            if (gm.Started && !gm.Won && Vector3.Distance(gm.player.transform.position, transform.position) < radius) gm.hud.Tip(text, Hud.Spot);
         }
     }
 }

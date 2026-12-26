@@ -9,14 +9,33 @@ namespace TinkerTrek
         bool Solved { get; }
     }
 
+    /// <summary>A puzzle that can point at the piece to work next, for a player who has been stuck at it.</summary>
+    public interface IGuide
+    {
+        /// <summary>
+        /// The piece to work next, seen from where the hero stands: <paramref name="at"/> is the point just over it,
+        /// and <paramref name="push"/> the way to push it, or zero for a piece to spin beside, step onto or go to.
+        /// False when there is nothing to point at.
+        /// </summary>
+        bool Next(Vector3 hero, out Vector3 at, out Vector3 push);
+    }
+
+    /// <summary>A puzzle with something to say about the last try at it: shown in place of its rule.</summary>
+    public interface ITells
+    {
+        /// <summary>The line to show, or null to show the rule.</summary>
+        string Tells { get; }
+    }
+
     /// <summary>
     /// The ground of a puzzle: a board round <see cref="centre"/> with some room about it. While the hero stands on it
-    /// and the puzzle is not solved, its clock runs, and the line kept for a stuck player shows once the clock passes
-    /// <see cref="stuckAfter"/>. With <see cref="lookPitch"/> set it is a lookout as well: the camera rises over the
-    /// board and stands back until all of it is in frame. For the playtest log (<see cref="PlayLog"/>) it also counts
-    /// the moves made and the times the puzzle was set back, which the pieces of a puzzle report with <see cref="Moved"/>.
+    /// and the puzzle is not solved, its <see cref="rule"/> is on screen and its clock runs. Once the clock passes
+    /// <see cref="stuckAfter"/> the player is stuck: the rule gives way to <see cref="stuckHint"/>, which says what to
+    /// do, and an arrow marks the piece to work next (<see cref="IGuide"/>). With <see cref="lookPitch"/> set it is a
+    /// lookout as well: the camera rises over the board and stands back until all of it is in frame. For the playtest
+    /// log (<see cref="PlayLog"/>) it also counts the moves made and the times the puzzle was set back, which the
+    /// pieces of a puzzle report with <see cref="Moved"/>.
     /// </summary>
-    [DefaultExecutionOrder(10)] // after the hint zones, so the line for a stuck player is the one that shows
     public class PuzzleSite : MonoBehaviour
     {
         public Vector3 centre;                      // the middle of the board at ground level, from this object
@@ -26,8 +45,10 @@ namespace TinkerTrek
         public MonoBehaviour puzzle;                // an IPuzzle, when the puzzle can tell that it is solved
         public Vector3 goal;                        // or a place past the puzzle: solved once the hero gets there from here
         public float goalRadius;
-        [TextArea] public string stuckHint;
-        public float stuckAfter = 45f;
+        [TextArea] public string rule;              // what the puzzle asks: on screen while the hero is at it unsolved
+        [TextArea] public string stuckHint;         // what to do: takes the rule's place for a player who is stuck
+        public float stuckAfter = 60f;
+        public MonoBehaviour guide;                 // an IGuide for the arrow, when the puzzle itself is not one
         public string title;                        // the name of the puzzle in the playtest log
 
         /// <summary>Seconds the hero has stood here with the puzzle unsolved.</summary>
@@ -35,12 +56,21 @@ namespace TinkerTrek
         /// <summary>Pieces worked while the hero stood here with the puzzle unsolved, and the times it was set back.</summary>
         public int Moves { get; private set; }
         public int Resets { get; private set; }
-        /// <summary>Whether the line kept for a stuck player has come up.</summary>
-        public bool Hinted => !string.IsNullOrEmpty(stuckHint) && Seconds >= stuckAfter;
+        /// <summary>Whether the help kept for a stuck player has come up.</summary>
+        public bool Hinted => Seconds >= stuckAfter;
         public bool HeroHere { get; private set; }
         public bool Solved { get; private set; }
         /// <summary>The middle of the board in the world.</summary>
         public Vector3 Focus => transform.position + centre;
+
+        /// <summary>The piece a stuck player is shown (<see cref="IGuide.Next"/>): false when the puzzle is solved or has nothing to point at.</summary>
+        public bool Next(out Vector3 at, out Vector3 push)
+        {
+            at = push = Vector3.zero;
+            var gm = GameManager.Instance;
+            var shows = puzzle as IGuide ?? guide as IGuide;
+            return !Solved && gm != null && shows != null && shows.Next(gm.player.transform.position, out at, out push);
+        }
 
         /// <summary>Whether a point lies on the ground of the puzzle, with <paramref name="grow"/> metres more room about it.</summary>
         public bool Holds(Vector3 point, float grow)
@@ -82,8 +112,13 @@ namespace TinkerTrek
             if (HeroHere && !Solved) Seconds += Time.deltaTime;
 
             if (lookPitch > 0f && gm.cam != null) gm.cam.Lookout(this, HeroHere);
-            if (gm.hud != null && !string.IsNullOrEmpty(stuckHint))
-                gm.hud.Tip(this, HeroHere && !Solved && Seconds >= stuckAfter ? stuckHint : null);
+            if (gm.hud == null) return;
+            bool atWork = HeroHere && !Solved, stuck = atWork && Hinted;
+            string says = puzzle is ITells teller ? teller.Tells : null;
+            if (stuck && !string.IsNullOrEmpty(stuckHint)) gm.hud.Tip(stuckHint, Hud.Help);
+            else if (atWork && !string.IsNullOrEmpty(says)) gm.hud.Tip(says, Hud.Told);
+            else if (atWork && !string.IsNullOrEmpty(rule)) gm.hud.Tip(rule, Hud.Rule);
+            if (stuck && Next(out Vector3 at, out Vector3 push)) gm.hud.Mark(at, push);
         }
     }
 }

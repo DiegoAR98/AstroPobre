@@ -139,10 +139,11 @@ namespace TinkerTrek.EditorTools
             var quick = new PhaseBlock[3];
             for (int i = 0; i < 3; i++)
                 quick[i] = Slab(new Vector3(6.5f, 20.05f, 124.75f + 4.5f * i), new Vector3(2.6f, 0.4f, 4.5f), yellow, yellowGhost, false);
-            PlateAt(new Vector3(6.5f, 20f, 113.6f), yellow, quick, new PhaseBlock[0], 6.5f);
-            Hint(new Vector3(6.5f, 20f, 113.6f), 2.4f, "The yellow plate wakes the bridge, but not for long.");
-            SiteAt(new Vector3(6.5f, 20f, 117.5f), new Vector2(5.5f, 5.5f), 4f, new Vector3(6.5f, 20f, 138f), 3f,
-                "Not quick enough? Clear the bugs out of your way first, then press and run.").title = "Quick bridge";
+            var quickPlate = PlateAt(new Vector3(6.5f, 20f, 113.6f), yellow, quick, new PhaseBlock[0], 6.5f);
+            var summit = SiteAt(new Vector3(6.5f, 20f, 117.5f), new Vector2(5.5f, 5.5f), 4f, new Vector3(6.5f, 20f, 138f), 3f);
+            Words(summit, "Quick bridge", "The yellow plate wakes the bridge, but not for long.",
+                "Not quick enough? Clear the bugs out of your way first, then step on the plate and run.");
+            PlatesOf(summit, new[] { quickPlate }, quick);
             GearLine(new Vector3(6.5f, 20.8f, 125f), new Vector3(0f, 0f, 3f), 4);
 
             // 13. Bell lock: ring three bells in the right order while a sweeper turns
@@ -154,8 +155,10 @@ namespace TinkerTrek.EditorTools
             var locked = new PhaseBlock[3];
             for (int i = 0; i < 3; i++)
                 locked[i] = Slab(new Vector3(6.5f, 20f, 149f + 3.5f * i), new Vector3(2.5f, 0.4f, 2.5f), green, greenGhost, false);
-            Title(BellLockAt(new[] { new Vector3(6.5f, 20f, 145f), new Vector3(10.2f, 20f, 143.5f), new Vector3(2.8f, 20f, 143.5f) }, locked), "First bells");
-            Hint(new Vector3(6.5f, 20f, 137f), 2.6f, "Bells: press X (or E) beside each one, fewest dots first. A wrong bell puts them all out.");
+            const string bellRule = "Bells: press X (or E) beside each one, fewest dots first. A wrong bell puts them all out.";
+            Words(BellLockAt(new[] { new Vector3(6.5f, 20f, 145f), new Vector3(10.2f, 20f, 143.5f), new Vector3(2.8f, 20f, 143.5f) }, locked), "First bells", bellRule,
+                "Count the small bells over each one: ring the bell with one first, then two, then three. The arrow shows the next.");
+            Hint(new Vector3(6.5f, 20f, 137f), 2.6f, bellRule);
             Cell(new Vector3(6.5f, 21f, 152.5f));
             Tree(new Vector3(10.6f, 20f, 137.4f), 1f, leafB);
 
@@ -181,14 +184,20 @@ namespace TinkerTrek.EditorTools
                 Slab(new Vector3(24f, 21.5f, 167f), size, blue, blueGhost, false),
                 Slab(new Vector3(24f, 23f, 170.5f), size, blue, blueGhost, false),
             };
-            PlateAt(new Vector3(6.5f, 20f, 163.5f), metal, blues, reds, 0f);
+            var forkPlate = PlateAt(new Vector3(6.5f, 20f, 163.5f), metal, blues, reds, 0f);
             Block("SwapStone", new Vector3(24f, 20f, 162f), new Vector3(4f, 1f, 4f), stone);
-            PlateAt(new Vector3(24f, 20f, 161.4f), metal, blues, reds, 0f);
-            Cell(new Vector3(24f, 24f, 170.5f));
-            Hint(new Vector3(6.5f, 20f, 161f), 2.6f, "A plate swaps red and blue.");
+            var eastPlate = PlateAt(new Vector3(24f, 20f, 161.4f), metal, blues, reds, 0f);
+            var eastCell = Cell(new Vector3(24f, 24f, 170.5f));
+            // The fork itself: done with once the hero has gone on north. Its arrow leads to the cell in the east first
+            var fork = SiteAt(new Vector3(6.5f, 20f, 162f), new Vector2(3.5f, 3.5f), 4f, new Vector3(6.5f, 20f, 179.5f), 2.5f);
+            Words(fork, "Red and blue", "A plate swaps red and blue: red leads east to a power cell, blue leads on north.",
+                "Fetch the cell in the east while red is solid. Then step on the plate here: blue wakes, and the way north with it.");
+            PlatesOf(fork, new[] { forkPlate }, new[] { blues[0], blues[1], blues[2] }, eastCell, reds);
             // The stone in the east and the blue steps above it: a hero who is still out there after a while is stranded
-            SiteAt(new Vector3(24f, 20f, 166f), new Vector2(2f, 6f), 7f, new Vector3(6.5f, 20f, 162f), 3.5f,
-                "Stranded? A plate works every time you step onto it.").title = "Red and blue";
+            var east = SiteAt(new Vector3(24f, 20f, 166f), new Vector2(2f, 6f), 7f, new Vector3(6.5f, 20f, 162f), 3.5f);
+            Words(east, "East stone", "The plate here swaps them too: blue steps climb to the power cell.",
+                "A plate works every time you step onto it. Step on for the blue steps up to the cell, then off and on again to bring red back.");
+            PlatesOf(east, new[] { eastPlate }, reds, eastCell, new[] { blues[3], blues[4] });
             GearLine(new Vector3(12.5f, 20.8f, 162f), new Vector3(3.5f, 0f, 0f), 3);
             GearLine(new Vector3(6.5f, 20.8f, 168f), new Vector3(0f, 0f, 3.5f), 3);
 
@@ -213,7 +222,7 @@ namespace TinkerTrek.EditorTools
             arenaLock.transform.SetParent(world, false);
             arenaLock.bugs = arena;
             arenaLock.opens = arenaBridge;
-            Hint(new Vector3(6.5f, 20f, 179f), 2.6f, "The bridge wakes when every bug here is gone.");
+            Words(ArenaSite(arenaLock, new Vector3(6.5f, 20f, 183f), new Vector2(5f, 5f)), "Arena", ArenaRule, ArenaStuck);
             GearLine(new Vector3(6.5f, 20.8f, 191f), new Vector3(0f, 0f, 3.5f), 3);
 
             // 16. Switchboard: each plate flips part of the bridge; two of the three make it whole
@@ -228,14 +237,18 @@ namespace TinkerTrek.EditorTools
             int[][] wiring = { new[] { 0, 1, 2 }, new[] { 2, 3, 4 }, new[] { 1, 2, 3 } };
             Vector3[] plateAt = { new Vector3(3.6f, 20f, 205.5f), new Vector3(9.4f, 20f, 205.5f), new Vector3(6.5f, 20f, 202.6f) };
             float[] pipSide = { 1.35f, -1.35f, 1.35f }; // towards the middle of the island
+            var flips = new Plate[wiring.Length];
             for (int i = 0; i < wiring.Length; i++)
             {
-                var flip = PlateAt(plateAt[i], violet, System.Array.ConvertAll(wiring[i], k => board[k]), new PhaseBlock[0], 0f);
+                var flip = flips[i] = PlateAt(plateAt[i], violet, System.Array.ConvertAll(wiring[i], k => board[k]), new PhaseBlock[0], 0f);
                 flip.flip = true;
                 flip.name = "FlipPlate" + (i + 1);
                 Pips(flip.transform, new Vector3(pipSide[i], 0f, 0f), board.Length, wiring[i], violet);
             }
-            Hint(new Vector3(6.5f, 20f, 207.6f), 2.2f, "Each plate flips part of the bridge: the tiles beside it show which slabs. Make all five solid.");
+            var switchboard = SiteAt(new Vector3(6.5f, 20f, 205f), new Vector2(4.5f, 4.5f), 4f, new Vector3(6.5f, 20f, 236.5f), 2.5f);
+            Words(switchboard, "Switchboard", "Each plate flips part of the bridge: the tiles beside it show which slabs. Make all five solid.",
+                "Two plates do it. A slab flipped twice ends as it began, so pick the two plates that share only the middle slab. The arrow shows one.");
+            PlatesOf(switchboard, flips, board);
             Tree(new Vector3(10f, 20f, 208f), 1f, leaf);
 
             // 17. Gauntlet: crumbling slabs, then a short timed bridge
@@ -254,7 +267,11 @@ namespace TinkerTrek.EditorTools
             var dash = new PhaseBlock[3];
             for (int i = 0; i < 3; i++)
                 dash[i] = Slab(new Vector3(6.5f, 20f, 268f + 4f * i), size, yellow, yellowGhost, false);
-            PlateAt(new Vector3(7.4f, 20f, 264.3f), yellow, dash, new PhaseBlock[0], 5.5f);
+            var dashPlate = PlateAt(new Vector3(7.4f, 20f, 264.3f), yellow, dash, new PhaseBlock[0], 5.5f);
+            var rest = SiteAt(new Vector3(6.5f, 20f, 263.5f), new Vector2(2f, 2f), 4f, new Vector3(6.5f, 20f, 280.5f), 2.5f);
+            Words(rest, "Dash bridge", "Another yellow plate: the bridge it wakes is gone in a few seconds.",
+                "Step on the plate, then run and hop from slab to slab without stopping. Leave the gears: they will still be there.");
+            PlatesOf(rest, new[] { dashPlate }, dash);
             GearLine(new Vector3(6.5f, 20.8f, 268f), new Vector3(0f, 0f, 4f), 3);
 
             // 18. The tower: a spring, a ledge, a rising ferry and one more spring
@@ -276,8 +293,10 @@ namespace TinkerTrek.EditorTools
             var last = new PhaseBlock[3];
             for (int i = 0; i < 3; i++)
                 last[i] = Slab(new Vector3(6.5f, 31.5f, 321f + 3.5f * i), size, green, greenGhost, false);
-            Title(BellLockAt(new[] { new Vector3(2.5f, 31.5f, 313f), new Vector3(6.5f, 31.5f, 317f), new Vector3(9.3f, 31.5f, 310.2f), new Vector3(10.5f, 31.5f, 313.6f) }, last), "Last bells");
-            Hint(new Vector3(6.5f, 31.5f, 308.6f), 2.4f, "Four bells this time: X (or E) beside each, fewest dots first.");
+            const string lastRule = "Four bells this time: X (or E) beside each, fewest dots first.";
+            Words(BellLockAt(new[] { new Vector3(2.5f, 31.5f, 313f), new Vector3(6.5f, 31.5f, 317f), new Vector3(9.3f, 31.5f, 310.2f), new Vector3(10.5f, 31.5f, 313.6f) }, last), "Last bells", lastRule,
+                "Count the small bells over each one and ring them in that order, one to four. The arrow shows the next. Mind the arm.");
+            Hint(new Vector3(6.5f, 31.5f, 308.6f), 2.4f, lastRule);
             Island("BeaconRock", new Vector3(6.5f, 31.5f, 335f), new Vector3(9f, 7f, 9f));
             BeaconAt(new Vector3(6.5f, 31.5f, 337f));
             Tree(new Vector3(3.2f, 31.5f, 337.4f), 1f, leaf);
@@ -749,7 +768,7 @@ namespace TinkerTrek.EditorTools
             }
         }
 
-        static void Cell(Vector3 at)
+        static Pickup Cell(Vector3 at)
         {
             cellCount++;
             var root = new GameObject("PowerCell").transform;
@@ -767,6 +786,7 @@ namespace TinkerTrek.EditorTools
             p.collectRadius = 1f;
             p.magnetRadius = 1.6f;
             p.burst = Burst(root, sparkMat, 24, 0.18f, 5f);
+            return p;
         }
 
         static void Hint(Vector3 at, float radius, string text)
@@ -778,6 +798,9 @@ namespace TinkerTrek.EditorTools
             zone.radius = radius;
             zone.text = text;
         }
+
+        const string ArenaRule = "The bridge wakes when every bug here is gone.";
+        const string ArenaStuck = "Jump on the plain bugs. The spiked ones only fall to a spin (X or E). The arrow shows the nearest bug left.";
 
         /// <summary>
         /// The ground of a puzzle that has a board: <paramref name="half"/> each way round <paramref name="centre"/>,
@@ -802,9 +825,8 @@ namespace TinkerTrek.EditorTools
         /// <summary>
         /// The ground of a puzzle with no board: the camera stays as it is, and the puzzle counts as solved once the
         /// hero has been here and then comes within <paramref name="goalRadius"/> of <paramref name="goal"/>.
-        /// After 45 seconds here unsolved the player is shown <paramref name="stuckHint"/>, when there is one.
         /// </summary>
-        static PuzzleSite SiteAt(Vector3 ground, Vector2 half, float height, Vector3 goal, float goalRadius, string stuckHint)
+        static PuzzleSite SiteAt(Vector3 ground, Vector2 half, float height, Vector3 goal, float goalRadius)
         {
             var go = new GameObject("PuzzleSite");
             go.transform.SetParent(world, false);
@@ -814,12 +836,40 @@ namespace TinkerTrek.EditorTools
             site.height = height;
             site.goal = goal;
             site.goalRadius = goalRadius;
-            site.stuckHint = stuckHint;
             return site;
         }
 
-        /// <summary>The name a puzzle goes by in the playtest log.</summary>
-        static void Title(Component puzzle, string title) => puzzle.GetComponent<PuzzleSite>().title = title;
+        /// <summary>
+        /// The words of a puzzle: the name it goes by in the playtest log; <paramref name="rule"/>, what it asks, on
+        /// screen while the hero is at it; and <paramref name="stuck"/>, what to do, which takes the rule's place
+        /// together with the arrow once a player has been at it for a minute.
+        /// </summary>
+        static void Words(Component puzzle, string title, string rule, string stuck)
+        {
+            var site = puzzle.GetComponent<PuzzleSite>();
+            site.title = title;
+            site.rule = rule;
+            site.stuckHint = stuck;
+        }
+
+        /// <summary>The arrow of a site worked by plates: see <see cref="PlateGuide"/>.</summary>
+        static void PlatesOf(PuzzleSite site, Plate[] plates, PhaseBlock[] want, Pickup prize = null, PhaseBlock[] prizeWant = null)
+        {
+            var guide = site.gameObject.AddComponent<PlateGuide>();
+            guide.plates = plates;
+            guide.want = want;
+            guide.prize = prize;
+            guide.prizeWant = prizeWant ?? new PhaseBlock[0];
+            site.guide = guide;
+        }
+
+        /// <summary>The ground of an arena, <paramref name="half"/> each way round <paramref name="centre"/>: nothing to look over, and done with when its bugs are gone.</summary>
+        static PuzzleSite ArenaSite(ArenaLock arena, Vector3 centre, Vector2 half)
+        {
+            var site = Site(arena.transform, centre - arena.transform.position, half, 0.5f, arena);
+            site.lookPitch = 0f;
+            return site;
+        }
 
         /// <summary>
         /// A row of small tiles beside a plate, one for each slab of its bridge with the nearest slab first. The
