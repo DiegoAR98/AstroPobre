@@ -492,12 +492,22 @@ namespace TinkerTrek.EditorTools
             for (int i = 0; i < count; i++)
             {
                 Color c = colours[i];
-                yard.plateOn[i] = Lit("CartPlateOn" + i, c, 0.4f, 0f, c * 1.8f);
-                yard.plateOff[i] = Lit("CartPlateOff" + i, c * 0.6f, 0.4f, 0f, c * 0.3f);
                 var plateAt = new Vector3(homes[i] % width * pitch, 0.015f, homes[i] / width * pitch);
-                Panel(yard.plateOn[i]);
-                Panel(yard.plateOff[i]);
-                yard.plates[i] = Prim(PrimitiveType.Cube, "Plate" + i, root, plateAt, new Vector3(1.96f, 0.03f, 1.96f), yard.plateOff[i], false).GetComponent<Renderer>();
+                if (PropPrefab("hover_platform") != null)
+                {
+                    // A steel deck in the cart's colour, let into the ground, that lights up once its cart stands on it
+                    yard.plateOn[i] = SlabMat("CartPlateOn" + i, c, 2.4f);
+                    yard.plateOff[i] = SlabMat("CartPlateOff" + i, c, 0.6f);
+                    yard.plates[i] = Deck("Plate" + i, root, plateAt + Vector3.up * 0.025f, 1.96f, yard.plateOff[i]);
+                }
+                else
+                {
+                    yard.plateOn[i] = Lit("CartPlateOn" + i, c, 0.4f, 0f, c * 1.8f);
+                    yard.plateOff[i] = Lit("CartPlateOff" + i, c * 0.6f, 0.4f, 0f, c * 0.3f);
+                    Panel(yard.plateOn[i]);
+                    Panel(yard.plateOff[i]);
+                    yard.plates[i] = Prim(PrimitiveType.Cube, "Plate" + i, root, plateAt, new Vector3(1.96f, 0.03f, 1.96f), yard.plateOff[i], false).GetComponent<Renderer>();
+                }
 
                 var cart = new GameObject("Cart" + i).transform;
                 cart.SetParent(root, false);
@@ -549,7 +559,8 @@ namespace TinkerTrek.EditorTools
                 Color c = bellColours[i];
                 var paint = Lit("BellTile" + i, c, 0.4f, 0f, c * 0.6f);
                 Panel(paint);
-                Prim(PrimitiveType.Cube, "Plate", bellLock.bells[round[i]], new Vector3(0f, 0.015f, 0f), new Vector3(1.7f, 0.03f, 1.7f), paint, false);
+                if (PropPrefab("hover_platform") != null) Deck("Plate", bellLock.bells[round[i]], new Vector3(0f, 0.04f, 0f), 1.7f, SlabMat(paint, 0.6f));
+                else Prim(PrimitiveType.Cube, "Plate", bellLock.bells[round[i]], new Vector3(0f, 0.015f, 0f), new Vector3(1.7f, 0.03f, 1.7f), paint, false);
                 bellLock.bellTile[round[i]] = paint;
             }
             bellLock.tileOff = bellLock.boardOff = dark;

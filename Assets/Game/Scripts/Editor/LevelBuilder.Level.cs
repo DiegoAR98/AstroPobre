@@ -514,21 +514,95 @@ namespace TinkerTrek.EditorTools
             go.GetComponent<Collider>().enabled = startSolid;
             go.GetComponent<Renderer>().shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
             var block = go.AddComponent<PhaseBlock>();
-            // The tile model is white, so one model takes every colour through the tint of the material
-            var tile = UnityEditor.AssetDatabase.LoadAssetAtPath<Texture2D>(PropDir + "/phase_slab_BaseColor.png");
-            var model = Model("phase_slab", "PhaseSlabModel", world, top + Vector3.down * size.y, size, 0f, startSolid ? solid : ghost);
+            // The platform model in the slab's colour; as a ghost it is the same shape, see-through
+            Material body = PropPrefab("hover_platform") != null ? SlabMat(solid) : solid;
+            var model = Model("hover_platform", "PhaseSlabModel", world, top, new Vector3(size.x, 0f, size.z), 0f, startSolid ? body : ghost, hang: true);
             if (model != null)
             {
-                solid.SetTexture("_BaseMap", tile);
-                ghost.SetTexture("_BaseMap", tile);
                 Hide(go);
                 block.rend = model.GetComponentInChildren<Renderer>();
                 block.rend.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+                // The colour and its ghost are bare colours: both once carried the picture of the old tile model
+                solid.SetTexture("_BaseMap", null);
+                ghost.SetTexture("_BaseMap", null);
+                EditorUtility.SetDirty(solid);
+                EditorUtility.SetDirty(ghost);
             }
-            block.solidMat = solid;
+            block.solidMat = body;
             block.ghostMat = ghost;
             block.solid = startSolid;
             return block;
+        }
+
+        /// <summary>
+        /// A flat plate with its top at <paramref name="local"/>: the deck of the platform model in a slab's
+        /// <paramref name="look"/>, with the rest of the model under the ground.
+        /// </summary>
+        static Renderer Deck(string name, Transform parent, Vector3 local, float size, Material look)
+        {
+            var rend = Model("hover_platform", name, parent, local, new Vector3(size, 0f, size), 0f, look, hang: true).GetComponentInChildren<Renderer>();
+            rend.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            return rend;
+        }
+
+        static Material SlabMat(Material colour, float glow = 1f) => SlabMat(colour.name.Substring(2), colour.GetColor("_BaseColor"), glow);
+
+        /// <summary>
+        /// The look of a solid slab in a colour: the platform model with its steel washed in that colour and its painted
+        /// stripes and pads glowing in it, <paramref name="glow"/> times as bright. One pair of pictures serves every colour.
+        /// </summary>
+        static Material SlabMat(string name, Color colour, float glow = 1f)
+        {
+            Color tint = Strong(colour);
+            SlabArt(out Texture2D steel, out Texture2D glowMap);
+            var m = Lit(name + "Slab", Color.Lerp(Color.white, tint, 0.7f), 0.45f, 0.35f, tint * glow);
+            m.SetTexture("_BaseMap", steel);
+            m.SetTexture("_EmissionMap", glowMap);
+            EditorUtility.SetDirty(m);
+            return m;
+        }
+
+        /// <summary>A colour made a quarter more saturated: paint on steel and light through bloom both wash a colour out.</summary>
+        static Color Strong(Color c)
+        {
+            Color.RGBToHSV(c, out float h, out float s, out float v);
+            return Color.HSVToRGB(h, Mathf.Min(1f, s * 1.25f), v);
+        }
+
+        /// <summary>
+        /// The platform model's picture taken apart for the slabs: its steel in greys with the paint gone dark, and how
+        /// brightly each painted spot glows. The pictures are made once: delete the files to make them again.
+        /// </summary>
+        static void SlabArt(out Texture2D steel, out Texture2D glow)
+        {
+            string steelPath = Gen + "/T_SlabSteel.png", glowPath = Gen + "/T_SlabGlow.png";
+            if (!File.Exists(steelPath) || !File.Exists(glowPath))
+            {
+                var source = new Texture2D(2, 2, TextureFormat.RGBA32, false);
+                source.LoadImage(File.ReadAllBytes(PropDir + "/hover_platform_BaseColor.png"));
+                Color[] from = source.GetPixels(), greys = new Color[from.Length], lights = new Color[from.Length];
+                for (int i = 0; i < from.Length; i++)
+                {
+                    Color p = from[i];
+                    float lum = p.r * 0.299f + p.g * 0.587f + p.b * 0.114f, max = Mathf.Max(p.r, p.g, p.b), min = Mathf.Min(p.r, p.g, p.b);
+                    // Paint is what has a colour of its own: the yellow stripes and the blue pads. Steel has none.
+                    float paint = Mathf.Clamp01(((max > 0.0001f ? (max - min) / max : 0f) - 0.25f) / 0.25f);
+                    float grey = lum * (1f - 0.75f * paint), light = paint * Mathf.Clamp01(lum * 1.6f);
+                    greys[i] = new Color(grey, grey, grey, 1f);
+                    lights[i] = new Color(light, light, light, 1f);
+                }
+                foreach (var (path, pixels) in new[] { (steelPath, greys), (glowPath, lights) })
+                {
+                    var picture = new Texture2D(source.width, source.height, TextureFormat.RGBA32, false);
+                    picture.SetPixels(pixels);
+                    File.WriteAllBytes(path, picture.EncodeToPNG());
+                    Object.DestroyImmediate(picture);
+                    AssetDatabase.ImportAsset(path);
+                }
+                Object.DestroyImmediate(source);
+            }
+            steel = AssetDatabase.LoadAssetAtPath<Texture2D>(steelPath);
+            glow = AssetDatabase.LoadAssetAtPath<Texture2D>(glowPath);
         }
 
         static Plate PlateAt(Vector3 at, Material capMat, PhaseBlock[] on, PhaseBlock[] off, float holdSeconds)

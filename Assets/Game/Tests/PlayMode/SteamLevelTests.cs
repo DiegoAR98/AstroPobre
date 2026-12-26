@@ -132,6 +132,33 @@ namespace TinkerTrek.Tests
             Assert.AreEqual(names.Count + 1, PlayLog.Now().Split('\n').Length, "the log has a line for each, under the name of the level");
         }
 
+        /// <summary>
+        /// Nothing the level shows is a bare shape in a plain colour. A slab is the platform model in its colour, solid
+        /// or ghost, and a flat face still made of a plain shape (a plate's cap, a twin's frame, a pipe) carries a picture.
+        /// </summary>
+        [UnityTest]
+        public IEnumerator Nothing_IsABareShapeInAPlainColour()
+        {
+            yield return null;
+            var flat = new[] { "Cube", "Cylinder", "Quad", "Plane" };
+            foreach (var slab in Object.FindObjectsByType<PhaseBlock>())
+            {
+                Assert.Less(System.Array.IndexOf(flat, slab.rend.GetComponent<MeshFilter>().sharedMesh.name), 0, "the slab at " + slab.transform.position + " is drawn as a model");
+                Assert.IsNotNull(slab.solidMat.GetTexture("_BaseMap"), "solid, it has the steel of the platform");
+                Assert.IsNotNull(slab.solidMat.GetTexture("_EmissionMap"), "and glows in its colour where the platform is painted");
+                Assert.AreEqual((int)UnityEngine.Rendering.RenderQueue.Transparent, slab.ghostMat.renderQueue, "a ghost is seen through");
+                Assert.AreSame(slab.solid ? slab.solidMat : slab.ghostMat, slab.rend.sharedMaterial);
+            }
+            foreach (var r in Object.FindObjectsByType<MeshRenderer>())
+            {
+                var mesh = r.GetComponent<MeshFilter>().sharedMesh;
+                if (!r.enabled || mesh == null || System.Array.IndexOf(flat, mesh.name) < 0) continue;
+                var m = r.sharedMaterial;
+                Assert.IsTrue(m.HasProperty("_BaseMap") && m.GetTexture("_BaseMap") != null,
+                    r.name + " of " + r.transform.parent.name + " is a plain shape in a plain colour (" + m.name + ")");
+            }
+        }
+
         /// <summary>A column of the log page line by line, without its colours.</summary>
         protected static string[] LogColumn(GameManager gm, int column) =>
             System.Text.RegularExpressions.Regex.Replace(gm.hud.logColumns[column].text, "<.*?>", "").Split('\n');

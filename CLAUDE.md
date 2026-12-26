@@ -28,7 +28,8 @@ Durable notes live in the Obsidian vault page `AstroPobre.md`.
   lamp): a spin turns the nearest mirror, a prism splits the beam, rusted mirrors never turn, twins turn together, and
   an alarm lamp struck by the beam shuts the yard; `BeamGoal` names what all crystals lit wake (a bridge, or a lift
   through `MovingPlatform.running`). Chimes (`ChimeRing`, `ChimeRingAt`): a strike flips a chime and every chime wired
-  to it. Arcs between coils (`ArcRow`: a `FlameJet` with a `bolt`) cross a walkway a metre up, so a jump clears them.
+  to it. A wire is a thin cable from foot to foot; the cables of the chime the hero stands beside glow (`Beside`,
+  `Glows`), so what a strike will flip is seen before it, and a strike makes them flash and the flipped lamps swell. Arcs between coils (`ArcRow`: a `FlameJet` with a `bolt`) cross a walkway a metre up, so a jump clears them.
   `Level4Tests` solves every yard and ring by search and fails if a yard has no answer or more than one. Put an alarm
   lamp on a square the beam reaches in many settings: one it can never reach is no rule at all.
   Reach to design gaps with: a full jump clears about 4 m, a jump plus hover about 9 m, a jump climbs 2.2 m; a vent
@@ -44,9 +45,15 @@ Durable notes live in the Obsidian vault page `AstroPobre.md`.
 - **How a puzzle reads and pays off** (`Runtime/World/PuzzleSite.cs`, `Runtime/Core/Payoff.cs`). Every puzzle has a
   `PuzzleSite`, the ground it is worked from. `Site(...)` makes one over a board: the camera rises, squares up and stands
   back until the whole board is in frame (`OrbitCamera.Lookout`; a hero thrown more than `headroom` over the board takes
-  the lookout up with them). `SiteAt(...)` makes one with no board, solved when the hero reaches its `goal`. A hint states
-  the rule and never the plan: the plan is the site's `stuckHint`, shown after `stuckAfter` seconds at the puzzle unsolved
-  (45; `Stuck(...)` gives the puzzle that closes a level 120). A solved puzzle calls `Payoff.Show`: a chime, the bridge
+  the lookout up with them). `SiteAt(...)` makes one with no board, solved when the hero reaches its `goal`.
+  `Words(puzzle, title, rule, stuck)` gives a site its words. The `rule` is on screen while the hero is at the puzzle
+  unsolved and never says the plan. After `stuckAfter` seconds there (60, for every puzzle) the `stuckHint` takes its
+  place and an arrow marks the piece to work next (`IGuide.Next`, worked out from the pieces as they stand: the
+  shortest way for pipes, mirrors, chimes, carts and valves). A new piece that can be solved wrongly needs a guide, and
+  `EveryPuzzle_ShowsItsRule_HelpsAfterAMinute_AndItsArrowLeadsToTheAnswer` follows every arrow to the answer in all four
+  levels. A puzzle with something to say about the last try is an `ITells` (the board bells: how many were rung in
+  their turn). Lines on screen have ranks (`Hud.Rule`, `Spot` for a `HintZone`, `Told`, `Help`): callers ask every frame
+  with `hud.Tip` and `hud.Mark`, and the best line shows. A solved puzzle calls `Payoff.Show`: a chime, the bridge
   waking slab by slab, and one glance of the camera at what woke. `Pips` are the tiles beside a plate that show which
   slabs it flips. The bells of levels 2 and 3 have a board (`BellBoard`, through the `board` of `BellLockAt`): no dots,
   a round rings every bell once, and the board lights a lamp for each bell rung in its turn (`BellLock.InTurn`) without
@@ -83,10 +90,16 @@ Durable notes live in the Obsidian vault page `AstroPobre.md`.
   `<name>_BaseColor.png`), placed by `LevelBuilder.Props.cs`: `Model(key, ..., fit)` sizes a model to a
   bounding box, `IslandModel` turns the Meshy island into a flat-topped mesh that is also the collider.
   A missing file falls back to the old primitive. Colliders stay simple shapes; the model is only the look.
-- A flat coloured face (a plate's cap, a cart's plate, a twin's frame) gets the riveted panel texture (`Panel`, `Panelled`),
-  not a plain colour, and a new piece reuses a model from `Art/Props` before it uses a primitive.
-- Pipes are models: `PipePlate` builds a plate from the straight, elbow and cross pieces (a tee is two straights), `Pipe`
-  lays flanged lengths, and `PipeGrid` swaps each renderer between its `dryMats` and `liveMats`.
+- Nothing is a bare shape in a plain colour, and `Nothing_IsABareShapeInAPlainColour` holds that in every level. A slab
+  (`Slab`), a cart's plate and the tile under a board bell (`Deck`) are the platform model in their colour: `SlabMat`
+  washes its steel in the colour and lights its painted stripes, from one pair of pictures for every colour (`SlabArt`,
+  made once into `Generated/T_SlabSteel.png` and `T_SlabGlow.png`). A ghost slab is the same model seen through, with
+  no glow: a ghost that glows looks solid at night. A flat face still made of a plain shape (a plate's cap, a twin's
+  frame) gets the riveted panel texture (`Panel`, `Panelled`), and a new piece reuses a model from `Art/Props` before
+  it uses a primitive.
+- Pipes are thin copper shapes, which the owner prefers to the pipe models: `Pipe` lays a thin length with a flange, a
+  plate has a `Hub` where its pipes meet, and `PipeGrid` swaps each renderer between `dryMat` and `liveMat`. The pipe
+  models stay in `Art/Props`, not used.
 - HUD icons are pictures of the game's own models (`LevelBuilder.Icons.cs`: `ModelIcon` renders one with an outline into
   `Generated/T_Icon<name>.png`). A picture is made once: delete the file to draw it again.
 - Materials are written by the builder the way the Editor itself would save them, or the Editor changes them when it
@@ -119,6 +132,8 @@ Durable notes live in the Obsidian vault page `AstroPobre.md`.
   (`Time.captureDeltaTime`). Fades and hit-stop run on the wall clock, so a test waits on the event
   (hero back, enemy gone), never on a number of frames.
   The camera turns to follow the hero: a test that runs in a straight line sets `cam.yaw` along the run and holds the stick up.
+  A piece on a timer (an arc, a burner, a vent) runs on `Time.time`, so where it stands depends on the tests run before:
+  a test waits for the phase it needs (off, then on), never for the piece as it happens to be.
 
 ## Rules
 
